@@ -2700,7 +2700,13 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
     private _totalTableWidth(): number[] {
         let widths = [];
         const tableHead = DomHandler.findSingle(this.el.nativeElement, '[data-pc-section="thead"]');
-        let headers = DomHandler.find(tableHead, 'tr > th');
+        const resizeHeaderRow = this.resizeColumnElement?.parentElement;
+        let headers = resizeHeaderRow ? DomHandler.find(resizeHeaderRow, 'th') : DomHandler.find(tableHead, 'tr:last-child > th');
+
+        if (!headers.length) {
+            headers = DomHandler.find(tableHead, 'tr > th');
+        }
+
         headers.forEach((header) => (widths as any[]).push(DomHandler.getOuterWidth(header)));
 
         return widths;
@@ -3063,17 +3069,7 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
     }
 
     saveColumnWidths(state: any) {
-        let widths: any[] = [];
-        let headers: any[] = [];
-
-        const container = this.el?.nativeElement;
-
-        if (container) {
-            headers = DomHandler.find(container, '[data-pc-section="thead"] > tr > th');
-        }
-
-        headers.forEach((header) => (widths as any[]).push(DomHandler.getOuterWidth(header)));
-        state.columnWidths = widths.join(',');
+        state.columnWidths = this._totalTableWidth().join(',');
 
         const tableViewChild = this.tableViewChild();
         if (this.columnResizeMode() === 'expand' && tableViewChild) {
@@ -5077,11 +5073,21 @@ export class TableRadioButton extends BaseComponent {
 
     readonly ariaLabel = input<string | undefined>(undefined);
 
-    readonly _ariaLabel = linkedSignal(() => this.ariaLabel());
+    readonly _ariaLabel = computed(() => {
+        const ariaLabel = this.ariaLabel();
+
+        if (ariaLabel) {
+            return ariaLabel;
+        }
+
+        const aria = this.dataTable.config.translation.aria;
+
+        return (this.checked() ? aria?.selectRow : aria?.unselectRow) ?? undefined;
+    });
 
     readonly inputViewChild = viewChild<Nullable<RadioButton>>('rb');
 
-    checked: boolean | undefined;
+    readonly checked = signal<boolean | undefined>(undefined);
 
     subscription: Subscription;
 
@@ -5091,15 +5097,13 @@ export class TableRadioButton extends BaseComponent {
     constructor() {
         super();
         this.subscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
-            this.checked = this.dataTable.isSelected(this.value());
-
-            this._ariaLabel.set(this.ariaLabel() || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectRow : this.dataTable.config.translation.aria.unselectRow) : undefined));
+            this.checked.set(this.dataTable.isSelected(this.value()));
             this.cd.markForCheck();
         });
     }
 
     onInit() {
-        this.checked = this.dataTable.isSelected(this.value());
+        this.checked.set(this.dataTable.isSelected(this.value()));
     }
 
     onClick(event: RadioButtonClickEvent) {
@@ -5142,7 +5146,7 @@ export class TableRadioButton extends BaseComponent {
         >
             @if (dataTable.checkboxIconTemplate || dataTable._checkboxIconTemplate(); as template) {
                 <ng-template pTemplate="icon">
-                    <ng-template *ngTemplateOutlet="template; context: { $implicit: checked }" />
+                    <ng-template *ngTemplateOutlet="template; context: { $implicit: checked() }" />
                 </ng-template>
             }
         </p-checkbox>
@@ -5161,9 +5165,19 @@ export class TableCheckbox extends BaseComponent {
 
     readonly ariaLabel = input<string | undefined>(undefined);
 
-    readonly _ariaLabel = linkedSignal(() => this.ariaLabel());
+    readonly _ariaLabel = computed(() => {
+        const ariaLabel = this.ariaLabel();
 
-    checked: boolean | undefined;
+        if (ariaLabel) {
+            return ariaLabel;
+        }
+
+        const aria = this.dataTable.config.translation.aria;
+
+        return (this.checked() ? aria?.selectRow : aria?.unselectRow) ?? undefined;
+    });
+
+    readonly checked = signal<boolean | undefined>(undefined);
 
     subscription: Subscription;
 
@@ -5173,14 +5187,13 @@ export class TableCheckbox extends BaseComponent {
     constructor() {
         super();
         this.subscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
-            this.checked = this.dataTable.isSelected(this.value());
-            this._ariaLabel.set(this.ariaLabel() || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectRow : this.dataTable.config.translation.aria.unselectRow) : undefined));
+            this.checked.set(this.dataTable.isSelected(this.value()));
             this.cd.markForCheck();
         });
     }
 
     onInit() {
-        this.checked = this.dataTable.isSelected(this.value());
+        this.checked.set(this.dataTable.isSelected(this.value()));
     }
 
     onClick({ originalEvent }: CheckboxChangeEvent) {
