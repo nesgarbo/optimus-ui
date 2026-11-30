@@ -21,6 +21,7 @@
                         "index": "index.html",
                         "browser": "app/main.ts",
                         "tsConfig": "./tsconfig.json",
+                        "webWorkerTsConfig": "./tsconfig.worker.json",
                         "inlineStyleLanguage": "scss",
                         "assets": [
                             "assets",
@@ -59,8 +60,7 @@
                         },
                         "styles": [
                             "assets/styles/global.scss",
-                            { "input": "node_modules/maplibre-gl/dist/maplibre-gl.css", "bundleName": "maplibre-gl", "inject": false },
-                            { "input": "node_modules/@univerjs/preset-sheets-core/lib/index.css", "bundleName": "univer", "inject": false }
+                            { "input": "node_modules/maplibre-gl/dist/maplibre-gl.css", "bundleName": "maplibre-gl", "inject": false }
                         ],
                         "scripts": [
                             "assets/js/prism-before.js",

@@ -28,6 +28,7 @@ import dashboardlayout from '@openng/optimus-ui-themes/aura/dashboardlayout';
 import datatable from '@openng/optimus-ui-themes/aura/datatable';
 import dataview from '@openng/optimus-ui-themes/aura/dataview';
 import datepicker from '@openng/optimus-ui-themes/aura/datepicker';
+import diagram from '@openng/optimus-ui-themes/aura/diagram';
 import dialog from '@openng/optimus-ui-themes/aura/dialog';
 import divider from '@openng/optimus-ui-themes/aura/divider';
 import dock from '@openng/optimus-ui-themes/aura/dock';
@@ -137,6 +138,7 @@ export default {
         datatable,
         dataview,
         datepicker,
+        diagram,
         dialog,
         divider,
         dock,

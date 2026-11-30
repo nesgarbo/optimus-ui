@@ -66,7 +66,7 @@ Take `pages/mention/` and `doc/mention/` as a model.
 3. Create `pages/<name>/routes.ts` exporting `[{ path: '', component: <Name>Demo }]`.
 4. Register the page in `router/app.routes.ts`, as a lazy `loadChildren` child of `AppMainComponent`.
 5. Add the entry to `assets/data/menu.json` (use `"badge": "New"` for a new component).
-6. If the demo needs a CSS file from a third-party library (maplibre, univer), load it with `usePageStyle` instead of adding it to the global styles. If it needs a heavy library on StackBlitz, add it to `componentDependencies` in `components/doc/codeeditor/templates.ts`.
+6. If the demo needs a CSS file from a third-party library (maplibre), load it with `usePageStyle` instead of adding it to the global styles. If it needs a heavy library on StackBlitz, add it to `componentDependencies` in `components/doc/codeeditor/templates.ts`.
 7. Run `pnpm build:apidoc && pnpm build:democode && pnpm build:routes` and open the page.
 
 Unknown URLs render the not-found page in place and answer with a 404 status when served by the SSR server.

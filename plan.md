@@ -162,7 +162,6 @@ Cosas que los agentes no hicieron o que conviene revisar. Nada de esto está ver
 - [ ] **Fallos y flakies de tests:**
   - `pdfeditor.test.ts`: 3 tests de "text the standard fonts cannot show" fallaron en un grupo bajo carga (`LiberationSans-Regular.ttf`); en la suite completa pasan.
   - `charts/chart-root.test.ts` ("chart zoom wheel") falla a veces bajo carga y pasa solo.
-  - `spreadsheet.test.ts` agota el tiempo bajo carga (Univer).
 - [ ] **Faltan traducciones:** `aria.showPassword` y `aria.hidePassword` en `api/translation.ts` y `config/optimus.ts` (password usa un fallback en inglés).
 - [ ] **Docs:** documenta los inputs nuevos (`messages` de gantt, `valueDebounce`, `padLabel`, `ariaLabel` de charts, `startErrorMessage`, `defaultLabel`...), el nuevo default de `wheel` y el teclado de `ChartAccessibility`.
 - [ ] **Bugs encontrados y no tocados:** `listbox` (`@ViewChild('filter')` no coincide con `#filterInput`; `onToggleAll` emite `onChange` dos veces), `select` (`optionsChanged` nunca es `true`), `confirmpopup` (`viewChild('acceptButton')` y `viewChild('rejectButton')` no existen en la plantilla), `datepicker` y `scheduler` (`ngAfterViewChecked` deliberados).
@@ -229,7 +228,7 @@ La docs es zoneless, pero la lib debe valer con y sin zone.js. Cada arreglo de a
 - [x] table y treetable. Usa `Intl.Collator` en vez de `localeCompare` en el sort (`table.ts:1674`, `treetable.ts:1305,1372`). (verificado: `Intl.Collator` en `table.ts:1679` y `treetable.ts:973`)
 - [x] scroller. Limpia `scrollTimeout`, `resizeTimeout` y el timeout de `init()` en `onDestroy`. (verificado: `scroller.ts:657-659`)
 - [x] dashboardlayout `resolve` (`dashboardlayout-engine.ts:56-76`) es O(n²). (verificado: carriles por columna en `dashboardlayout-engine.ts:74`)
-- [~] spreadsheet `publish` serializa el workbook entero tras cada comando (`358-367`). (`publish` va con debounce (`SETTLE_MS`), pero sigue serializando el workbook entero (`spreadsheet.ts:405`))
+- [x] spreadsheet `publish` serializa el workbook entero tras cada comando. (obsoleto: Univer ya no está; `publish` va con debounce y lee el workbook propio)
 - [x] pdfeditor. (verificado: miniaturas con IntersectionObserver, `HISTORY_BYTES`, `MAX_CANVAS_PIXELS` y `placePictureSafely`)
   - Carga de miniaturas lazy (`drawThumbnails`).
   - Historial de 50 snapshots completos de bytes.
@@ -243,7 +242,7 @@ La docs es zoneless, pero la lib debe valer con y sin zone.js. Cada arreglo de a
 
 - [ ] `chart/chart.ts:3` importa `chart.js/auto`. Registra solo lo necesario o acepta un registro inyectado.
 - [ ] Presets aura, lara y nora. Factoriza lo común en `base` (123 de 197 archivos idénticos entre aura y lara).
-- [ ] apps/docs. Saca los CSS de maplibre y univer de `styles` global y cárgalos solo en sus páginas.
+- [x] apps/docs. Saca los CSS de maplibre y univer de `styles` global y cárgalos solo en sus páginas. (univer ya no existe)
 
 ### Resto pendiente (auditoría)
 
@@ -255,7 +254,7 @@ Auditado el 2026-10-08: 22 hechos, 5 parciales y 4 sin hacer de 31 ítems. Queda
 4. [x] **Zona en password y datepicker** (`password.ts:357`, `datepicker.ts:3874`). Pasar `this.zone`. Esfuerzo S.
 5. [ ] **Bundle: presets** (`packages/optimus-ui-themes/src/presets`). Factorizar lo común de aura y lara en `base`. Esfuerzo L.
 6. [x] **Bundle: docs** (`apps/docs/angular.json:62-63`). Cargar los CSS de maplibre y univer solo en sus páginas. Esfuerzo S.
-7. [ ] **spreadsheet `publish`** (`spreadsheet/spreadsheet.ts:405`). Evitar serializar el workbook entero. Esfuerzo M.
+7. [x] **spreadsheet `publish`**. Obsoleto con la reescritura nativa de `spreadsheet`.
 8. [x] **signature** (se mantiene el default 0; `valueDebounce` opt-in con test; bug de NG0953 al destruir arreglado) (`signature/signature.ts:201`). `valueDebounce` en 0 codifica el PNG en cada trazo; valora un debounce por defecto. Esfuerzo S.
 9. [ ] **charts `wheel`**. Pasar el default a `{ modifierKey: 'ctrl' }` en Fase B. Esfuerzo S.
 
@@ -388,3 +387,6 @@ Rompe la API pública. Hecha el 2026-10-13; las versiones de los nueve paquetes 
 - Las mejoras de zona (P3) suelen resolverse con un helper común. Crea uno antes de tocar cada componente.
 - Antes de refactorizar charts, escribe los tests de P8 sobre `hit-test`, `build-scene` y `charts-state`.
 - Sin verificar: el bundle real de un consumidor, CSS muerto en `optimus-ui-styles` y los tokens que difieren entre presets.
+- `spreadsheet` ya no usa Univer ni React: rejilla con ventana de filas, motor de fórmulas propio (`spreadsheet-formula.ts`), formatos, deshacer, portapapeles, redimensionado de filas y columnas, celdas combinadas, filtro, orden y gráficos (`p-spreadsheet-chart`, cargado con `@defer`). La barra de herramientas de `spreadsheet` y de `pdfeditor` usa `p-button`, `p-select`, `p-selectbutton`, `p-togglebutton`, `p-colorpicker`, `p-tabs`, `p-tooltip` y PrimeIcons, y los tokens `spreadsheet.*` y `pdfeditor.*` de los presets. Falta: combinar celdas en el orden y el filtro, arrastrar los gráficos, y autoajustar columnas con doble clic. `pdfeditor` no necesita React; sus peers (`pdfjs-dist`, `pdf-lib`) son motores de PDF sin framework.
+- `diagram` (fase 1, clon de PrimeUI Pro Diagram): motor sin Angular en `src/diagram/core` (modelo, store con historial y modo controlado, portapapeles, persistencia, geometría, rutas, escena, snapping, SVG, sesión, editores, comandos, símbolos y paleta), runtime Angular (`p-diagram-root`, `p-diagram-viewport`, nodos, conectores, etiquetas, `pDiagramNodeDef`, `pDiagramField`, `pDiagramPort`, overlays), shell del editor en `src/diagram/ui` con componentes de la librería y PrimeIcons, tokens `diagram.*` en los 4 presets y 16 secciones de docs. Falta de la fase 1: swimlanes y pools, herramienta de dibujo libre (el viewport no crea el nodo del `drawingSpec`), pinch con pan, reglas completas, `Overview`, `Explorer`, recorte de etiquetas rotadas, `DiagramBusRoutingOptions`, `bridgeDiagramRoute`, tiles de impresión y apiDocs del componente. Fases siguientes: layouts (`layout`, `layout-worker`), notaciones (`bpmn`, `uml`, `er`, `activity`, `sequence`), `bpmn-xml`, print/raster por tiles. Las vistas previas de gestos viven en la sesión, no en el store (el store admite una sola). Los estilos del paquete `optimus-ui-styles` no admiten variables `--p-*` (el prebuild las rechaza) y los tests importan los estilos desde `dist`: reconstruir con `tsdown` tras tocar CSS.
+- `diagram` (fase 2, hacia 1:1 con PrimeUI Pro): las 99 páginas del original están en `apps/docs/doc/diagram/` (581 secciones; demos portadas del código original). Motor añadido: layouts (con worker), swimlanes/pools, contenedores, notaciones BPMN, UML Class, ER, Activity y Sequence, BPMN XML, exportación renderizada, raster y print por tiles, datos y portapapeles, búsqueda, dibujo, virtualización, permisos, rutas con bus. Pendiente conocido: BPMN XML no lee ni escribe colaboraciones; compartimentos no salen en la exportación SVG; la opción `symbols` de la exportación con origen no está conectada; contenedores crecen solo a derecha y abajo; las barras del editor muestran solo iconos; `build-llm-docs.mjs` ignora Diagram; no se ha comprobado el modo oscuro de la mayoría de demos ni se han comparado todas las páginas lado a lado con el original; la página `/diagram` monta unas 200 raíces a la vez (lenta de cargar).

@@ -79,6 +79,12 @@ export * as DataViewStyle from '@openng/optimus-ui-styles/dataview';
 // DatePicker
 export * as DatePickerStyle from '@openng/optimus-ui-styles/datepicker';
 
+// Diagram
+export * as DiagramStyle from '@openng/optimus-ui-styles/diagram';
+
+// Diagram UI
+export * as DiagramUIStyle from '@openng/optimus-ui-styles/diagram-ui';
+
 // Dialog
 export * as DialogStyle from '@openng/optimus-ui-styles/dialog';
 

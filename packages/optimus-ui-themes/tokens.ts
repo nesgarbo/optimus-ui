@@ -35,6 +35,7 @@ export interface Tokens {
     datatable: TokenMetaData;
     dataview: TokenMetaData;
     datepicker: TokenMetaData;
+    diagram: TokenMetaData;
     dialog: TokenMetaData;
     divider: TokenMetaData;
     dock: TokenMetaData;
@@ -1506,31 +1507,43 @@ export default {
                 name: 'blockeditor.root.background',
                 token: 'blockeditor.background',
                 variable: '--p-blockeditor-background',
-                description: 'Background of root'
+                description: 'Background of the editor'
             },
             {
                 name: 'blockeditor.root.color',
                 token: 'blockeditor.color',
                 variable: '--p-blockeditor-color',
-                description: 'Color of root'
+                description: 'Color of the text'
             },
             {
                 name: 'blockeditor.root.borderColor',
                 token: 'blockeditor.border.color',
                 variable: '--p-blockeditor-border-color',
-                description: 'Border color of root'
+                description: 'Border color of the editor'
+            },
+            {
+                name: 'blockeditor.root.hoverBorderColor',
+                token: 'blockeditor.hover.border.color',
+                variable: '--p-blockeditor-hover-border-color',
+                description: 'Border color of the editor on hover'
             },
             {
                 name: 'blockeditor.root.borderRadius',
                 token: 'blockeditor.border.radius',
                 variable: '--p-blockeditor-border-radius',
-                description: 'Border radius of root'
+                description: 'Border radius of the editor'
+            },
+            {
+                name: 'blockeditor.root.shadow',
+                token: 'blockeditor.shadow',
+                variable: '--p-blockeditor-shadow',
+                description: 'Shadow of the editor'
             },
             {
                 name: 'blockeditor.root.disabledOpacity',
                 token: 'blockeditor.disabled.opacity',
                 variable: '--p-blockeditor-disabled-opacity',
-                description: 'Opacity of root while disabled'
+                description: 'Opacity of the editor while disabled'
             },
             {
                 name: 'blockeditor.root.minHeight',
@@ -1545,16 +1558,58 @@ export default {
                 description: 'Padding of the document'
             },
             {
+                name: 'blockeditor.root.gutter',
+                token: 'blockeditor.gutter',
+                variable: '--p-blockeditor-gutter',
+                description: 'Room at the start of the document for the handles of a block'
+            },
+            {
+                name: 'blockeditor.root.transitionDuration',
+                token: 'blockeditor.transition.duration',
+                variable: '--p-blockeditor-transition-duration',
+                description: 'Duration of the transitions'
+            },
+            {
                 name: 'blockeditor.focus.borderColor',
                 token: 'blockeditor.focus.border.color',
                 variable: '--p-blockeditor-focus-border-color',
-                description: 'Border color of root while focused'
+                description: 'Border color of the editor while focused'
+            },
+            {
+                name: 'blockeditor.focus.ringWidth',
+                token: 'blockeditor.focus.ring.width',
+                variable: '--p-blockeditor-focus-ring-width',
+                description: 'Width of the focus ring'
+            },
+            {
+                name: 'blockeditor.focus.ringStyle',
+                token: 'blockeditor.focus.ring.style',
+                variable: '--p-blockeditor-focus-ring-style',
+                description: 'Style of the focus ring'
+            },
+            {
+                name: 'blockeditor.focus.ringColor',
+                token: 'blockeditor.focus.ring.color',
+                variable: '--p-blockeditor-focus-ring-color',
+                description: 'Color of the focus ring'
+            },
+            {
+                name: 'blockeditor.focus.ringOffset',
+                token: 'blockeditor.focus.ring.offset',
+                variable: '--p-blockeditor-focus-ring-offset',
+                description: 'Offset of the focus ring'
+            },
+            {
+                name: 'blockeditor.focus.ringShadow',
+                token: 'blockeditor.focus.ring.shadow',
+                variable: '--p-blockeditor-focus-ring-shadow',
+                description: 'Shadow of the focus ring'
             },
             {
                 name: 'blockeditor.invalid.borderColor',
                 token: 'blockeditor.invalid.border.color',
                 variable: '--p-blockeditor-invalid-border-color',
-                description: 'Border color of root while invalid'
+                description: 'Border color of the editor while invalid'
             },
             {
                 name: 'blockeditor.placeholder.color',
@@ -1563,16 +1618,154 @@ export default {
                 description: 'Color of the placeholder'
             },
             {
+                name: 'blockeditor.content.lineHeight',
+                token: 'blockeditor.content.line.height',
+                variable: '--p-blockeditor-content-line-height',
+                description: 'Line height of the text'
+            },
+            {
+                name: 'blockeditor.content.gap',
+                token: 'blockeditor.content.gap',
+                variable: '--p-blockeditor-content-gap',
+                description: 'Space between blocks'
+            },
+            {
+                name: 'blockeditor.heading.color',
+                token: 'blockeditor.heading.color',
+                variable: '--p-blockeditor-heading-color',
+                description: 'Color of a heading'
+            },
+            {
+                name: 'blockeditor.heading.fontWeight',
+                token: 'blockeditor.heading.font.weight',
+                variable: '--p-blockeditor-heading-font-weight',
+                description: 'Font weight of a heading'
+            },
+            {
+                name: 'blockeditor.heading.lineHeight',
+                token: 'blockeditor.heading.line.height',
+                variable: '--p-blockeditor-heading-line-height',
+                description: 'Line height of a heading'
+            },
+            {
+                name: 'blockeditor.heading.marginTop',
+                token: 'blockeditor.heading.margin.top',
+                variable: '--p-blockeditor-heading-margin-top',
+                description: 'Space above a heading'
+            },
+            {
+                name: 'blockeditor.heading.fontSizeH1',
+                token: 'blockeditor.heading.font.size.h1',
+                variable: '--p-blockeditor-heading-font-size-h1',
+                description: 'Font size of a heading 1'
+            },
+            {
+                name: 'blockeditor.heading.fontSizeH2',
+                token: 'blockeditor.heading.font.size.h2',
+                variable: '--p-blockeditor-heading-font-size-h2',
+                description: 'Font size of a heading 2'
+            },
+            {
+                name: 'blockeditor.heading.fontSizeH3',
+                token: 'blockeditor.heading.font.size.h3',
+                variable: '--p-blockeditor-heading-font-size-h3',
+                description: 'Font size of a heading 3'
+            },
+            {
+                name: 'blockeditor.list.indent',
+                token: 'blockeditor.list.indent',
+                variable: '--p-blockeditor-list-indent',
+                description: 'Indent of the items of a list'
+            },
+            {
+                name: 'blockeditor.list.gap',
+                token: 'blockeditor.list.gap',
+                variable: '--p-blockeditor-list-gap',
+                description: 'Space between the items of a list'
+            },
+            {
                 name: 'blockeditor.quote.borderColor',
                 token: 'blockeditor.quote.border.color',
                 variable: '--p-blockeditor-quote-border-color',
                 description: 'Color of the bar of a quote'
             },
             {
+                name: 'blockeditor.quote.borderWidth',
+                token: 'blockeditor.quote.border.width',
+                variable: '--p-blockeditor-quote-border-width',
+                description: 'Width of the bar of a quote'
+            },
+            {
+                name: 'blockeditor.quote.color',
+                token: 'blockeditor.quote.color',
+                variable: '--p-blockeditor-quote-color',
+                description: 'Color of the text of a quote'
+            },
+            {
+                name: 'blockeditor.quote.indent',
+                token: 'blockeditor.quote.indent',
+                variable: '--p-blockeditor-quote-indent',
+                description: 'Space between the bar of a quote and its text'
+            },
+            {
                 name: 'blockeditor.code.background',
                 token: 'blockeditor.code.background',
                 variable: '--p-blockeditor-code-background',
-                description: 'Background of code'
+                description: 'Background of code in a line'
+            },
+            {
+                name: 'blockeditor.code.color',
+                token: 'blockeditor.code.color',
+                variable: '--p-blockeditor-code-color',
+                description: 'Color of code in a line'
+            },
+            {
+                name: 'blockeditor.code.borderRadius',
+                token: 'blockeditor.code.border.radius',
+                variable: '--p-blockeditor-code-border-radius',
+                description: 'Border radius of code in a line'
+            },
+            {
+                name: 'blockeditor.code.padding',
+                token: 'blockeditor.code.padding',
+                variable: '--p-blockeditor-code-padding',
+                description: 'Padding of code in a line'
+            },
+            {
+                name: 'blockeditor.code.fontFamily',
+                token: 'blockeditor.code.font.family',
+                variable: '--p-blockeditor-code-font-family',
+                description: 'Font family of code'
+            },
+            {
+                name: 'blockeditor.codeBlock.background',
+                token: 'blockeditor.code.block.background',
+                variable: '--p-blockeditor-code-block-background',
+                description: 'Background of a code block'
+            },
+            {
+                name: 'blockeditor.codeBlock.color',
+                token: 'blockeditor.code.block.color',
+                variable: '--p-blockeditor-code-block-color',
+                description: 'Color of a code block'
+            },
+            {
+                name: 'blockeditor.codeBlock.borderColor',
+                token: 'blockeditor.code.block.border.color',
+                variable: '--p-blockeditor-code-block-border-color',
+                description: 'Border color of a code block'
+            },
+            {
+                name: 'blockeditor.codeBlock.borderRadius',
+                token: 'blockeditor.code.block.border.radius',
+                variable: '--p-blockeditor-code-block-border-radius',
+                description: 'Border radius of a code block'
+            },
+            {
+                name: 'blockeditor.codeBlock.padding',
+                token: 'blockeditor.code.block.padding',
+                variable: '--p-blockeditor-code-block-padding',
+                description: 'Padding of a code block'
             },
             {
                 name: 'blockeditor.link.color',
@@ -1581,34 +1774,328 @@ export default {
                 description: 'Color of a link'
             },
             {
+                name: 'blockeditor.link.hoverColor',
+                token: 'blockeditor.link.hover.color',
+                variable: '--p-blockeditor-link-hover-color',
+                description: 'Color of a link on hover'
+            },
+            {
+                name: 'blockeditor.divider.borderColor',
+                token: 'blockeditor.divider.border.color',
+                variable: '--p-blockeditor-divider-border-color',
+                description: 'Color of a divider'
+            },
+            {
+                name: 'blockeditor.divider.margin',
+                token: 'blockeditor.divider.margin',
+                variable: '--p-blockeditor-divider-margin',
+                description: 'Space above and below a divider'
+            },
+            {
+                name: 'blockeditor.task.size',
+                token: 'blockeditor.task.size',
+                variable: '--p-blockeditor-task-size',
+                description: 'Size of the check box of a to-do'
+            },
+            {
+                name: 'blockeditor.task.gap',
+                token: 'blockeditor.task.gap',
+                variable: '--p-blockeditor-task-gap',
+                description: 'Space between the check box and the text of a to-do'
+            },
+            {
+                name: 'blockeditor.task.borderRadius',
+                token: 'blockeditor.task.border.radius',
+                variable: '--p-blockeditor-task-border-radius',
+                description: 'Border radius of the check box'
+            },
+            {
+                name: 'blockeditor.task.background',
+                token: 'blockeditor.task.background',
+                variable: '--p-blockeditor-task-background',
+                description: 'Background of the check box'
+            },
+            {
+                name: 'blockeditor.task.borderColor',
+                token: 'blockeditor.task.border.color',
+                variable: '--p-blockeditor-task-border-color',
+                description: 'Border color of the check box'
+            },
+            {
+                name: 'blockeditor.task.hoverBorderColor',
+                token: 'blockeditor.task.hover.border.color',
+                variable: '--p-blockeditor-task-hover-border-color',
+                description: 'Border color of the check box on hover'
+            },
+            {
+                name: 'blockeditor.task.checkedBackground',
+                token: 'blockeditor.task.checked.background',
+                variable: '--p-blockeditor-task-checked-background',
+                description: 'Background of the check box when it is checked'
+            },
+            {
+                name: 'blockeditor.task.checkedBorderColor',
+                token: 'blockeditor.task.checked.border.color',
+                variable: '--p-blockeditor-task-checked-border-color',
+                description: 'Border color of the check box when it is checked'
+            },
+            {
+                name: 'blockeditor.task.checkedColor',
+                token: 'blockeditor.task.checked.color',
+                variable: '--p-blockeditor-task-checked-color',
+                description: 'Color of the tick of the check box'
+            },
+            {
+                name: 'blockeditor.task.doneColor',
+                token: 'blockeditor.task.done.color',
+                variable: '--p-blockeditor-task-done-color',
+                description: 'Color of the text of a to-do that is done'
+            },
+            {
+                name: 'blockeditor.image.borderRadius',
+                token: 'blockeditor.image.border.radius',
+                variable: '--p-blockeditor-image-border-radius',
+                description: 'Border radius of a picture'
+            },
+            {
+                name: 'blockeditor.image.selectedOutlineColor',
+                token: 'blockeditor.image.selected.outline.color',
+                variable: '--p-blockeditor-image-selected-outline-color',
+                description: 'Outline color of a picture that is selected'
+            },
+            {
                 name: 'blockeditor.overlay.background',
                 token: 'blockeditor.overlay.background',
                 variable: '--p-blockeditor-overlay-background',
-                description: 'Background of the slash menu and the toolbar over a selection'
+                description: 'Background of the menus and the toolbar over the document'
+            },
+            {
+                name: 'blockeditor.overlay.borderColor',
+                token: 'blockeditor.overlay.border.color',
+                variable: '--p-blockeditor-overlay-border-color',
+                description: 'Border color of the menus and the toolbar'
+            },
+            {
+                name: 'blockeditor.overlay.color',
+                token: 'blockeditor.overlay.color',
+                variable: '--p-blockeditor-overlay-color',
+                description: 'Color of the menus and the toolbar'
+            },
+            {
+                name: 'blockeditor.overlay.borderRadius',
+                token: 'blockeditor.overlay.border.radius',
+                variable: '--p-blockeditor-overlay-border-radius',
+                description: 'Border radius of the menus and the toolbar'
             },
             {
                 name: 'blockeditor.overlay.shadow',
                 token: 'blockeditor.overlay.shadow',
                 variable: '--p-blockeditor-overlay-shadow',
-                description: 'Shadow of the slash menu and the toolbar over a selection'
+                description: 'Shadow of the menus and the toolbar'
+            },
+            {
+                name: 'blockeditor.overlay.padding',
+                token: 'blockeditor.overlay.padding',
+                variable: '--p-blockeditor-overlay-padding',
+                description: 'Padding of a menu'
+            },
+            {
+                name: 'blockeditor.overlay.gap',
+                token: 'blockeditor.overlay.gap',
+                variable: '--p-blockeditor-overlay-gap',
+                description: 'Space between the entries of a menu'
+            },
+            {
+                name: 'blockeditor.overlay.width',
+                token: 'blockeditor.overlay.width',
+                variable: '--p-blockeditor-overlay-width',
+                description: 'Width of the slash menu'
+            },
+            {
+                name: 'blockeditor.overlay.maxHeight',
+                token: 'blockeditor.overlay.max.height',
+                variable: '--p-blockeditor-overlay-max-height',
+                description: 'Greatest height of a menu'
             },
             {
                 name: 'blockeditor.item.hoverBackground',
                 token: 'blockeditor.item.hover.background',
                 variable: '--p-blockeditor-item-hover-background',
-                description: 'Background of an entry on hover'
+                description: 'Background of an entry that is active or hovered'
             },
             {
                 name: 'blockeditor.item.activeBackground',
                 token: 'blockeditor.item.active.background',
                 variable: '--p-blockeditor-item-active-background',
-                description: 'Background of a button that is on'
+                description: 'Background of a toolbar button that is on'
             },
             {
                 name: 'blockeditor.item.activeColor',
                 token: 'blockeditor.item.active.color',
                 variable: '--p-blockeditor-item-active-color',
-                description: 'Color of a button that is on'
+                description: 'Color of a toolbar button that is on'
+            },
+            {
+                name: 'blockeditor.item.padding',
+                token: 'blockeditor.item.padding',
+                variable: '--p-blockeditor-item-padding',
+                description: 'Padding of an entry'
+            },
+            {
+                name: 'blockeditor.item.borderRadius',
+                token: 'blockeditor.item.border.radius',
+                variable: '--p-blockeditor-item-border-radius',
+                description: 'Border radius of an entry'
+            },
+            {
+                name: 'blockeditor.item.gap',
+                token: 'blockeditor.item.gap',
+                variable: '--p-blockeditor-item-gap',
+                description: 'Space between the parts of an entry'
+            },
+            {
+                name: 'blockeditor.item.color',
+                token: 'blockeditor.item.color',
+                variable: '--p-blockeditor-item-color',
+                description: 'Color of an entry'
+            },
+            {
+                name: 'blockeditor.item.focusColor',
+                token: 'blockeditor.item.focus.color',
+                variable: '--p-blockeditor-item-focus-color',
+                description: 'Color of an entry that is active or hovered'
+            },
+            {
+                name: 'blockeditor.item.descriptionColor',
+                token: 'blockeditor.item.description.color',
+                variable: '--p-blockeditor-item-description-color',
+                description: 'Color of the line under the label of an entry'
+            },
+            {
+                name: 'blockeditor.group.padding',
+                token: 'blockeditor.group.padding',
+                variable: '--p-blockeditor-group-padding',
+                description: 'Padding of the heading of a group'
+            },
+            {
+                name: 'blockeditor.group.fontWeight',
+                token: 'blockeditor.group.font.weight',
+                variable: '--p-blockeditor-group-font-weight',
+                description: 'Font weight of the heading of a group'
+            },
+            {
+                name: 'blockeditor.group.color',
+                token: 'blockeditor.group.color',
+                variable: '--p-blockeditor-group-color',
+                description: 'Color of the heading of a group'
+            },
+            {
+                name: 'blockeditor.group.background',
+                token: 'blockeditor.group.background',
+                variable: '--p-blockeditor-group-background',
+                description: 'Background of the heading of a group'
+            },
+            {
+                name: 'blockeditor.shortcut.color',
+                token: 'blockeditor.shortcut.color',
+                variable: '--p-blockeditor-shortcut-color',
+                description: 'Color of the hint on the right of an entry'
+            },
+            {
+                name: 'blockeditor.shortcut.background',
+                token: 'blockeditor.shortcut.background',
+                variable: '--p-blockeditor-shortcut-background',
+                description: 'Background of the hint on the right of an entry'
+            },
+            {
+                name: 'blockeditor.shortcut.borderRadius',
+                token: 'blockeditor.shortcut.border.radius',
+                variable: '--p-blockeditor-shortcut-border-radius',
+                description: 'Border radius of the hint on the right of an entry'
+            },
+            {
+                name: 'blockeditor.shortcut.fontSize',
+                token: 'blockeditor.shortcut.font.size',
+                variable: '--p-blockeditor-shortcut-font-size',
+                description: 'Font size of the hint on the right of an entry'
+            },
+            {
+                name: 'blockeditor.icon.size',
+                token: 'blockeditor.icon.size',
+                variable: '--p-blockeditor-icon-size',
+                description: 'Size of the box around the icon of an entry'
+            },
+            {
+                name: 'blockeditor.icon.color',
+                token: 'blockeditor.icon.color',
+                variable: '--p-blockeditor-icon-color',
+                description: 'Color of the icon of an entry'
+            },
+            {
+                name: 'blockeditor.icon.focusColor',
+                token: 'blockeditor.icon.focus.color',
+                variable: '--p-blockeditor-icon-focus-color',
+                description: 'Color of the icon of an entry that is active or hovered'
+            },
+            {
+                name: 'blockeditor.icon.background',
+                token: 'blockeditor.icon.background',
+                variable: '--p-blockeditor-icon-background',
+                description: 'Background of the box around the icon of an entry'
+            },
+            {
+                name: 'blockeditor.icon.borderColor',
+                token: 'blockeditor.icon.border.color',
+                variable: '--p-blockeditor-icon-border-color',
+                description: 'Border color of the box around the icon of an entry'
+            },
+            {
+                name: 'blockeditor.icon.borderRadius',
+                token: 'blockeditor.icon.border.radius',
+                variable: '--p-blockeditor-icon-border-radius',
+                description: 'Border radius of the box around the icon of an entry'
+            },
+            {
+                name: 'blockeditor.bubble.gap',
+                token: 'blockeditor.bubble.gap',
+                variable: '--p-blockeditor-bubble-gap',
+                description: 'Space between the buttons of the toolbar over a selection'
+            },
+            {
+                name: 'blockeditor.bubble.padding',
+                token: 'blockeditor.bubble.padding',
+                variable: '--p-blockeditor-bubble-padding',
+                description: 'Padding of the toolbar over a selection'
+            },
+            {
+                name: 'blockeditor.handle.size',
+                token: 'blockeditor.handle.size',
+                variable: '--p-blockeditor-handle-size',
+                description: 'Size of a button by a block'
+            },
+            {
+                name: 'blockeditor.handle.gap',
+                token: 'blockeditor.handle.gap',
+                variable: '--p-blockeditor-handle-gap',
+                description: 'Space between the buttons by a block'
+            },
+            {
+                name: 'blockeditor.handle.color',
+                token: 'blockeditor.handle.color',
+                variable: '--p-blockeditor-handle-color',
+                description: 'Color of the buttons by a block'
+            },
+            {
+                name: 'blockeditor.drop.color',
+                token: 'blockeditor.drop.color',
+                variable: '--p-blockeditor-drop-color',
+                description: 'Color of the line that shows where a block is dropped'
+            },
+            {
+                name: 'blockeditor.drop.height',
+                token: 'blockeditor.drop.height',
+                variable: '--p-blockeditor-drop-height',
+                description: 'Height of the line that shows where a block is dropped'
             }
         ]
     },
@@ -5755,6 +6242,269 @@ export default {
                 token: 'datepicker.today.color',
                 variable: '--p-datepicker-today-color',
                 description: 'Color of today'
+            }
+        ]
+    },
+    diagram: {
+        description: 'Diagram Design Tokens',
+        tokens: [
+            {
+                name: 'diagram.root.background',
+                token: 'diagram.background',
+                variable: '--p-diagram-background',
+                description: 'Background of root'
+            },
+            {
+                name: 'diagram.root.color',
+                token: 'diagram.color',
+                variable: '--p-diagram-color',
+                description: 'Text color of root'
+            },
+            {
+                name: 'diagram.root.borderColor',
+                token: 'diagram.border.color',
+                variable: '--p-diagram-border-color',
+                description: 'Border color of root'
+            },
+            {
+                name: 'diagram.root.borderRadius',
+                token: 'diagram.border.radius',
+                variable: '--p-diagram-border-radius',
+                description: 'Border radius of root'
+            },
+            {
+                name: 'diagram.root.height',
+                token: 'diagram.height',
+                variable: '--p-diagram-height',
+                description: 'Height of the editor'
+            },
+            {
+                name: 'diagram.root.disabledOpacity',
+                token: 'diagram.disabled.opacity',
+                variable: '--p-diagram-disabled-opacity',
+                description: 'Opacity of root while disabled'
+            },
+            {
+                name: 'diagram.root.fontFamily',
+                token: 'diagram.font.family',
+                variable: '--p-diagram-font-family',
+                description: 'Font family of the labels and the controls'
+            },
+            {
+                name: 'diagram.invalid.borderColor',
+                token: 'diagram.invalid.border.color',
+                variable: '--p-diagram-invalid-border-color',
+                description: 'Border color of root while invalid'
+            },
+            {
+                name: 'diagram.canvas.background',
+                token: 'diagram.canvas.background',
+                variable: '--p-diagram-canvas-background',
+                description: 'Background of the canvas'
+            },
+            {
+                name: 'diagram.canvas.gridColor',
+                token: 'diagram.canvas.grid.color',
+                variable: '--p-diagram-canvas-grid-color',
+                description: 'Color of the grid lines and dots'
+            },
+            {
+                name: 'diagram.canvas.gridOpacity',
+                token: 'diagram.canvas.grid.opacity',
+                variable: '--p-diagram-canvas-grid-opacity',
+                description: 'Opacity of the grid'
+            },
+            {
+                name: 'diagram.node.background',
+                token: 'diagram.node.background',
+                variable: '--p-diagram-node-background',
+                description: 'Fill of a node'
+            },
+            {
+                name: 'diagram.node.borderColor',
+                token: 'diagram.node.border.color',
+                variable: '--p-diagram-node-border-color',
+                description: 'Outline of a node'
+            },
+            {
+                name: 'diagram.node.borderWidth',
+                token: 'diagram.node.border.width',
+                variable: '--p-diagram-node-border-width',
+                description: 'Outline width of a node'
+            },
+            {
+                name: 'diagram.node.borderRadius',
+                token: 'diagram.node.border.radius',
+                variable: '--p-diagram-node-border-radius',
+                description: 'Corner radius of a rectangular card, in world units'
+            },
+            {
+                name: 'diagram.node.color',
+                token: 'diagram.node.color',
+                variable: '--p-diagram-node-color',
+                description: 'Text color of the labels of a node'
+            },
+            {
+                name: 'diagram.node.contentPadding',
+                token: 'diagram.node.content.padding',
+                variable: '--p-diagram-node-content-padding',
+                description: 'Padding of the content a node template draws'
+            },
+            {
+                name: 'diagram.connector.color',
+                token: 'diagram.connector.color',
+                variable: '--p-diagram-connector-color',
+                description: 'Stroke of a connector'
+            },
+            {
+                name: 'diagram.connector.width',
+                token: 'diagram.connector.width',
+                variable: '--p-diagram-connector-width',
+                description: 'Stroke width of a connector'
+            },
+            {
+                name: 'diagram.connector.hoverColor',
+                token: 'diagram.connector.hover.color',
+                variable: '--p-diagram-connector-hover-color',
+                description: 'Stroke of a connector under the pointer'
+            },
+            {
+                name: 'diagram.connector.adornmentBackground',
+                token: 'diagram.connector.adornment.background',
+                variable: '--p-diagram-connector-adornment-background',
+                description: 'Fill of hollow decorators and adornments'
+            },
+            {
+                name: 'diagram.selection.color',
+                token: 'diagram.selection.color',
+                variable: '--p-diagram-selection-color',
+                description: 'Color of the outline, handles and marquee of the selection'
+            },
+            {
+                name: 'diagram.selection.background',
+                token: 'diagram.selection.background',
+                variable: '--p-diagram-selection-background',
+                description: 'Fill of the marquee'
+            },
+            {
+                name: 'diagram.selection.focusColor',
+                token: 'diagram.selection.focus.color',
+                variable: '--p-diagram-selection-focus-color',
+                description: 'Color of the focus ring of the focused record'
+            },
+            {
+                name: 'diagram.handle.background',
+                token: 'diagram.handle.background',
+                variable: '--p-diagram-handle-background',
+                description: 'Fill of a resize, rotate or connection handle'
+            },
+            {
+                name: 'diagram.handle.borderColor',
+                token: 'diagram.handle.border.color',
+                variable: '--p-diagram-handle-border-color',
+                description: 'Outline of a handle'
+            },
+            {
+                name: 'diagram.handle.size',
+                token: 'diagram.handle.size',
+                variable: '--p-diagram-handle-size',
+                description: 'Size of a handle, in CSS pixels'
+            },
+            {
+                name: 'diagram.guide.color',
+                token: 'diagram.guide.color',
+                variable: '--p-diagram-guide-color',
+                description: 'Color of the snap guides and the previews of a drawing'
+            },
+            {
+                name: 'diagram.error.color',
+                token: 'diagram.error.color',
+                variable: '--p-diagram-error-color',
+                description: 'Color of the feedback of an invalid connection'
+            },
+            {
+                name: 'diagram.overlay.background',
+                token: 'diagram.overlay.background',
+                variable: '--p-diagram-overlay-background',
+                description: 'Background of a menu, a tooltip and the inline label editor'
+            },
+            {
+                name: 'diagram.overlay.borderColor',
+                token: 'diagram.overlay.border.color',
+                variable: '--p-diagram-overlay-border-color',
+                description: 'Border color of an overlay'
+            },
+            {
+                name: 'diagram.overlay.borderRadius',
+                token: 'diagram.overlay.border.radius',
+                variable: '--p-diagram-overlay-border-radius',
+                description: 'Border radius of an overlay'
+            },
+            {
+                name: 'diagram.overlay.shadow',
+                token: 'diagram.overlay.shadow',
+                variable: '--p-diagram-overlay-shadow',
+                description: 'Shadow of an overlay'
+            },
+            {
+                name: 'diagram.overlay.padding',
+                token: 'diagram.overlay.padding',
+                variable: '--p-diagram-overlay-padding',
+                description: 'Padding of an overlay'
+            },
+            {
+                name: 'diagram.toolbar.background',
+                token: 'diagram.toolbar.background',
+                variable: '--p-diagram-toolbar-background',
+                description: 'Background of the toolbar'
+            },
+            {
+                name: 'diagram.toolbar.gap',
+                token: 'diagram.toolbar.gap',
+                variable: '--p-diagram-toolbar-gap',
+                description: 'Gap between the controls of the toolbar'
+            },
+            {
+                name: 'diagram.toolbar.padding',
+                token: 'diagram.toolbar.padding',
+                variable: '--p-diagram-toolbar-padding',
+                description: 'Padding of the toolbar'
+            },
+            {
+                name: 'diagram.panel.background',
+                token: 'diagram.panel.background',
+                variable: '--p-diagram-panel-background',
+                description: 'Background of a side panel'
+            },
+            {
+                name: 'diagram.panel.borderColor',
+                token: 'diagram.panel.border.color',
+                variable: '--p-diagram-panel-border-color',
+                description: 'Border color of a side panel'
+            },
+            {
+                name: 'diagram.panel.width',
+                token: 'diagram.panel.width',
+                variable: '--p-diagram-panel-width',
+                description: 'Width of the panel at the start'
+            },
+            {
+                name: 'diagram.panel.inspectorWidth',
+                token: 'diagram.panel.inspector.width',
+                variable: '--p-diagram-panel-inspector-width',
+                description: 'Width of the panel at the end'
+            },
+            {
+                name: 'diagram.panel.padding',
+                token: 'diagram.panel.padding',
+                variable: '--p-diagram-panel-padding',
+                description: 'Padding of a panel'
+            },
+            {
+                name: 'diagram.panel.gap',
+                token: 'diagram.panel.gap',
+                variable: '--p-diagram-panel-gap',
+                description: 'Gap between the sections of a panel'
             }
         ]
     },
@@ -11040,13 +11790,13 @@ export default {
                 name: 'pdfeditor.toolbar.background',
                 token: 'pdfeditor.toolbar.background',
                 variable: '--p-pdfeditor-toolbar-background',
-                description: 'Background of the toolbar and the sidebar'
+                description: 'Background of the toolbar'
             },
             {
                 name: 'pdfeditor.toolbar.gap',
                 token: 'pdfeditor.toolbar.gap',
                 variable: '--p-pdfeditor-toolbar-gap',
-                description: 'Gap between the buttons of the toolbar'
+                description: 'Gap between the controls of the toolbar'
             },
             {
                 name: 'pdfeditor.toolbar.padding',
@@ -11055,28 +11805,16 @@ export default {
                 description: 'Padding of the toolbar'
             },
             {
-                name: 'pdfeditor.button.borderRadius',
-                token: 'pdfeditor.button.border.radius',
-                variable: '--p-pdfeditor-button-border-radius',
-                description: 'Border radius of a button'
+                name: 'pdfeditor.toolbar.statusColor',
+                token: 'pdfeditor.toolbar.status.color',
+                variable: '--p-pdfeditor-toolbar-status-color',
+                description: 'Color of the page number and of the other readouts of the toolbar'
             },
             {
-                name: 'pdfeditor.button.hoverBackground',
-                token: 'pdfeditor.button.hover.background',
-                variable: '--p-pdfeditor-button-hover-background',
-                description: 'Background of a button on hover'
-            },
-            {
-                name: 'pdfeditor.button.activeBackground',
-                token: 'pdfeditor.button.active.background',
-                variable: '--p-pdfeditor-button-active-background',
-                description: 'Background of the tool that is on'
-            },
-            {
-                name: 'pdfeditor.button.activeColor',
-                token: 'pdfeditor.button.active.color',
-                variable: '--p-pdfeditor-button-active-color',
-                description: 'Color of the tool that is on'
+                name: 'pdfeditor.toolbar.statusFontSize',
+                token: 'pdfeditor.toolbar.status.font.size',
+                variable: '--p-pdfeditor-toolbar-status-font-size',
+                description: 'Font size of the readouts of the toolbar'
             },
             {
                 name: 'pdfeditor.sidebar.width',
@@ -11085,16 +11823,232 @@ export default {
                 description: 'Width of the sidebar of thumbnails'
             },
             {
+                name: 'pdfeditor.sidebar.background',
+                token: 'pdfeditor.sidebar.background',
+                variable: '--p-pdfeditor-sidebar-background',
+                description: 'Background of the sidebar'
+            },
+            {
+                name: 'pdfeditor.sidebar.padding',
+                token: 'pdfeditor.sidebar.padding',
+                variable: '--p-pdfeditor-sidebar-padding',
+                description: 'Padding of the sidebar'
+            },
+            {
+                name: 'pdfeditor.sidebar.gap',
+                token: 'pdfeditor.sidebar.gap',
+                variable: '--p-pdfeditor-sidebar-gap',
+                description: 'Gap between the thumbnails'
+            },
+            {
+                name: 'pdfeditor.thumbnail.padding',
+                token: 'pdfeditor.thumbnail.padding',
+                variable: '--p-pdfeditor-thumbnail-padding',
+                description: 'Padding of a thumbnail'
+            },
+            {
+                name: 'pdfeditor.thumbnail.gap',
+                token: 'pdfeditor.thumbnail.gap',
+                variable: '--p-pdfeditor-thumbnail-gap',
+                description: 'Gap between the picture of a thumbnail and its number'
+            },
+            {
+                name: 'pdfeditor.thumbnail.borderRadius',
+                token: 'pdfeditor.thumbnail.border.radius',
+                variable: '--p-pdfeditor-thumbnail-border-radius',
+                description: 'Border radius of a thumbnail'
+            },
+            {
+                name: 'pdfeditor.thumbnail.borderColor',
+                token: 'pdfeditor.thumbnail.border.color',
+                variable: '--p-pdfeditor-thumbnail-border-color',
+                description: 'Border color of a thumbnail'
+            },
+            {
+                name: 'pdfeditor.thumbnail.hoverBackground',
+                token: 'pdfeditor.thumbnail.hover.background',
+                variable: '--p-pdfeditor-thumbnail-hover-background',
+                description: 'Background of a thumbnail on hover'
+            },
+            {
+                name: 'pdfeditor.thumbnail.activeBackground',
+                token: 'pdfeditor.thumbnail.active.background',
+                variable: '--p-pdfeditor-thumbnail-active-background',
+                description: 'Background of the thumbnail of the page that is shown'
+            },
+            {
+                name: 'pdfeditor.thumbnail.activeBorderColor',
+                token: 'pdfeditor.thumbnail.active.border.color',
+                variable: '--p-pdfeditor-thumbnail-active-border-color',
+                description: 'Border color of the thumbnail of the page that is shown'
+            },
+            {
+                name: 'pdfeditor.thumbnail.color',
+                token: 'pdfeditor.thumbnail.color',
+                variable: '--p-pdfeditor-thumbnail-color',
+                description: 'Color of the number of a thumbnail'
+            },
+            {
+                name: 'pdfeditor.thumbnail.activeColor',
+                token: 'pdfeditor.thumbnail.active.color',
+                variable: '--p-pdfeditor-thumbnail-active-color',
+                description: 'Color of the number of the thumbnail of the page that is shown'
+            },
+            {
+                name: 'pdfeditor.thumbnail.fontSize',
+                token: 'pdfeditor.thumbnail.font.size',
+                variable: '--p-pdfeditor-thumbnail-font-size',
+                description: 'Font size of the number of a thumbnail'
+            },
+            {
+                name: 'pdfeditor.thumbnail.shadow',
+                token: 'pdfeditor.thumbnail.shadow',
+                variable: '--p-pdfeditor-thumbnail-shadow',
+                description: 'Shadow of the picture of a thumbnail'
+            },
+            {
                 name: 'pdfeditor.stage.background',
                 token: 'pdfeditor.stage.background',
                 variable: '--p-pdfeditor-stage-background',
                 description: 'Background around the page'
             },
             {
+                name: 'pdfeditor.stage.padding',
+                token: 'pdfeditor.stage.padding',
+                variable: '--p-pdfeditor-stage-padding',
+                description: 'Padding around the page'
+            },
+            {
+                name: 'pdfeditor.page.background',
+                token: 'pdfeditor.page.background',
+                variable: '--p-pdfeditor-page-background',
+                description: 'Background of the page: the paper, which is white whatever the theme'
+            },
+            {
+                name: 'pdfeditor.page.shadow',
+                token: 'pdfeditor.page.shadow',
+                variable: '--p-pdfeditor-page-shadow',
+                description: 'Shadow of the page'
+            },
+            {
+                name: 'pdfeditor.page.borderRadius',
+                token: 'pdfeditor.page.border.radius',
+                variable: '--p-pdfeditor-page-border-radius',
+                description: 'Border radius of the page'
+            },
+            {
                 name: 'pdfeditor.selection.color',
                 token: 'pdfeditor.selection.color',
                 variable: '--p-pdfeditor-selection-color',
-                description: 'Color of the selection, its handles and the focus rings'
+                description: 'Color of the frame of the selected annotation and of the focus rings'
+            },
+            {
+                name: 'pdfeditor.selection.background',
+                token: 'pdfeditor.selection.background',
+                variable: '--p-pdfeditor-selection-background',
+                description: 'Tint inside the frame of the selected annotation'
+            },
+            {
+                name: 'pdfeditor.selection.borderWidth',
+                token: 'pdfeditor.selection.border.width',
+                variable: '--p-pdfeditor-selection-border-width',
+                description: 'Border width of the frame of the selected annotation'
+            },
+            {
+                name: 'pdfeditor.handle.size',
+                token: 'pdfeditor.handle.size',
+                variable: '--p-pdfeditor-handle-size',
+                description: 'Size of a handle of the selected annotation'
+            },
+            {
+                name: 'pdfeditor.handle.background',
+                token: 'pdfeditor.handle.background',
+                variable: '--p-pdfeditor-handle-background',
+                description: 'Background of a handle'
+            },
+            {
+                name: 'pdfeditor.handle.borderColor',
+                token: 'pdfeditor.handle.border.color',
+                variable: '--p-pdfeditor-handle-border-color',
+                description: 'Border color of a handle'
+            },
+            {
+                name: 'pdfeditor.handle.borderWidth',
+                token: 'pdfeditor.handle.border.width',
+                variable: '--p-pdfeditor-handle-border-width',
+                description: 'Border width of a handle'
+            },
+            {
+                name: 'pdfeditor.handle.borderRadius',
+                token: 'pdfeditor.handle.border.radius',
+                variable: '--p-pdfeditor-handle-border-radius',
+                description: 'Border radius of a handle'
+            },
+            {
+                name: 'pdfeditor.field.background',
+                token: 'pdfeditor.field.background',
+                variable: '--p-pdfeditor-field-background',
+                description: 'Background of a field of the form'
+            },
+            {
+                name: 'pdfeditor.field.borderColor',
+                token: 'pdfeditor.field.border.color',
+                variable: '--p-pdfeditor-field-border-color',
+                description: 'Border color of a field of the form'
+            },
+            {
+                name: 'pdfeditor.field.focusBackground',
+                token: 'pdfeditor.field.focus.background',
+                variable: '--p-pdfeditor-field-focus-background',
+                description: 'Background of a field of the form on focus'
+            },
+            {
+                name: 'pdfeditor.field.focusBorderColor',
+                token: 'pdfeditor.field.focus.border.color',
+                variable: '--p-pdfeditor-field-focus-border-color',
+                description: 'Border color of a field of the form on focus'
+            },
+            {
+                name: 'pdfeditor.field.color',
+                token: 'pdfeditor.field.color',
+                variable: '--p-pdfeditor-field-color',
+                description: 'Color of the text of a field of the form'
+            },
+            {
+                name: 'pdfeditor.field.borderRadius',
+                token: 'pdfeditor.field.border.radius',
+                variable: '--p-pdfeditor-field-border-radius',
+                description: 'Border radius of a field of the form'
+            },
+            {
+                name: 'pdfeditor.editor.background',
+                token: 'pdfeditor.editor.background',
+                variable: '--p-pdfeditor-editor-background',
+                description: 'Background of the box a text is typed in'
+            },
+            {
+                name: 'pdfeditor.editor.borderColor',
+                token: 'pdfeditor.editor.border.color',
+                variable: '--p-pdfeditor-editor-border-color',
+                description: 'Border color of the box a text is typed in'
+            },
+            {
+                name: 'pdfeditor.editor.color',
+                token: 'pdfeditor.editor.color',
+                variable: '--p-pdfeditor-editor-color',
+                description: 'Color of the caret and the selection hint in the box a text is typed in'
+            },
+            {
+                name: 'pdfeditor.placeholder.color',
+                token: 'pdfeditor.placeholder.color',
+                variable: '--p-pdfeditor-placeholder-color',
+                description: 'Color of the message shown when there is no page'
+            },
+            {
+                name: 'pdfeditor.placeholder.gap',
+                token: 'pdfeditor.placeholder.gap',
+                variable: '--p-pdfeditor-placeholder-gap',
+                description: 'Gap between the icon and the message'
             }
         ]
     },
@@ -12836,6 +13790,12 @@ export default {
                 description: 'Background of root, seen until the sheet is drawn'
             },
             {
+                name: 'spreadsheet.root.color',
+                token: 'spreadsheet.color',
+                variable: '--p-spreadsheet-color',
+                description: 'Text color of root'
+            },
+            {
                 name: 'spreadsheet.root.borderColor',
                 token: 'spreadsheet.border.color',
                 variable: '--p-spreadsheet-border-color',
@@ -12864,6 +13824,126 @@ export default {
                 token: 'spreadsheet.invalid.border.color',
                 variable: '--p-spreadsheet-invalid-border-color',
                 description: 'Border color of root while invalid'
+            },
+            {
+                name: 'spreadsheet.toolbar.background',
+                token: 'spreadsheet.toolbar.background',
+                variable: '--p-spreadsheet-toolbar-background',
+                description: 'Background of the toolbar and the formula bar'
+            },
+            {
+                name: 'spreadsheet.toolbar.gap',
+                token: 'spreadsheet.toolbar.gap',
+                variable: '--p-spreadsheet-toolbar-gap',
+                description: 'Gap between the controls of the toolbar'
+            },
+            {
+                name: 'spreadsheet.toolbar.padding',
+                token: 'spreadsheet.toolbar.padding',
+                variable: '--p-spreadsheet-toolbar-padding',
+                description: 'Padding of the toolbar'
+            },
+            {
+                name: 'spreadsheet.header.background',
+                token: 'spreadsheet.header.background',
+                variable: '--p-spreadsheet-header-background',
+                description: 'Background of the headers of the rows and columns'
+            },
+            {
+                name: 'spreadsheet.header.color',
+                token: 'spreadsheet.header.color',
+                variable: '--p-spreadsheet-header-color',
+                description: 'Text color of the headers'
+            },
+            {
+                name: 'spreadsheet.header.borderColor',
+                token: 'spreadsheet.header.border.color',
+                variable: '--p-spreadsheet-header-border-color',
+                description: 'Border color of the headers'
+            },
+            {
+                name: 'spreadsheet.header.activeBackground',
+                token: 'spreadsheet.header.active.background',
+                variable: '--p-spreadsheet-header-active-background',
+                description: 'Background of the header of a selected row or column'
+            },
+            {
+                name: 'spreadsheet.header.activeColor',
+                token: 'spreadsheet.header.active.color',
+                variable: '--p-spreadsheet-header-active-color',
+                description: 'Text color of the header of a selected row or column'
+            },
+            {
+                name: 'spreadsheet.cell.color',
+                token: 'spreadsheet.cell.color',
+                variable: '--p-spreadsheet-cell-color',
+                description: 'Text color of a cell'
+            },
+            {
+                name: 'spreadsheet.cell.borderColor',
+                token: 'spreadsheet.cell.border.color',
+                variable: '--p-spreadsheet-cell-border-color',
+                description: 'Color of the grid lines'
+            },
+            {
+                name: 'spreadsheet.cell.padding',
+                token: 'spreadsheet.cell.padding',
+                variable: '--p-spreadsheet-cell-padding',
+                description: 'Padding of a cell'
+            },
+            {
+                name: 'spreadsheet.cell.fontSize',
+                token: 'spreadsheet.cell.font.size',
+                variable: '--p-spreadsheet-cell-font-size',
+                description: 'Font size of a cell'
+            },
+            {
+                name: 'spreadsheet.selection.color',
+                token: 'spreadsheet.selection.color',
+                variable: '--p-spreadsheet-selection-color',
+                description: 'Color of the border of the selected cells'
+            },
+            {
+                name: 'spreadsheet.selection.background',
+                token: 'spreadsheet.selection.background',
+                variable: '--p-spreadsheet-selection-background',
+                description: 'Background of the selected cells'
+            },
+            {
+                name: 'spreadsheet.panel.background',
+                token: 'spreadsheet.panel.background',
+                variable: '--p-spreadsheet-panel-background',
+                description: 'Background of the filter list'
+            },
+            {
+                name: 'spreadsheet.panel.borderColor',
+                token: 'spreadsheet.panel.border.color',
+                variable: '--p-spreadsheet-panel-border-color',
+                description: 'Border color of the filter list'
+            },
+            {
+                name: 'spreadsheet.panel.borderRadius',
+                token: 'spreadsheet.panel.border.radius',
+                variable: '--p-spreadsheet-panel-border-radius',
+                description: 'Border radius of the filter list'
+            },
+            {
+                name: 'spreadsheet.panel.shadow',
+                token: 'spreadsheet.panel.shadow',
+                variable: '--p-spreadsheet-panel-shadow',
+                description: 'Shadow of the filter list and of a chart'
+            },
+            {
+                name: 'spreadsheet.panel.padding',
+                token: 'spreadsheet.panel.padding',
+                variable: '--p-spreadsheet-panel-padding',
+                description: 'Padding of the filter list'
+            },
+            {
+                name: 'spreadsheet.panel.gap',
+                token: 'spreadsheet.panel.gap',
+                variable: '--p-spreadsheet-panel-gap',
+                description: 'Gap between the parts of the filter list'
             }
         ]
     },

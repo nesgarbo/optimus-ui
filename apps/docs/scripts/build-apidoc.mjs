@@ -624,6 +624,39 @@ async function main() {
             }
         }
 
+        // The Diagram sources are one TypeDoc module per file (diagram-root, diagram-viewport, ...). The API tab of the page reads a single
+        // module, so the documented parts are gathered under `diagram`, the root and the viewport first.
+        const diagramOrder = ['DiagramRoot', 'DiagramViewport'];
+        const diagramComponents = {};
+
+        for (const key of Object.keys(mergedDocs)) {
+            if (!key.startsWith('diagram-') && !key.startsWith('parts-')) continue;
+
+            const parts = mergedDocs[key]?.components;
+
+            if (parts && Object.keys(parts).length) {
+                // Parts the page does not document (no inputs, outputs or methods tagged for the API) stay out of the tables.
+                for (const [name, part] of Object.entries(parts)) {
+                    if (part.props || part.emits || part.methods) diagramComponents[name] = part;
+                }
+
+                delete mergedDocs[key].components;
+
+                if (!Object.keys(mergedDocs[key]).length) delete mergedDocs[key];
+            }
+        }
+
+        if (Object.keys(diagramComponents).length) {
+            const names = Object.keys(diagramComponents).sort((a, b) => {
+                const ia = diagramOrder.indexOf(a);
+                const ib = diagramOrder.indexOf(b);
+
+                return (ia < 0 ? diagramOrder.length : ia) - (ib < 0 ? diagramOrder.length : ib) || a.localeCompare(b);
+            });
+
+            mergedDocs['diagram'] = { ...mergedDocs['diagram'], components: Object.fromEntries(names.map((n) => [n, diagramComponents[n]])) };
+        }
+
         let typedocJSON = JSON.stringify(mergedDocs, null, 4);
         // Replace generic type "T" with "unknown" for better documentation clarity
         typedocJSON = typedocJSON.replace(/"type": "T"/g, '"type": "unknown"');

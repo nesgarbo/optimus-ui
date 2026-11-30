@@ -43,10 +43,6 @@ const componentDependencies: Record<string, { dependencies: Record<string, strin
         dependencies: { 'maplibre-gl': '6.13.0' },
         styles: ['https://unpkg.com/maplibre-gl@6.13.0/dist/maplibre-gl.css']
     },
-    spreadsheet: {
-        dependencies: { '@univerjs/preset-sheets-core': '1.0.3', '@univerjs/presets': '1.0.3' },
-        styles: ['https://unpkg.com/@univerjs/preset-sheets-core@1.0.3/lib/index.css']
-    },
     blockeditor: {
         dependencies: {
             '@tiptap/core': '3.31.4',

@@ -38,9 +38,10 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
             </p>
             <h3>Other components</h3>
             <p>
-                Spreadsheet writes CSV with the defused formulas and a byte order mark, and a new <i>locale</i> restarts the engine. Cropper with <i>autoValue</i> delivers the value about 100 ms after the last gesture. Gantt draws only the rows in
-                view from 150 rows on. Marker of Map is a focusable button, and changing the <i>anchor</i>, the <i>type</i>, the <i>cluster</i> or the <i>id</i> of a layer or a marker makes the element again. Many components got inputs for the texts
-                that they wrote in English: see the accessibility or the labels section of Gantt, Signature, DashboardLayout, Mention, Gauges and Spreadsheet.
+                Spreadsheet is drawn by the component itself and no longer needs Univer or React: remove those packages and the Univer stylesheet. <i>getApi</i>, <i>getWorkbook</i>, <i>darkMode</i>, <i>header</i> and <i>startErrorMessage</i> are
+                gone, <i>locale</i> is now any language tag, and the interface texts come from <i>messages</i>. It writes CSV with the defused formulas and a byte order mark. Cropper with <i>autoValue</i> delivers the value about 100 ms after the
+                last gesture. Gantt draws only the rows in view from 150 rows on. Marker of Map is a focusable button, and changing the <i>anchor</i>, the <i>type</i>, the <i>cluster</i> or the <i>id</i> of a layer or a marker makes the element
+                again. Many components got inputs for the texts that they wrote in English: see the accessibility or the labels section of Gantt, Signature, DashboardLayout, Mention, Gauges and Spreadsheet.
             </p>
         </app-docsectiontext>
     `

@@ -27,6 +27,7 @@ import dashboardlayout from '@openng/optimus-ui-themes/lara/dashboardlayout';
 import datatable from '@openng/optimus-ui-themes/lara/datatable';
 import dataview from '@openng/optimus-ui-themes/lara/dataview';
 import datepicker from '@openng/optimus-ui-themes/lara/datepicker';
+import diagram from '@openng/optimus-ui-themes/lara/diagram';
 import dialog from '@openng/optimus-ui-themes/lara/dialog';
 import divider from '@openng/optimus-ui-themes/lara/divider';
 import dock from '@openng/optimus-ui-themes/lara/dock';
@@ -136,6 +137,7 @@ export default {
         contextmenu,
         dataview,
         datatable,
+        diagram,
         dialog,
         divider,
         dock,

@@ -27,6 +27,7 @@ import dashboardlayout from '@openng/optimus-ui-themes/nora/dashboardlayout';
 import datatable from '@openng/optimus-ui-themes/nora/datatable';
 import dataview from '@openng/optimus-ui-themes/nora/dataview';
 import datepicker from '@openng/optimus-ui-themes/nora/datepicker';
+import diagram from '@openng/optimus-ui-themes/nora/diagram';
 import dialog from '@openng/optimus-ui-themes/nora/dialog';
 import divider from '@openng/optimus-ui-themes/nora/divider';
 import dock from '@openng/optimus-ui-themes/nora/dock';
@@ -136,6 +137,7 @@ export default {
         contextmenu,
         dataview,
         datatable,
+        diagram,
         dialog,
         divider,
         dock,

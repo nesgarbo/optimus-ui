@@ -38,6 +38,7 @@ import contextmenu from '@openng/optimus-ui-themes/material/contextmenu';
 import datatable from '@openng/optimus-ui-themes/material/datatable';
 import dataview from '@openng/optimus-ui-themes/material/dataview';
 import datepicker from '@openng/optimus-ui-themes/material/datepicker';
+import diagram from '@openng/optimus-ui-themes/material/diagram';
 import dialog from '@openng/optimus-ui-themes/material/dialog';
 import divider from '@openng/optimus-ui-themes/material/divider';
 import dock from '@openng/optimus-ui-themes/material/dock';
@@ -147,6 +148,7 @@ export default {
         contextmenu,
         dataview,
         datatable,
+        diagram,
         dialog,
         divider,
         dock,

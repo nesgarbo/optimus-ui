@@ -202,6 +202,11 @@
                             "badge": "New"
                         },
                         {
+                            "name": "Diagram",
+                            "routerLink": "/diagram",
+                            "badge": "New"
+                        },
+                        {
                             "name": "Editor",
                             "routerLink": "/editor"
                         },
