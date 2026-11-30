@@ -11,10 +11,10 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                <i>getCell</i> and <i>setCell</i> read and write a cell by its address, <i>getRows</i> and <i>setRows</i> a range or a table, and <i>toCsv</i> a sheet as CSV. <i>getApi</i> and <i>getWorkbook</i> give Univer's own API for the rest.
-                <i>readonly</i> lets the workbook be read and not changed, and <i>locale</i> and <i>darkMode</i> set the language and the colours. A new <i>locale</i> starts the engine again, so what the user typed since the last <i>value</i> is
-                lost: save before changing it. <i>toCsv</i> writes a text that starts with <i>=</i>, <i>+</i>, <i>-</i> or <i>@</i> with a leading quote, so that a spreadsheet does not run it as a formula, and <i>toCsvBlob</i> adds the byte order
-                mark so that Excel reads the file as UTF-8. If Univer cannot start, the component shows <i>startErrorMessage</i> (<i>The spreadsheet could not be started</i>): set it to translate it.
+                <i>getCell</i> and <i>setCell</i> read and write a cell by its address, <i>getRows</i> and <i>setRows</i> a range or a table, <i>toCsv</i> and <i>fromCsv</i> a sheet as CSV, and <i>getSnapshot</i> the workbook with the results of its
+                formulas. Every write can be undone with <i>undo</i>. <i>readonly</i> lets the workbook be read and not changed, <i>locale</i> sets how numbers and dates are written, and <i>messages</i> translates the texts of the interface.
+                <i>toCsv</i> writes a text that starts with <i>=</i>, <i>+</i>, <i>-</i> or <i>@</i> with a leading quote, so that a spreadsheet does not run it as a formula, and <i>toCsvBlob</i> adds the byte order mark so that Excel reads the file
+                as UTF-8.
             </p>
         </app-docsectiontext>
         <div class="card flex flex-col gap-4">
@@ -23,7 +23,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
                 <p-button label="Total" size="small" severity="secondary" (onClick)="total()" />
                 <p-button label="Show CSV" size="small" severity="secondary" (onClick)="csv.set(sheet().toCsv())" />
             </div>
-            <p-spreadsheet #sheet [value]="book" [footer]="false" style="height: 22rem" />
+            <p-spreadsheet [value]="book" [footer]="false" style="height: 22rem" />
             <pre class="text-xs overflow-auto">{{ csv() }}</pre>
         </div>
         <app-code></app-code>

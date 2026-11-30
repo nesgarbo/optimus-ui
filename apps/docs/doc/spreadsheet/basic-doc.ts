@@ -11,8 +11,8 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                The value is the workbook as Univer writes it: sheets, cells, formulas, formats and styles. It binds with <i>[(value)]</i>, and a moment after the last change it holds the new workbook, with the results of the formulas, so it can be
-                stored and brought back. <i>rowsToWorkbook</i> makes a workbook from a table of rows, where a string that starts with <i>=</i> is a formula.
+                The value is the workbook as plain JSON: sheets, cells, formulas, formats and styles. It binds with <i>[(value)]</i>, and a moment after the last change it holds the new workbook, with the results of the formulas, so it can be stored
+                and brought back. <i>rowsToWorkbook</i> makes a workbook from a table of rows, where a string that starts with <i>=</i> is a formula.
             </p>
         </app-docsectiontext>
         <div class="card flex flex-col gap-4">

@@ -9,8 +9,9 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                The component is standalone and uses <a href="https://univer.ai" target="_blank" rel="noopener">Univer</a>, whose packages are optional peer dependencies, loaded when the first spreadsheet is shown. Univer draws its interface with
-                React, so React comes with it. Its stylesheet has to be part of the application.
+                The component is standalone and needs no other library: the grid and the formulas are drawn by the component itself, and the toolbar is made of the components of this library (button, select, color picker, tabs and tooltip) with
+                PrimeIcons, so it takes its look from the theme and from the <i>spreadsheet</i> design tokens. Formulas start with <i>=</i> and can use cells, ranges, other sheets and functions such as <i>SUM</i>, <i>AVERAGE</i>, <i>IF</i>,
+                <i>ROUND</i>, <i>COUNTIF</i> and <i>CONCAT</i>.
             </p>
         </app-docsectiontext>
         <app-code [code]="code" [hideToggleCode]="true"></app-code>
@@ -18,10 +19,6 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
 })
 export class ImportDoc {
     code = {
-        typescript: `npm install @univerjs/presets @univerjs/preset-sheets-core react react-dom
-
-import { Spreadsheet, rowsToWorkbook } from '@openng/optimus-ui/spreadsheet';`,
-        basic: `// angular.json, in the options of the build
-"styles": ["node_modules/@univerjs/preset-sheets-core/lib/index.css"]`
+        typescript: `import { Spreadsheet, rowsToWorkbook } from '@openng/optimus-ui/spreadsheet';`
     };
 }
