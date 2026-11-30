@@ -11,7 +11,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
         <app-docsectiontext>
             <p>
                 The Image block opens a file picker. Without more, the picture is embedded in the document as a data URL. Give <i>uploadImage</i> a function that sends the file somewhere and returns its address, and the document holds the address.
-                The menu can be changed with <i>commands</i>, and <i>readonly</i> shows the document and lets nothing be changed.
+                The menu can be changed with <i>commands</i> (each entry takes an icon class, a group and a shortcut hint), and <i>readonly</i> shows the document and lets nothing be changed.
             </p>
         </app-docsectiontext>
         <div class="card flex flex-col gap-4">

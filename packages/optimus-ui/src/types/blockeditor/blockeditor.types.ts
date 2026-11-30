@@ -1,7 +1,8 @@
 import type { PassThrough, PassThroughOption } from '@openng/optimus-ui/api';
 
 /**
- * A document as Tiptap and ProseMirror write it: a tree of nodes.
+ * A document as a tree of nodes, in the form Tiptap and ProseMirror write it: `{ type: 'doc', content: [...] }`, where a node has a
+ * `type`, optional `attrs`, `content` and `marks`, and a text node has `text`.
  * @group Interface
  */
 export interface BlockContent {
@@ -31,8 +32,12 @@ export interface BlockCommand {
     description?: string;
     /** Words that find the entry as the user types, besides its label. */
     keywords?: string[];
-    /** Short mark on the left of the entry. */
+    /** What is on the left of the entry: a class of an icon, such as `pi pi-list`, or a short text. */
     icon?: string;
+    /** The heading of the group the entry is in. Entries with the same group are shown together, under its heading. */
+    group?: string;
+    /** A hint on the right of the entry, such as the text that makes the block when it is typed. */
+    shortcut?: string;
 }
 
 /**
@@ -68,12 +73,26 @@ export interface BlockEditorMessages {
     editor: string;
     /** Name and tooltip of the drag handle. */
     dragHandle: string;
+    /** Name and tooltip of the button that adds a block. */
+    addBlock: string;
+    /** Name of the menu of a block. */
+    blockMenu: string;
+    /** Entry of the menu of a block that moves it up. */
+    moveUp: string;
+    /** Entry of the menu of a block that moves it down. */
+    moveDown: string;
+    /** Entry of the menu of a block that copies it. */
+    duplicate: string;
+    /** Entry of the menu of a block that removes it. */
+    delete: string;
     /** Name of the formatting toolbar. */
     format: string;
     /** Bold button. */
     bold: string;
     /** Italic button. */
     italic: string;
+    /** Underline button. */
+    underline: string;
     /** Strikethrough button. */
     strikethrough: string;
     /** Code button. */
@@ -109,6 +128,7 @@ export interface BlockEditorPassThroughOptions {
     content?: PassThroughOption<HTMLElement, any>;
     bubble?: PassThroughOption<HTMLElement, any>;
     slash?: PassThroughOption<HTMLElement, any>;
+    handles?: PassThroughOption<HTMLElement, any>;
 }
 
 /**

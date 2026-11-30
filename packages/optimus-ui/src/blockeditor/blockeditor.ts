@@ -25,9 +25,21 @@ import { SharedModule } from '@openng/optimus-ui/api';
 import { PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { BaseEditableHolder } from '@openng/optimus-ui/baseeditableholder';
 import { Bind } from '@openng/optimus-ui/bind';
+import { dropCursor, EditorState, EditorView, gapCursor, history, redo, Selection, TextSelection, undo } from '@openng/optimus-ui/editorengine';
+import type { Command } from '@openng/optimus-ui/editorengine';
+import { isSafeImageSrc } from '@openng/optimus-ui/texteditor';
 import type { BlockChangeEvent, BlockCommand, BlockContent, BlockEditorMessages, BlockEditorPassThrough, BlockFormat, BlockImageRequest } from '@openng/optimus-ui/types/blockeditor';
-import type { Editor, Range } from '@tiptap/core';
 import { DEFAULT_BLOCK_COMMANDS, filterCommands, normalizeUrl, stepIndex } from './block-commands';
+import { BlockEditorBubble } from './blockeditor-bubble';
+import { addParagraphAfter, blockKindCommand, chain, duplicateBlock, insertBlock, linkHref, markStateOf, moveBlockBy, moveBlockTo, NO_MARKS, removeBlock, setLink, toggleMarkNamed, unsetLink } from './blockeditor-commands';
+import type { BlockMarkName, BlockMarkState } from './blockeditor-commands';
+import { BlockEditorHandles } from './blockeditor-handles';
+import { BlockEditorMenu } from './blockeditor-menu';
+import type { BlockMenuAnchor } from './blockeditor-menu';
+import { blockKeymap, dismissSlash, markdownRules, placeholderPlugin, slashPlugin, TaskItemView } from './blockeditor-plugins';
+import type { SlashMatch } from './blockeditor-plugins';
+import { createBlockSchema } from './blockeditor-schema';
+import { docFromValue, docToHtml, docToJson, docToText, EMPTY_BLOCK_DOC, isEmptyDoc } from './blockeditor-serialize';
 import { BlockEditorStyle } from './style/blockeditorstyle';
 
 export const BLOCKEDITOR_VALUE_ACCESSOR: any = {
@@ -37,31 +49,44 @@ export const BLOCKEDITOR_VALUE_ACCESSOR: any = {
 };
 
 /** What the slash menu is doing. */
-interface SlashState {
+interface SlashUi {
+    match: SlashMatch;
+    query: string;
     items: BlockCommand[];
     index: number;
-    x: number;
-    y: number;
-    range: Range;
+    anchor: BlockMenuAnchor;
 }
 
-/** Where the toolbar over a selection is, and what it is for. */
-interface BubbleState {
+interface BubbleUi {
     x: number;
     y: number;
+    placement: 'top' | 'bottom';
+}
+
+interface BlockMenuUi {
+    index: number;
+    block: number;
+    anchor: BlockMenuAnchor;
 }
 
 /** A value the editor can hold. */
 export type BlockValue = BlockContent | string | null;
 
-let nextSlashId = 0;
+let nextId = 0;
 
 const MESSAGES: BlockEditorMessages = {
     editor: 'Editor',
-    dragHandle: 'Drag to move the block',
+    dragHandle: 'Drag to move the block, click for its menu',
+    addBlock: 'Add a block below',
+    blockMenu: 'Block',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    duplicate: 'Duplicate',
+    delete: 'Delete',
     format: 'Format',
     bold: 'Bold',
     italic: 'Italic',
+    underline: 'Underline',
     strikethrough: 'Strikethrough',
     code: 'Code',
     link: 'Link',
@@ -76,87 +101,88 @@ const MESSAGES: BlockEditorMessages = {
     pictureUnreadable: 'The picture could not be read'
 };
 
-const EMPTY_DOC: BlockContent = { type: 'doc', content: [{ type: 'paragraph' }] };
-
 /**
- * BlockEditor is a block-based editor, on top of Tiptap.
+ * BlockEditor is a block-based editor, on the editing engine of the library.
  *
  * Every paragraph, heading, list, to-do, quote, code block or picture is a block. Typing `/` at the start of a line opens a menu
- * to turn it into another kind; selecting text opens a toolbar for bold, italic, strike, code and links; Alt + the arrow keys
- * move the block. The value is the document as a tree (`format="json"`, the default) or as HTML, and binds to a signal form with
- * `[formField]`, to a classic form, or two-way with `[(value)]`.
- *
- * Tiptap is an optional peer dependency, loaded when the first editor is shown.
+ * to turn it into another kind; selecting text opens a toolbar for bold, italic, underline, strike, code and links; a handle by each
+ * block adds one below it, drags it, or opens its menu; Alt + the arrow keys move the block. The value is the document as a tree
+ * (`format="json"`, the default) or as HTML, and binds to a signal form with `[formField]`, to a classic form, or two-way with
+ * `[(value)]`.
  *
  * @group Components
  */
 @Component({
     selector: 'p-blockeditor',
     standalone: true,
-    imports: [SharedModule],
+    imports: [SharedModule, Bind, BlockEditorBubble, BlockEditorHandles, BlockEditorMenu],
     template: `
-        <div #content [class]="cx('content')"></div>
-        @if (handle(); as h) {
-            <button
-                type="button"
-                class="p-blockeditor-handle"
-                [attr.aria-label]="text().dragHandle"
-                [attr.title]="text().dragHandle"
-                [style.top.px]="h.y"
-                (pointerdown)="onHandleDown($event)"
-                (pointermove)="onHandleMove($event)"
-                (pointerup)="onHandleUp($event)"
-                (pointercancel)="onHandleUp($event)"
-                (keydown)="onHandleKey($event)"
-            >
-                ⋮⋮
-            </button>
+        <div #content [class]="cx('content')" [pBind]="ptm('content')"></div>
+        @if (!locked() && handle(); as h) {
+            <p-blockeditor-handles
+                [pBind]="ptm('handles')"
+                [text]="text()"
+                [y]="h.y"
+                [menuOpen]="!!blockMenu()"
+                (add)="addBelow(h.index)"
+                (gripDown)="onGripDown($event)"
+                (gripMove)="onGripMove($event)"
+                (gripUp)="onGripUp($event)"
+                (gripKey)="onGripKey($event)"
+            />
         }
         @if (dropLine() !== null) {
             <div class="p-blockeditor-drop" [style.top.px]="dropLine()"></div>
         }
         @if (bubble(); as b) {
-            <div [class]="cx('bubble')" role="toolbar" [attr.aria-label]="text().format" [style.left.px]="b.x" [style.top.px]="b.y" (mousedown)="$event.preventDefault()">
-                @if (linking()) {
-                    <input #linkInput type="url" [attr.placeholder]="text().linkPlaceholder" [attr.aria-label]="text().linkAddress" [value]="linkValue()" (input)="linkValue.set($any($event.target).value)" (keydown)="onLinkKey($event)" />
-                    <button type="button" [class]="cx('bubbleButton', { active: false })" (click)="applyLink()">{{ text().apply }}</button>
-                    @if (activeMarks().link) {
-                        <button type="button" [class]="cx('bubbleButton', { active: false })" (click)="removeLink()">{{ text().remove }}</button>
-                    }
-                } @else {
-                    <button type="button" [class]="cx('bubbleButton', { active: activeMarks().bold })" [attr.aria-label]="text().bold" [attr.aria-pressed]="activeMarks().bold" (click)="toggle('bold')"><b>B</b></button>
-                    <button type="button" [class]="cx('bubbleButton', { active: activeMarks().italic })" [attr.aria-label]="text().italic" [attr.aria-pressed]="activeMarks().italic" (click)="toggle('italic')"><i>I</i></button>
-                    <button type="button" [class]="cx('bubbleButton', { active: activeMarks().strike })" [attr.aria-label]="text().strikethrough" [attr.aria-pressed]="activeMarks().strike" (click)="toggle('strike')"><s>S</s></button>
-                    <button type="button" [class]="cx('bubbleButton', { active: activeMarks().code })" [attr.aria-label]="text().code" [attr.aria-pressed]="activeMarks().code" (click)="toggle('code')">&lt;/&gt;</button>
-                    <button type="button" [class]="cx('bubbleButton', { active: activeMarks().link })" [attr.aria-label]="text().link" [attr.aria-pressed]="activeMarks().link" (click)="startLink()">🔗</button>
-                }
-            </div>
+            <p-blockeditor-bubble
+                [pBind]="ptm('bubble')"
+                [text]="text()"
+                [marks]="activeMarks()"
+                [x]="b.x"
+                [y]="b.y"
+                [placement]="b.placement"
+                [href]="linkValue()"
+                [(linking)]="linking"
+                (toggle)="toggle($event)"
+                (startLink)="startLink()"
+                (apply)="applyLink($event)"
+                (remove)="removeLink()"
+                (cancel)="cancelLink()"
+            />
         }
         @if (slash(); as s) {
-            <div [class]="cx('slash')" role="listbox" [attr.aria-label]="text().blocks" [attr.id]="slashId" [style.left.px]="s.x" [style.top.px]="s.y" (mousedown)="$event.preventDefault()">
-                @for (item of s.items; track item.id; let i = $index) {
-                    <button
-                        type="button"
-                        role="option"
-                        tabindex="-1"
-                        [attr.id]="slashId + '-' + i"
-                        [class]="cx('slashItem', { active: i === s.index })"
-                        [attr.aria-selected]="i === s.index"
-                        (mouseenter)="hoverSlash(i)"
-                        (click)="runSlash(item, s.range)"
-                    >
-                        <span class="p-blockeditor-slash-icon" aria-hidden="true">{{ item.icon }}</span>
-                        <span class="p-blockeditor-slash-text">
-                            {{ item.label }}
-                            @if (item.description) {
-                                <small>{{ item.description }}</small>
-                            }
-                        </span>
-                    </button>
-                } @empty {
-                    <div class="p-blockeditor-slash-empty">{{ text().noBlocks }}</div>
-                }
-            </div>
+            <p-blockeditor-menu
+                [pBind]="ptm('slash')"
+                role="listbox"
+                [menuId]="slashId"
+                [label]="text().blocks"
+                [items]="s.items"
+                [active]="s.index"
+                [grouped]="!s.query"
+                [anchor]="s.anchor"
+                [emptyText]="text().noBlocks"
+                (hover)="hoverSlash($event)"
+                (choose)="runSlash($event)"
+            />
+        }
+        @if (blockMenu(); as m) {
+            <p-blockeditor-menu
+                #blockMenuRef
+                role="menu"
+                [focusable]="true"
+                [menuId]="blockMenuId"
+                [label]="text().blockMenu"
+                [attr.aria-activedescendant]="blockMenuId + '-' + m.index"
+                [items]="blockMenuItems()"
+                [active]="m.index"
+                [grouped]="false"
+                [anchor]="m.anchor"
+                (hover)="hoverBlockMenu($event)"
+                (choose)="runBlockMenu($event)"
+                (keydown)="onBlockMenuKey($event)"
+                (focusout)="onBlockMenuBlur($event)"
+            />
         }
         <input #imageInput type="file" accept="image/*" hidden (change)="onImagePicked($event)" />
     `,
@@ -177,7 +203,7 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     private readonly destroyRef = inject(DestroyRef);
     private readonly contentRef = viewChild.required<ElementRef<HTMLElement>>('content');
     private readonly imageInput = viewChild.required<ElementRef<HTMLInputElement>>('imageInput');
-    private readonly linkInput = viewChild<ElementRef<HTMLInputElement>>('linkInput');
+    private readonly blockMenuRef = viewChild('blockMenuRef', { read: ElementRef });
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
@@ -225,6 +251,11 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
      */
     readonly bubbleMenu = input(true, { transform: booleanAttribute });
     /**
+     * Shows the handles by a block, to add, drag or open the menu of the block.
+     * @group Props
+     */
+    readonly blockHandles = input(true, { transform: booleanAttribute });
+    /**
      * Sends a chosen picture somewhere and returns its URL. Without it the picture is embedded in the document as a data URL.
      * @group Props
      */
@@ -245,10 +276,10 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Emitted when the editor is ready.
+     * Emitted when the editor is ready, with its view.
      * @group Emits
      */
-    readonly ready = output<Editor>();
+    readonly ready = output<EditorView>();
     /**
      * Emitted when the document changes.
      * @group Emits
@@ -277,28 +308,41 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     /** `true` when the document has nothing in it. */
     readonly isEmpty = signal(true);
 
-    protected readonly bubble = signal<BubbleState | null>(null);
-    protected readonly slash = signal<SlashState | null>(null);
+    protected readonly bubble = signal<BubbleUi | null>(null);
+    protected readonly slash = signal<SlashUi | null>(null);
     protected readonly handle = signal<{ index: number; y: number } | null>(null);
     protected readonly dropLine = signal<number | null>(null);
+    protected readonly blockMenu = signal<BlockMenuUi | null>(null);
     protected readonly linking = signal(false);
     protected readonly linkValue = signal('');
-    protected readonly activeMarks = signal({ bold: false, italic: false, strike: false, code: false, link: false });
+    protected readonly activeMarks = signal<BlockMarkState>(NO_MARKS);
+    protected readonly slashId = `p-blockeditor-slash-${nextId}`;
+    protected readonly blockMenuId = `p-blockeditor-menu-${nextId++}`;
 
-    private editor: Editor | null = null;
+    protected readonly blockMenuItems = computed<BlockCommand[]>(() => {
+        const t = this.text();
+
+        return [
+            { id: 'up', label: t.moveUp, icon: 'pi pi-arrow-up' },
+            { id: 'down', label: t.moveDown, icon: 'pi pi-arrow-down' },
+            { id: 'duplicate', label: t.duplicate, icon: 'pi pi-clone' },
+            { id: 'delete', label: t.delete, icon: 'pi pi-trash' }
+        ];
+    });
+
+    private view: EditorView | null = null;
+    private readonly schema = createBlockSchema();
     /** What was last put into `value` by the editor, so that it is not put back into the editor. */
     private lastEmitted: BlockValue | undefined = undefined;
-    private drag: { from: number; to: number } | null = null;
-    protected readonly slashId = `p-blockeditor-slash-${nextSlashId++}`;
+    private drag: { from: number; to: number; startY: number; moved: boolean } | null = null;
     private destroyed = false;
     private blurTimer: ReturnType<typeof setTimeout> | null = null;
-    private slashCommand: ((item: BlockCommand) => void) | null = null;
 
     constructor() {
         super();
 
         afterNextRender(() => {
-            void this.start();
+            this.start();
 
             // A value from outside -- a form, a binding -- replaces the document.
             effect(
@@ -309,31 +353,24 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
                 },
                 { injector: this.injector }
             );
+            // The attributes of the editable element -- its name, whether it can be changed, the menu it controls -- follow the inputs.
             effect(
                 () => {
-                    const locked = this.locked();
+                    this.ariaLabel();
+                    this.text();
+                    this.locked();
+                    this.slash();
 
-                    untracked(() => this.editor?.setEditable(!locked));
-                },
-                { injector: this.injector }
-            );
-            // The editable element is the textbox, so its name and the menu it controls are set there.
-            effect(
-                () => {
-                    const label = this.ariaLabel() || this.text().editor;
-                    const locked = this.locked();
-                    const item = this.slash();
-
-                    untracked(() => this.describe(label, locked, item));
+                    untracked(() => this.view?.setProps({}));
                 },
                 { injector: this.injector }
             );
             effect(
                 () => {
-                    // The link box takes the focus when it opens.
-                    const input = this.linkInput();
+                    const menu = this.blockMenuRef();
 
-                    if (input) untracked(() => queueMicrotask(() => input.nativeElement.focus()));
+                    // The menu of a block takes the focus, for its keys.
+                    if (menu) untracked(() => queueMicrotask(() => menu.nativeElement.focus()));
                 },
                 { injector: this.injector }
             );
@@ -345,8 +382,8 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
             if (this.blurTimer) clearTimeout(this.blurTimer);
 
             this.blurTimer = null;
-            this.editor?.destroy();
-            this.editor = null;
+            this.view?.destroy();
+            this.view = null;
         });
     }
 
@@ -357,100 +394,93 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Tiptap
+    // Engine
     // ---------------------------------------------------------------------------------------------
 
-    private async start(): Promise<void> {
-        if (!this.browser) return;
+    private start(): void {
+        if (!this.browser || this.destroyed) return;
 
         try {
-            const [core, starter, list, image, extensions, suggestion] = await Promise.all([
-                import('@tiptap/core'),
-                import('@tiptap/starter-kit'),
-                import('@tiptap/extension-list'),
-                import('@tiptap/extension-image'),
-                import('@tiptap/extensions'),
-                import('@tiptap/suggestion')
-            ]);
+            const doc = docFromValue(this.schema, this.value(), document);
+            const plugins = [
+                slashPlugin({
+                    enabled: () => !this.locked(),
+                    onChange: (match) => this.openSlash(match),
+                    onKeyDown: (event) => this.slashKey(event)
+                }),
+                ...blockKeymap(this.schema, { onLink: () => this.startLink() }),
+                markdownRules(this.schema),
+                history(),
+                dropCursor({ class: 'p-blockeditor-drop-cursor' }),
+                gapCursor(),
+                placeholderPlugin(() => this.placeholder())
+            ];
 
-            // The component can be gone by the time Tiptap arrives; there is nothing to create or to destroy then.
-            if (this.destroyed) return;
+            this.lastEmitted = this.value();
+            this.view = new EditorView(this.contentRef().nativeElement, {
+                state: EditorState.create({ doc, plugins }),
+                editable: () => !this.locked(),
+                attributes: () => {
+                    const slash = this.slash();
 
-            const self = this;
-            const Slash = core.Extension.create({
-                name: 'blockSlash',
-                // Before the keymaps of the blocks, so that Enter and the arrows go to the menu while it is open.
-                priority: 1000,
-                addProseMirrorPlugins() {
-                    return [
-                        suggestion.default<BlockCommand, BlockCommand>({
-                            editor: this.editor,
-                            char: '/',
-                            startOfLine: false,
-                            allowedPrefixes: null,
-                            items: ({ query }) => filterCommands(self.commands(), query),
-                            // The menu runs the command by itself, so what the suggestion makes of a choice is dropped.
-                            command: () => undefined,
-                            render: () => ({
-                                onStart: (props) => self.openSlash(props),
-                                onUpdate: (props) => self.openSlash(props),
-                                onKeyDown: ({ event }) => self.slashKey(event),
-                                onExit: () => self.closeSlash()
-                            })
-                        })
-                    ];
-                }
-            });
-            const Blocks = core.Extension.create({
-                name: 'blockMoves',
-                addKeyboardShortcuts() {
-                    return { 'Alt-ArrowUp': () => self.moveBlock(-1), 'Alt-ArrowDown': () => self.moveBlock(1) };
-                }
-            });
-
-            this.editor = new core.Editor({
-                element: this.contentRef().nativeElement,
-                extensions: [
-                    starter.default.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto', 'tel'] } }),
-                    list.TaskList,
-                    list.TaskItem.configure({ nested: true }),
-                    image.default.configure({ allowBase64: true }),
-                    extensions.Placeholder.configure({ placeholder: () => this.placeholder() }),
-                    Slash,
-                    Blocks
-                ],
-                content: this.toContent(this.value()),
-                editable: !this.locked(),
-                editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': this.ariaLabel() || this.text().editor } },
-                autofocus: this.autofocus() ? 'end' : false,
-                onUpdate: ({ editor }) => this.afterUpdate(editor),
-                onSelectionUpdate: ({ editor }) => this.afterSelection(editor),
-                onFocus: ({ editor }) => {
-                    if (this.blurTimer) clearTimeout(this.blurTimer);
-
-                    this.blurTimer = null;
-                    this.focused.set(true);
-                    // A selection made before the focus arrived has its toolbar now.
-                    this.afterSelection(editor);
+                    return {
+                        class: 'p-blockeditor-editable',
+                        role: 'textbox',
+                        'aria-multiline': 'true',
+                        'aria-label': this.ariaLabel() || this.text().editor,
+                        'aria-readonly': String(this.locked()),
+                        ...(slash ? { 'aria-controls': this.slashId, 'aria-activedescendant': `${this.slashId}-${slash.index}` } : {})
+                    };
                 },
-                onBlur: () => {
-                    this.focused.set(false);
-                    this.onModelTouched();
-                    this.touch.emit();
+                nodeViews: { taskItem: (node, view, getPos) => new TaskItemView(node, view, getPos) },
+                clipboardTextSerializer: (slice) => slice.content.textBetween(0, slice.content.size, '\n\n'),
+                handleDOMEvents: {
+                    focus: () => {
+                        if (this.blurTimer) clearTimeout(this.blurTimer);
 
-                    // A click on the toolbar keeps the focus in the editor; anything else closes it.
-                    if (this.blurTimer) clearTimeout(this.blurTimer);
-
-                    this.blurTimer = setTimeout(() => {
                         this.blurTimer = null;
+                        this.focused.set(true);
+                        // A selection made before the focus arrived has its toolbar now.
+                        if (this.view) this.afterSelection(this.view.state);
 
-                        if (!this.focused() && !this.linking()) this.bubble.set(null);
-                    }, 150);
+                        return false;
+                    },
+                    blur: () => {
+                        this.focused.set(false);
+                        this.onModelTouched();
+                        this.touch.emit();
+
+                        // A click on the toolbar keeps the focus in the editor; anything else closes it.
+                        if (this.blurTimer) clearTimeout(this.blurTimer);
+
+                        this.blurTimer = setTimeout(() => {
+                            this.blurTimer = null;
+
+                            if (!this.focused() && !this.linking()) this.bubble.set(null);
+                        }, 150);
+
+                        return false;
+                    }
+                },
+                dispatchTransaction: (tr) => {
+                    const view = this.view;
+
+                    if (!view) return;
+
+                    const next = view.state.apply(tr);
+
+                    view.updateState(next);
+
+                    if (tr.docChanged) this.emitChange(next);
+
+                    this.afterSelection(next);
                 }
             });
-            this.isEmpty.set(this.editor.isEmpty);
-            this.describe(this.ariaLabel() || this.text().editor, this.locked(), this.slash());
-            this.ready.emit(this.editor);
+            this.isEmpty.set(isEmptyDoc(this.view.state.doc));
+
+            if (this.autofocus()) this.focus();
+
+            this.ready.emit(this.view);
         } catch (error) {
             if (this.destroyed) return;
 
@@ -458,96 +488,75 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
         }
     }
 
-    /** Sets what assistive technology reads on the editable element: its name, and the open menu with its highlighted entry. */
-    private describe(label: string, locked: boolean, slash: SlashState | null): void {
-        const dom = this.editor?.view.dom;
-
-        if (!dom) return;
-
-        dom.setAttribute('aria-label', label);
-        dom.setAttribute('aria-readonly', String(locked));
-
-        if (slash) {
-            dom.setAttribute('aria-controls', this.slashId);
-            dom.setAttribute('aria-activedescendant', `${this.slashId}-${slash.index}`);
-        } else {
-            dom.removeAttribute('aria-controls');
-            dom.removeAttribute('aria-activedescendant');
-        }
-    }
-
-    private toContent(value: BlockValue): BlockContent | string {
-        if (value == null || value === '') return EMPTY_DOC;
-
-        return value;
-    }
-
-    private setFromOutside(next: BlockValue): void {
-        const editor = this.editor;
-
-        if (!editor || next === this.lastEmitted) return;
-
-        this.lastEmitted = next;
-        // `emitUpdate` is off so that putting a value in is not taken for the user changing it.
-        editor.commands.setContent(this.toContent(next), { emitUpdate: false });
-        this.isEmpty.set(editor.isEmpty);
-    }
-
-    private afterUpdate(editor: Editor): void {
-        const empty = editor.isEmpty;
-        const json = editor.getJSON() as BlockContent;
-        const next: BlockValue = empty ? null : this.format() === 'html' ? editor.getHTML() : json;
+    private emitChange(state: EditorState): void {
+        const empty = isEmptyDoc(state.doc);
+        const json = docToJson(state.doc);
+        const html = docToHtml(this.schema, state.doc, document);
+        const next: BlockValue = empty ? null : this.format() === 'html' ? html : json;
 
         this.isEmpty.set(empty);
         this.lastEmitted = next;
         this.value.set(next);
         this.onModelChange(next);
-        this.changed.emit({ json, html: editor.getHTML(), empty });
-        this.afterSelection(editor);
+        this.changed.emit({ json, html, empty });
     }
 
-    private afterSelection(editor: Editor): void {
-        const { from, to, empty } = editor.state.selection;
+    private setFromOutside(next: BlockValue): void {
+        const view = this.view;
 
-        this.activeMarks.set({ bold: editor.isActive('bold'), italic: editor.isActive('italic'), strike: editor.isActive('strike'), code: editor.isActive('code'), link: editor.isActive('link') });
+        if (!view || next === this.lastEmitted) return;
 
-        if (!this.bubbleMenu() || this.locked() || empty || !editor.view.hasFocus() || this.slash() || editor.isActive('image') || editor.isActive('codeBlock')) {
-            if (!this.linking()) this.bubble.set(null);
+        this.lastEmitted = next;
 
-            return;
-        }
+        const doc = docFromValue(this.schema, next, document);
 
-        const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
-        const start = editor.view.coordsAtPos(from);
-        const end = editor.view.coordsAtPos(to);
-        const left = Math.min(start.left, end.left);
-        const right = Math.max(start.right, end.right);
+        // A new state: what came from outside is not a change to undo.
+        view.updateState(EditorState.create({ doc, plugins: view.state.plugins }));
+        this.isEmpty.set(isEmptyDoc(doc));
+        this.afterSelection(view.state);
+    }
 
-        this.bubble.set({ x: Math.min(Math.max((left + right) / 2 - host.left, 100), Math.max(host.width - 100, 100)), y: start.top - host.top - 8 });
+    private run(command: Command): boolean {
+        const view = this.view;
+
+        return !!view && !this.locked() && command(view.state, view.dispatch, view);
     }
 
     // ---------------------------------------------------------------------------------------------
     // Slash menu
     // ---------------------------------------------------------------------------------------------
 
-    private openSlash(props: { items: BlockCommand[]; range: Range; clientRect?: (() => DOMRect | null) | null }): void {
-        const rect = props.clientRect?.();
+    private anchorOf(rect: { left: number; top: number; bottom: number }): BlockMenuAnchor {
         const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
+
+        return {
+            left: Math.min(Math.max(rect.left - host.left, 0), Math.max(host.width - 280, 0)),
+            top: rect.top - host.top,
+            bottom: rect.bottom - host.top,
+            viewportTop: rect.top,
+            viewportBottom: rect.bottom
+        };
+    }
+
+    private openSlash(match: SlashMatch | null): void {
+        if (!match) {
+            this.slash.set(null);
+
+            return;
+        }
+
+        const items = filterCommands(this.commands(), match.query);
         const prev = this.slash();
 
         this.bubble.set(null);
         this.slash.set({
-            items: props.items,
-            // The highlighted entry stays where it was while the list is the same length or longer.
-            index: prev && prev.index < props.items.length ? prev.index : 0,
-            x: rect ? Math.min(Math.max(rect.left - host.left, 0), Math.max(host.width - 260, 0)) : 0,
-            y: rect ? rect.bottom - host.top + 4 : 0,
-            range: props.range
+            match,
+            query: match.query,
+            items,
+            // The highlighted entry stays where it was while the list is as long.
+            index: prev && prev.index < items.length ? prev.index : 0,
+            anchor: this.anchorOf(match.rect)
         });
-    }
-
-    private closeSlash(): void {
-        this.slash.set(null);
     }
 
     private slashKey(event: KeyboardEvent): boolean {
@@ -564,12 +573,14 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
         if (event.key === 'Enter' || event.key === 'Tab') {
             const item = s.items[s.index];
 
-            if (item) this.runSlash(item, s.range);
+            if (item) this.runSlash(item);
 
             return true;
         }
 
         if (event.key === 'Escape') {
+            if (this.view) dismissSlash(this.view);
+
             this.slash.set(null);
 
             return true;
@@ -581,113 +592,100 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     protected hoverSlash(index: number): void {
         const s = this.slash();
 
-        if (s) this.slash.set({ ...s, index });
+        if (s && s.index !== index) this.slash.set({ ...s, index });
     }
 
     /** Turns the line the `/` was typed on into a block. */
-    protected runSlash(item: BlockCommand, range: Range): void {
-        const editor = this.editor;
+    protected runSlash(item: BlockCommand): void {
+        const view = this.view;
+        const s = this.slash();
 
-        if (!editor) return;
+        if (!view || !s) return;
 
-        const chain = () => editor.chain().focus().deleteRange(range);
+        const { from } = s.match;
+        const remove: Command = (state, dispatch) => (dispatch?.(state.tr.delete(from, state.selection.from)), true);
+        const command = blockKindCommand(this.schema, item.id);
+        // A picture is chosen in a file dialog; a block of the app is the app's to make, through the view it gets from `ready`.
+        const tr = chain(view.state, remove, command ?? (() => true));
 
         this.slash.set(null);
-        this.run(item.id, chain);
-    }
 
-    /** Makes a block of a kind, by its id, from a chain that has already cleared what typed it. */
-    private run(id: string, chain: () => ReturnType<Editor['chain']>): void {
-        switch (id) {
-            case 'paragraph':
-                chain().setParagraph().run();
-                break;
-            case 'heading1':
-            case 'heading2':
-            case 'heading3':
-                chain()
-                    .setNode('heading', { level: Number(id.slice(-1)) })
-                    .run();
-                break;
-            case 'bulletList':
-                chain().toggleBulletList().run();
-                break;
-            case 'orderedList':
-                chain().toggleOrderedList().run();
-                break;
-            case 'taskList':
-                chain().toggleTaskList().run();
-                break;
-            case 'blockquote':
-                chain().setBlockquote().run();
-                break;
-            case 'codeBlock':
-                chain().setCodeBlock().run();
-                break;
-            case 'divider':
-                chain().setHorizontalRule().run();
-                break;
-            case 'image':
-                chain().run();
-                this.imageInput().nativeElement.click();
-                break;
-            default:
-                // A command the app added is the app's to run, through the editor it gets from `ready`.
-                chain().run();
-        }
+        if (tr) view.dispatch(tr.scrollIntoView());
+
+        view.focus();
+
+        if (item.id === 'image') this.imageInput().nativeElement.click();
     }
 
     /**
      * Turns the block with the cursor into a kind, by the id of a slash entry: `paragraph`, `heading1`, `heading2`, `heading3`,
-     * `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock` or `divider`.
+     * `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock` or `divider`. `image` opens the file dialog.
      */
     setBlock(id: string): void {
-        const editor = this.editor;
+        const command = blockKindCommand(this.schema, id);
 
-        if (editor) this.run(id, () => editor.chain().focus());
+        this.view?.focus();
+
+        if (command) this.run(command);
+        else if (id === 'image' && !this.locked()) this.imageInput().nativeElement.click();
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Marks and links
+    // Selection toolbar, marks and links
     // ---------------------------------------------------------------------------------------------
 
-    protected toggle(mark: 'bold' | 'italic' | 'strike' | 'code'): void {
-        const chain = this.editor?.chain().focus();
+    private afterSelection(state: EditorState): void {
+        const view = this.view;
+        const { from, to, empty, $from } = state.selection;
 
-        if (!chain) return;
+        this.activeMarks.set(markStateOf(state));
 
-        ({ bold: () => chain.toggleBold(), italic: () => chain.toggleItalic(), strike: () => chain.toggleStrike(), code: () => chain.toggleCode() })[mark]().run();
+        if (!view || !this.bubbleMenu() || this.locked() || empty || !(state.selection instanceof TextSelection) || !view.hasFocus() || this.slash() || $from.parent.type.spec['code']) {
+            if (!this.linking()) this.bubble.set(null);
+
+            return;
+        }
+
+        const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
+        const start = view.coordsAtPos(from);
+        const end = view.coordsAtPos(to);
+        const x = Math.min(Math.max((Math.min(start.left, end.left) + Math.max(start.right, end.right)) / 2 - host.left, 110), Math.max(host.width - 110, 110));
+        // Above the selection, or below it when the top of the window is too near.
+        const below = start.top < 64;
+
+        this.bubble.set({ x, y: below ? end.bottom - host.top + 8 : start.top - host.top - 8, placement: below ? 'bottom' : 'top' });
+    }
+
+    protected toggle(mark: BlockMarkName): void {
+        this.view?.focus();
+        this.run(toggleMarkNamed(this.schema, mark));
     }
 
     protected startLink(): void {
-        this.linkValue.set((this.editor?.getAttributes('link')['href'] as string | undefined) ?? '');
+        if (!this.view) return;
+
+        this.linkValue.set(linkHref(this.view.state) ?? '');
         this.linking.set(true);
     }
 
-    protected onLinkKey(event: KeyboardEvent): void {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            this.applyLink();
-        } else if (event.key === 'Escape') {
-            event.preventDefault();
-            this.linking.set(false);
-            this.editor?.commands.focus();
-        }
-    }
-
-    protected applyLink(): void {
-        const url = normalizeUrl(this.linkValue());
+    protected applyLink(raw: string): void {
+        const url = normalizeUrl(raw);
 
         this.linking.set(false);
+        this.view?.focus();
 
-        if (!url) return void this.editor?.commands.focus();
-
-        this.editor?.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+        if (url) this.run(setLink(url));
     }
 
     protected removeLink(): void {
         this.linking.set(false);
-        this.editor?.chain().focus().extendMarkRange('link').unsetLink().run();
+        this.view?.focus();
+        this.run(unsetLink);
+    }
+
+    protected cancelLink(): void {
+        this.linking.set(false);
+        this.view?.focus();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -727,7 +725,10 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
 
     /** Puts a picture in the document, at the cursor, from its address. */
     insertImage(src: string, alt = ''): void {
-        this.editor?.chain().focus().setImage({ src, alt }).run();
+        if (!this.view || !isSafeImageSrc(src)) return;
+
+        this.view.focus();
+        this.run(insertBlock(this.schema.nodes['image'].create({ src, alt })));
     }
 
     private readAsDataUrl(file: File): Promise<string> {
@@ -741,76 +742,30 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Blocks
+    // Handles: add, drag, menu of a block
     // ---------------------------------------------------------------------------------------------
 
-    /** Swaps the top level block with the cursor with the one before it or after it. */
-    private moveBlock(by: -1 | 1): boolean {
-        const editor = this.editor;
+    /** The box of each top level block, in pixels of the window. */
+    private blockBoxes(): { top: number; bottom: number; lineHeight: number }[] {
+        const view = this.view;
 
-        if (!editor || this.locked()) return false;
+        if (!view) return [];
 
-        const { state, view } = editor;
-        const { $from } = state.selection;
-        const index = $from.index(0);
-        const target = index + by;
+        const boxes: { top: number; bottom: number; lineHeight: number }[] = [];
 
-        if (target < 0 || target >= state.doc.childCount) return true;
-
-        const doc = state.doc;
-        const first = Math.min(index, target);
-        let start = 0;
-
-        for (let i = 0; i < first; i++) start += doc.child(i).nodeSize;
-
-        const a = doc.child(first);
-        const b = doc.child(first + 1);
-        const end = start + a.nodeSize + b.nodeSize;
-        const tr = state.tr.replaceWith(start, end, [b, a]);
-        const moved = by === 1 ? start + b.nodeSize : start;
-        const selectionClass = state.selection.constructor as unknown as {
-            near: (pos: ReturnType<typeof tr.doc.resolve>) => typeof state.selection;
-            create?: (doc: typeof tr.doc, from: number) => typeof state.selection;
-        };
-
-        if ($from.depth === 0) {
-            // A node selected as a whole (a picture block, a divider) has no cursor offset: the selection follows the block.
-            tr.setSelection(selectionClass.create ? selectionClass.create(tr.doc, moved) : selectionClass.near(tr.doc.resolve(Math.min(moved + 1, tr.doc.content.size))));
-        } else {
-            // The cursor goes with its block: its offset inside the block is kept.
-            const offset = $from.pos - $from.start(1) + 1;
-
-            tr.setSelection(selectionClass.near(tr.doc.resolve(Math.min(moved + offset, tr.doc.content.size))));
-        }
-        view.dispatch(tr.scrollIntoView());
-
-        return true;
-    }
-
-    // ---------------------------------------------------------------------------------------------
-    // Drag handle
-    // ---------------------------------------------------------------------------------------------
-
-    /** The box of each top level block, in pixels of the screen. */
-    private blockBoxes(): { top: number; bottom: number }[] {
-        const editor = this.editor;
-
-        if (!editor) return [];
-
-        const boxes: { top: number; bottom: number }[] = [];
-
-        editor.state.doc.forEach((_node, offset) => {
-            const dom = editor.view.nodeDOM(offset) as HTMLElement | null;
+        view.state.doc.forEach((_node, offset) => {
+            const dom = view.nodeDOM(offset) as HTMLElement | null;
             const r = dom?.getBoundingClientRect?.();
+            const lineHeight = dom ? parseFloat(getComputedStyle(dom).lineHeight) : NaN;
 
-            boxes.push(r ? { top: r.top, bottom: r.bottom } : { top: 0, bottom: 0 });
+            boxes.push(r ? { top: r.top, bottom: r.bottom, lineHeight: Number.isFinite(lineHeight) ? lineHeight : 24 } : { top: 0, bottom: 0, lineHeight: 24 });
         });
 
         return boxes;
     }
 
     protected onHostMove(event: PointerEvent): void {
-        if (this.drag || this.locked() || !this.editor) return;
+        if (this.drag || this.blockMenu() || this.locked() || !this.view || !this.blockHandles()) return;
 
         const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
         const boxes = this.blockBoxes();
@@ -822,15 +777,29 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
         if (index < 0 || index >= boxes.length) return this.handle.set(null);
 
         const box = boxes[index];
+        const y = box.top - host.top + Math.min(box.lineHeight, box.bottom - box.top) / 2;
+        const prev = this.handle();
 
-        this.handle.set({ index, y: box.top - host.top + Math.min(4, (box.bottom - box.top) / 4) });
+        if (!prev || prev.index !== index || prev.y !== y) this.handle.set({ index, y });
     }
 
     protected onHostLeave(): void {
-        if (!this.drag) this.handle.set(null);
+        if (!this.drag && !this.blockMenu()) this.handle.set(null);
     }
 
-    protected onHandleDown(event: PointerEvent): void {
+    /** Adds an empty block below a block and opens the slash menu in it. */
+    protected addBelow(index: number): void {
+        const view = this.view;
+
+        if (!view || this.locked()) return;
+
+        this.view?.focus();
+        this.run(addParagraphAfter(index));
+        view.dispatch(view.state.tr.insertText('/'));
+        this.handle.set(null);
+    }
+
+    protected onGripDown(event: PointerEvent): void {
         const h = this.handle();
 
         if (!h) return;
@@ -843,13 +812,17 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
             // A pointer that is not active, such as one made by a script, cannot be captured.
         }
 
-        this.drag = { from: h.index, to: h.index };
+        this.drag = { from: h.index, to: h.index, startY: event.clientY, moved: false };
     }
 
-    protected onHandleMove(event: PointerEvent): void {
+    protected onGripMove(event: PointerEvent): void {
         const d = this.drag;
 
         if (!d) return;
+
+        if (!d.moved && Math.abs(event.clientY - d.startY) < 4) return;
+
+        d.moved = true;
 
         const boxes = this.blockBoxes();
         const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
@@ -862,7 +835,7 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
         this.dropLine.set(to >= boxes.length ? boxes[boxes.length - 1].bottom - host.top : boxes[to].top - host.top);
     }
 
-    protected onHandleUp(event: PointerEvent): void {
+    protected onGripUp(event: PointerEvent): void {
         const d = this.drag;
 
         this.drag = null;
@@ -874,18 +847,90 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
             // As above.
         }
 
-        if (d && d.to !== d.from) this.moveBlockTo(d.from, d.to);
+        if (!d) return;
+
+        if (!d.moved) return this.openBlockMenu(d.from);
+
+        if (d.to !== d.from) this.moveBlockTo(d.from, d.to);
 
         this.handle.set(null);
     }
 
-    protected onHandleKey(event: KeyboardEvent): void {
+    protected onGripKey(event: KeyboardEvent): void {
         const h = this.handle();
 
-        if (!h || !event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+        if (!h) return;
 
-        event.preventDefault();
-        this.moveBlockTo(h.index, event.key === 'ArrowUp' ? h.index - 1 : h.index + 2);
+        if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            event.preventDefault();
+            this.moveBlockTo(h.index, event.key === 'ArrowUp' ? h.index - 1 : h.index + 2);
+        } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.openBlockMenu(h.index);
+        }
+    }
+
+    private openBlockMenu(block: number): void {
+        const h = this.handle();
+
+        if (!h || this.blockMenu()) return this.blockMenu.set(null);
+
+        const host = (this.el.nativeElement as HTMLElement).getBoundingClientRect();
+
+        this.blockMenu.set({
+            index: 0,
+            block,
+            anchor: { left: 8, top: h.y - 16, bottom: h.y + 16, viewportTop: host.top + h.y - 16, viewportBottom: host.top + h.y + 16 }
+        });
+    }
+
+    protected hoverBlockMenu(index: number): void {
+        const m = this.blockMenu();
+
+        if (m && m.index !== index) this.blockMenu.set({ ...m, index });
+    }
+
+    protected runBlockMenu(item: BlockCommand): void {
+        const m = this.blockMenu();
+
+        this.blockMenu.set(null);
+        this.handle.set(null);
+        this.view?.focus();
+
+        if (!m) return;
+
+        if (item.id === 'up') this.moveBlockTo(m.block, m.block - 1);
+        else if (item.id === 'down') this.moveBlockTo(m.block, m.block + 2);
+        else if (item.id === 'duplicate') this.run(duplicateBlock(m.block));
+        else if (item.id === 'delete') this.run(removeBlock(m.block));
+    }
+
+    protected onBlockMenuKey(event: KeyboardEvent): void {
+        const m = this.blockMenu();
+
+        if (!m) return;
+
+        const count = this.blockMenuItems().length;
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            this.blockMenu.set({ ...m, index: stepIndex(m.index, count, event.key === 'ArrowDown' ? 1 : -1) });
+        } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.runBlockMenu(this.blockMenuItems()[m.index]);
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            this.blockMenu.set(null);
+            this.view?.focus();
+        } else if (event.key === 'Tab') {
+            this.blockMenu.set(null);
+        }
+    }
+
+    protected onBlockMenuBlur(event: FocusEvent): void {
+        const menu = event.currentTarget as HTMLElement;
+
+        if (!menu.contains(event.relatedTarget as Node | null)) this.blockMenu.set(null);
     }
 
     /**
@@ -893,93 +938,81 @@ export class BlockEditor extends BaseEditableHolder<BlockEditorPassThrough> {
      * puts the first block after the third, and `moveBlockTo(2, 0)` puts the third first. A position past the last means the end.
      */
     moveBlockTo(from: number, before: number): void {
-        const editor = this.editor;
-
-        if (!editor || this.locked()) return;
-
-        const { state, view } = editor;
-        const doc = state.doc;
-        const count = doc.childCount;
-        const target = Math.min(Math.max(before, 0), count);
-
-        if (from < 0 || from >= count || target === from || target === from + 1) return;
-
-        const offsets: number[] = [];
-
-        doc.forEach((_n, offset) => offsets.push(offset));
-
-        const node = doc.child(from);
-        const start = offsets[from];
-        const end = start + node.nodeSize;
-        const tr = state.tr.delete(start, end);
-        // Deleting moves what was after the block up by its size.
-        const at = (target >= count ? doc.content.size : offsets[target]) - (target > from ? node.nodeSize : 0);
-
-        tr.insert(at, node);
-
-        const selectionClass = state.selection.constructor as unknown as { near: (pos: ReturnType<typeof tr.doc.resolve>) => typeof state.selection };
-
-        tr.setSelection(selectionClass.near(tr.doc.resolve(Math.min(at + 1, tr.doc.content.size))));
-        view.dispatch(tr.scrollIntoView());
+        this.run(moveBlockTo(from, before));
     }
 
     /** Moves the block with the cursor up. */
     moveBlockUp(): void {
-        this.moveBlock(-1);
+        this.run(moveBlockBy(-1));
     }
 
     /** Moves the block with the cursor down. */
     moveBlockDown(): void {
-        this.moveBlock(1);
+        this.run(moveBlockBy(1));
     }
 
     // ---------------------------------------------------------------------------------------------
     // Methods
     // ---------------------------------------------------------------------------------------------
 
-    /** The Tiptap editor, for what the component does not cover. `null` until it has started. */
-    getEditor(): Editor | null {
-        return this.editor;
+    /** The view of the editing engine, for what the component does not cover. `null` until it has started. */
+    getView(): EditorView | null {
+        return this.view;
     }
 
     /** The document as a tree. */
     getJSON(): BlockContent {
-        return (this.editor?.getJSON() as BlockContent) ?? EMPTY_DOC;
+        return this.view ? docToJson(this.view.state.doc) : EMPTY_BLOCK_DOC;
     }
 
     /** The document as HTML. */
     getHTML(): string {
-        return this.editor?.getHTML() ?? '';
+        return this.view ? docToHtml(this.schema, this.view.state.doc, document) : '';
     }
 
     /** The document as plain text, with a blank line between blocks. */
     getText(): string {
-        return this.editor?.getText({ blockSeparator: '\n\n' }) ?? '';
+        return this.view ? docToText(this.view.state.doc) : '';
     }
 
     /** Replaces the document. */
     setContent(content: BlockContent | string): void {
-        this.editor?.commands.setContent(content, { emitUpdate: true });
+        const view = this.view;
+
+        if (!view) return;
+
+        const doc = docFromValue(this.schema, content, document);
+
+        view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, doc.content));
     }
 
     /** Empties the document. */
     clear(): void {
-        this.editor?.chain().clearContent(true).run();
+        this.setContent(EMPTY_BLOCK_DOC);
     }
 
     /** Goes back one change. */
     undo(): void {
-        this.editor?.chain().focus().undo().run();
+        this.view?.focus();
+        this.run(undo);
     }
 
     /** Goes forward again after an undo. */
     redo(): void {
-        this.editor?.chain().focus().redo().run();
+        this.view?.focus();
+        this.run(redo);
     }
 
     /** Moves the focus into the document. A signal form calls it to focus the field. */
     focus(options?: FocusOptions): void {
-        this.editor?.commands.focus('end', { scrollIntoView: !options?.preventScroll });
+        const view = this.view;
+
+        if (!view) return;
+
+        const tr = view.state.tr.setSelection(Selection.atEnd(view.state.doc));
+
+        view.dispatch(options?.preventScroll ? tr : tr.scrollIntoView());
+        view.focus();
     }
 }
 

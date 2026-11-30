@@ -9,7 +9,7 @@ import { PicturesDoc } from '@/doc/blockeditor/pictures-doc';
     template: `<app-doc
         docTitle="Angular Block Editor Component - Optimus UI"
         header="BlockEditor"
-        description="BlockEditor is a block-based editor on top of Tiptap: headings, lists, to-dos, quotes, code and pictures from a slash menu."
+        description="BlockEditor is a block-based editor on the editing engine of the library: headings, lists, to-dos, quotes, code and pictures from a slash menu, with handles to add, drag and move blocks."
         [docs]="docs"
         [apiDocs]="['BlockEditor']"
         themeDocs="blockeditor"

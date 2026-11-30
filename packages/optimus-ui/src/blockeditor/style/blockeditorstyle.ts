@@ -13,11 +13,7 @@ const classes = {
             'p-disabled': instance.$disabled()
         }
     ],
-    content: 'p-blockeditor-content',
-    bubble: 'p-blockeditor-bubble',
-    bubbleButton: ({ active }) => ['p-blockeditor-bubble-button', { 'p-blockeditor-bubble-button-active': active }],
-    slash: 'p-blockeditor-slash',
-    slashItem: ({ active }) => ['p-blockeditor-slash-item', { 'p-blockeditor-slash-item-active': active }]
+    content: 'p-blockeditor-content'
 };
 
 @Injectable()
@@ -31,7 +27,7 @@ export class BlockEditorStyle extends BaseStyle {
 
 /**
  *
- * BlockEditor is a block-based editor: every paragraph, heading, list, to-do, quote, code block or picture is a block, added from a slash menu. It is built on Tiptap.
+ * BlockEditor is a block-based editor: every paragraph, heading, list, to-do, quote, code block or picture is a block, added from a slash menu. It is built on the editing engine of the library.
  *
  * [Live Demo](https://optimus.openng.org/blockeditor/)
  *
@@ -45,8 +41,10 @@ export enum BlockEditorClasses {
     content = 'p-blockeditor-content',
     /** Class name of the toolbar that opens over a selection */
     bubble = 'p-blockeditor-bubble',
-    /** Class name of the menu that `/` opens */
-    slash = 'p-blockeditor-slash'
+    /** Class name of the menu that `/` opens, and of the menu of a block */
+    menu = 'p-blockeditor-menu',
+    /** Class name of the handles that show by a block */
+    handles = 'p-blockeditor-handles'
 }
 
 export interface BlockEditorStyle {

@@ -7,17 +7,17 @@ import type { BlockCommand } from '@openng/optimus-ui/types/blockeditor';
 
 /** The entries the slash menu starts with. */
 export const DEFAULT_BLOCK_COMMANDS: BlockCommand[] = [
-    { id: 'paragraph', label: 'Text', description: 'Plain text', icon: 'T', keywords: ['paragraph', 'p', 'plain'] },
-    { id: 'heading1', label: 'Heading 1', description: 'Big section title', icon: 'H1', keywords: ['h1', 'title', 'header'] },
-    { id: 'heading2', label: 'Heading 2', description: 'Medium section title', icon: 'H2', keywords: ['h2', 'subtitle', 'header'] },
-    { id: 'heading3', label: 'Heading 3', description: 'Small section title', icon: 'H3', keywords: ['h3', 'header'] },
-    { id: 'bulletList', label: 'Bulleted list', description: 'A list with bullets', icon: '•', keywords: ['ul', 'unordered', 'list'] },
-    { id: 'orderedList', label: 'Numbered list', description: 'A list with numbers', icon: '1.', keywords: ['ol', 'ordered', 'list'] },
-    { id: 'taskList', label: 'To-do list', description: 'Track tasks with check boxes', icon: '☑', keywords: ['todo', 'task', 'checkbox', 'checklist'] },
-    { id: 'blockquote', label: 'Quote', description: 'Set a quotation apart', icon: '“', keywords: ['quote', 'citation'] },
-    { id: 'codeBlock', label: 'Code', description: 'A block of code', icon: '</>', keywords: ['pre', 'snippet', 'code'] },
-    { id: 'divider', label: 'Divider', description: 'A line between sections', icon: '—', keywords: ['hr', 'rule', 'separator', 'line'] },
-    { id: 'image', label: 'Image', description: 'Upload a picture', icon: '🖼', keywords: ['picture', 'photo', 'upload'] }
+    { id: 'paragraph', label: 'Text', description: 'Plain text', icon: 'pi pi-align-left', group: 'Basic', keywords: ['paragraph', 'p', 'plain'] },
+    { id: 'heading1', label: 'Heading 1', description: 'Big section title', icon: 'H1', group: 'Basic', shortcut: '#', keywords: ['h1', 'title', 'header'] },
+    { id: 'heading2', label: 'Heading 2', description: 'Medium section title', icon: 'H2', group: 'Basic', shortcut: '##', keywords: ['h2', 'subtitle', 'header'] },
+    { id: 'heading3', label: 'Heading 3', description: 'Small section title', icon: 'H3', group: 'Basic', shortcut: '###', keywords: ['h3', 'header'] },
+    { id: 'bulletList', label: 'Bulleted list', description: 'A list with bullets', icon: 'pi pi-list', group: 'Lists', shortcut: '-', keywords: ['ul', 'unordered', 'list'] },
+    { id: 'orderedList', label: 'Numbered list', description: 'A list with numbers', icon: 'pi pi-sort-numeric-down', group: 'Lists', shortcut: '1.', keywords: ['ol', 'ordered', 'list'] },
+    { id: 'taskList', label: 'To-do list', description: 'Track tasks with check boxes', icon: 'pi pi-check-square', group: 'Lists', shortcut: '[ ]', keywords: ['todo', 'task', 'checkbox', 'checklist'] },
+    { id: 'blockquote', label: 'Quote', description: 'Set a quotation apart', icon: 'pi pi-comment', group: 'Blocks', shortcut: '>', keywords: ['quote', 'citation'] },
+    { id: 'codeBlock', label: 'Code', description: 'A block of code', icon: 'pi pi-code', group: 'Blocks', shortcut: '```', keywords: ['pre', 'snippet', 'code'] },
+    { id: 'divider', label: 'Divider', description: 'A line between sections', icon: 'pi pi-minus', group: 'Blocks', shortcut: '---', keywords: ['hr', 'rule', 'separator', 'line'] },
+    { id: 'image', label: 'Image', description: 'Upload a picture', icon: 'pi pi-image', group: 'Blocks', keywords: ['picture', 'photo', 'upload'] }
 ];
 
 /** The entries that match what was typed after the `/`: in the label first, then in the words that find it. */

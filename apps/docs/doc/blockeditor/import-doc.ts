@@ -8,15 +8,13 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     imports: [AppDocSectionText, AppCode],
     template: `
         <app-docsectiontext>
-            <p>The component is standalone. It is built on <a href="https://tiptap.dev" target="_blank" rel="noopener">Tiptap</a>, whose packages are optional peer dependencies, loaded when the first editor is shown.</p>
+            <p>The component is standalone and has nothing to install besides the library: it is built on the editing engine of the library, the same one the TextEditor uses, so no third party editor package is loaded.</p>
         </app-docsectiontext>
         <app-code [code]="code" [hideToggleCode]="true"></app-code>
     `
 })
 export class ImportDoc {
     code = {
-        typescript: `npm install @tiptap/core @tiptap/pm @tiptap/starter-kit @tiptap/extension-list @tiptap/extension-image @tiptap/extensions @tiptap/suggestion
-
-import { BlockEditor } from '@openng/optimus-ui/blockeditor';`
+        typescript: `import { BlockEditor } from '@openng/optimus-ui/blockeditor';`
     };
 }
