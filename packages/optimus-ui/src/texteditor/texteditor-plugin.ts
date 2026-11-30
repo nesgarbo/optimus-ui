@@ -1,6 +1,5 @@
 import type { TextEditorPlugin, TextEditorPluginCommands, TextEditorPluginContext, TextEditorPluginExpose, TextEditorPluginOptions, TextEditorPluginRegistration } from '@openng/optimus-ui/types/texteditor';
-import type { Command, EditorState, Plugin } from 'prosemirror-state';
-import type { EditorView } from 'prosemirror-view';
+import type { Command, EditorState, EditorView, Plugin } from '@openng/optimus-ui/editorengine';
 
 /**
  * Creates a plugin. The result goes into the `plugins` input on `p-text-editor-root`, and the
@@ -32,19 +31,19 @@ export interface PluginHostDeps {
      */
     getEditorElement: () => HTMLElement | null;
     /**
-     * The current ProseMirror EditorState, or null before mount.
+     * The current EditorState, or null before mount.
      */
     getState: () => EditorState | null;
     /**
-     * The live ProseMirror EditorView, or null before mount.
+     * The live EditorView, or null before mount.
      */
     getView: () => EditorView | null;
     /**
-     * Attaches a ProseMirror plugin to the live editor; returns a remover.
+     * Attaches an editor plugin to the live editor; returns a remover.
      */
-    registerProseMirrorPlugin: (plugin: Plugin) => () => void;
+    registerEditorPlugin: (plugin: Plugin) => () => void;
     /**
-     * Runs a ProseMirror command against the editor.
+     * Runs a editor command against the editor.
      */
     runCommand: (command: Command) => boolean;
     /**
@@ -73,8 +72,8 @@ export function installPlugins(registrations: TextEditorPluginRegistration[], de
             getEditorElement: deps.getEditorElement,
             getState: deps.getState,
             getView: deps.getView,
-            registerProseMirrorPlugin: (prosemirrorPlugin) => {
-                const remove = deps.registerProseMirrorPlugin(prosemirrorPlugin);
+            registerEditorPlugin: (editorPlugin) => {
+                const remove = deps.registerEditorPlugin(editorPlugin);
 
                 cleanups.push(remove);
 

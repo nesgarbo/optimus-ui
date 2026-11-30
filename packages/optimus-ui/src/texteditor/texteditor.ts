@@ -30,14 +30,8 @@ import type {
     TextEditorValue,
     UploadSlotEntry
 } from '@openng/optimus-ui/types/texteditor';
-import type { MarkSpec, Node as ProseMirrorNode, NodeSpec, Schema } from 'prosemirror-model';
-import { dropCursor } from 'prosemirror-dropcursor';
-import { gapCursor } from 'prosemirror-gapcursor';
-import { history } from 'prosemirror-history';
-import type { Command, Plugin } from 'prosemirror-state';
-import { EditorState, TextSelection } from 'prosemirror-state';
-import { columnResizing, tableEditing } from 'prosemirror-tables';
-import { EditorView } from 'prosemirror-view';
+import { columnResizing, dropCursor, EditorState, EditorView, gapCursor, history, tableEditing, TextSelection } from '@openng/optimus-ui/editorengine';
+import type { Command, MarkSpec, Node as EditorNode, NodeSpec, Plugin, Schema } from '@openng/optimus-ui/editorengine';
 import { addBlockAfter, blockModePlugin, blockTypeAt, createBlockMenuCommands, moveBlock } from './core/block-mode';
 import { CheckListItemView } from './core/checklist';
 import { createTextEditorCommands } from './core/commands';
@@ -841,7 +835,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     /******************** Public API ********************/
 
     /**
-     * Returns the live ProseMirror EditorView, or null before mount.
+     * Returns the live EditorView, or null before mount.
      *
      * @group Method
      */
@@ -850,7 +844,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     }
 
     /**
-     * Returns the current ProseMirror EditorState, or null before mount.
+     * Returns the current EditorState, or null before mount.
      *
      * @group Method
      */
@@ -888,7 +882,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     }
 
     /**
-     * The ProseMirror document as JSON (loss-less).
+     * The editor document as JSON (loss-less).
      *
      * @group Method
      */
@@ -967,7 +961,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     }
 
     /**
-     * Runs a ProseMirror command against the editor; returns whether it applied.
+     * Runs a editor command against the editor; returns whether it applied.
      *
      * @group Method
      */
@@ -978,11 +972,11 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     }
 
     /**
-     * Attaches a ProseMirror plugin to the live editor; returns a remover function.
+     * Attaches an editor plugin to the live editor; returns a remover function.
      *
      * @group Method
      */
-    registerProseMirrorPlugin(plugin: Plugin): () => void {
+    registerEditorPlugin(plugin: Plugin): () => void {
         if (!this.view) return () => undefined;
 
         const view = this.view;
@@ -997,7 +991,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     }
 
     /**
-     * Re-applies the ProseMirror `editable` predicate after `disabled` or `readonly` changed.
+     * Re-applies the `editable` predicate after `disabled` or `readonly` changed.
      *
      * @group Method
      */
@@ -1906,7 +1900,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
             getEditorElement: () => this.getEditorElement(),
             getState: () => this.getState(),
             getView: () => this.getView(),
-            registerProseMirrorPlugin: (plugin) => this.registerProseMirrorPlugin(plugin),
+            registerEditorPlugin: (plugin) => this.registerEditorPlugin(plugin),
             runCommand: (command) => this.runCommand(command),
             setCommands: (commands) => this.pluginCommandMap.set(commands)
         });
@@ -1989,7 +1983,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
             const plugin = Array.isArray(registration) ? registration[0] : registration;
             const options = Array.isArray(registration) ? registration[1] : undefined;
 
-            plugins.push(...(plugin.options?.prosemirrorPlugins?.(schema, options) ?? []));
+            plugins.push(...(plugin.options?.editorPlugins?.(schema, options) ?? []));
         }
 
         return plugins;
@@ -2002,7 +1996,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
     private afterTransaction(previous: EditorState, next: EditorState, docChanged: boolean): void {
         const state = deriveFormatState(next, this.focused());
 
-        /* ProseMirror dispatches outside Angular's own event paths, and in a zoneless application a
+        /* The editor dispatches outside Angular's own event paths, and in a zoneless application a
            selection-only transaction otherwise leaves every toolbar showing the previous state:
            marking the editor notifies the scheduler, and the tick then refreshes the widgets whose
            templates read the signals below. */
@@ -2078,7 +2072,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
      * Turns the bound value into a document. A value the schema cannot make sense of falls back to
      * an empty document and surfaces through `parseError` rather than throwing into the render.
      */
-    private parseValue(value: TextEditorValue | undefined, schema: Schema): ProseMirrorNode {
+    private parseValue(value: TextEditorValue | undefined, schema: Schema): EditorNode {
         try {
             if (Array.isArray(value)) return parseBlocks(schema, value, this.document);
 
@@ -2282,7 +2276,7 @@ export class TextEditorRoot extends BaseEditableHolder<TextEditorPassThrough> {
      * at the selection instead meant inserting at whatever position was left after the placeholder
      * was removed, which for a document was a position where text is not even allowed.
      */
-    private insertUploaded(nodeName: 'imageUploadPlaceholder' | 'documentUploadPlaceholder', build: (schema: Schema) => ProseMirrorNode | null): void {
+    private insertUploaded(nodeName: 'imageUploadPlaceholder' | 'documentUploadPlaceholder', build: (schema: Schema) => EditorNode | null): void {
         if (!this.view || !this.schema) return;
 
         const node = build(this.schema);

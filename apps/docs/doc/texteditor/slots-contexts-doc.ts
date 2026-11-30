@@ -28,7 +28,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
         <h3>Imports</h3>
         <p>
             Every part is a standalone component, so a template can import just the ones it uses; <i>TextEditorModule</i> is the convenience barrel that brings all of them plus the slot directives. A rich text editor has a floor no import style
-            removes - the ProseMirror runtime, the schema and the root machinery come along either way - so what careful imports drop is the parts that are never composed.
+            removes - the editing engine, the schema and the root machinery come along either way - so what careful imports drop is the parts that are never composed.
         </p>
     </app-docsectiontext>`
 })

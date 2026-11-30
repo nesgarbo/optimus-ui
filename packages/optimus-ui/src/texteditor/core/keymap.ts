@@ -1,11 +1,5 @@
-import { baseKeymap, chainCommands, exitCode, toggleMark } from 'prosemirror-commands';
-import { redo, undo } from 'prosemirror-history';
-import { keymap } from 'prosemirror-keymap';
-import type { Schema } from 'prosemirror-model';
-import { liftListItem, sinkListItem, splitListItem } from 'prosemirror-schema-list';
-import type { Command, Plugin } from 'prosemirror-state';
-import { TextSelection } from 'prosemirror-state';
-import { CellSelection, goToNextCell, isInTable } from 'prosemirror-tables';
+import { baseKeymap, CellSelection, chainCommands, exitCode, goToNextCell, isInTable, keymap, liftListItem, redo, sinkListItem, splitListItem, TextSelection, toggleMark, undo } from '@openng/optimus-ui/editorengine';
+import type { Command, Plugin, Schema } from '@openng/optimus-ui/editorengine';
 import { setTextAlign, setTextStyle, toggleBlockType, toggleList, toggleWrap } from './commands';
 
 /**
@@ -94,7 +88,7 @@ const clearSelectedCells: Command = (state, dispatch) => {
 };
 
 /**
- * The editor keymap. Platform-aware through ProseMirror's `Mod-`, so Cmd on macOS and Ctrl
+ * The editor keymap. Platform-aware through the `Mod-` key name, so Cmd on macOS and Ctrl
  * elsewhere without branching here.
  *
  * @group Function

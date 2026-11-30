@@ -1,6 +1,6 @@
 import type { TextEditorHeadingEntry } from '@openng/optimus-ui/types/texteditor';
-import type { Node as ProseMirrorNode } from 'prosemirror-model';
-import { Plugin, PluginKey } from 'prosemirror-state';
+import { Plugin, PluginKey } from '@openng/optimus-ui/editorengine';
+import type { Node as EditorNode } from '@openng/optimus-ui/editorengine';
 
 export const headingsPluginKey = new PluginKey('optimusTextEditorHeadings');
 
@@ -10,7 +10,7 @@ export const headingsPluginKey = new PluginKey('optimusTextEditorHeadings');
  *
  * @group Function
  */
-export function collectHeadings(doc: ProseMirrorNode): TextEditorHeadingEntry[] {
+export function collectHeadings(doc: EditorNode): TextEditorHeadingEntry[] {
     const headings: TextEditorHeadingEntry[] = [];
 
     doc.descendants((node, pos) => {

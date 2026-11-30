@@ -1,8 +1,6 @@
 import type { TextEditorFormatState } from '@openng/optimus-ui/types/texteditor';
-import { redoDepth, undoDepth } from 'prosemirror-history';
-import type { MarkType, ResolvedPos } from 'prosemirror-model';
-import type { EditorState } from 'prosemirror-state';
-import { CellSelection, isInTable, selectedRect } from 'prosemirror-tables';
+import { CellSelection, isInTable, redoDepth, selectedRect, undoDepth } from '@openng/optimus-ui/editorengine';
+import type { EditorState, Node as EditorNode, MarkType, ResolvedPos } from '@openng/optimus-ui/editorengine';
 
 /**
  * Whether a mark is on the selection. A collapsed cursor reads the stored marks - the marks the
@@ -56,7 +54,7 @@ function textStyleAttr(state: EditorState, attribute: string): string | null {
  * Walks up from the cursor looking for an ancestor of the given type, the way every block-level
  * toolbar flag is answered.
  */
-function findParent($pos: ResolvedPos, name: string): { node: import('prosemirror-model').Node; depth: number } | null {
+function findParent($pos: ResolvedPos, name: string): { node: EditorNode; depth: number } | null {
     for (let depth = $pos.depth; depth > 0; depth--) {
         const node = $pos.node(depth);
 
@@ -112,7 +110,7 @@ function hasNode(state: EditorState, name: string): boolean {
 
 /**
  * The snapshot every toolbar reads. Derived from the editor state on each transaction, so a widget
- * renders its pressed state without ever touching ProseMirror itself.
+ * renders its pressed state without ever touching the editor itself.
  *
  * @group Function
  */

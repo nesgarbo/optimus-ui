@@ -45,8 +45,8 @@ export class PluginCharacterCountFooter {
     template: `
         <app-docsectiontext>
             <p>
-                Live character and word counts. The plugin registers a ProseMirror plugin whose view hook fires on every update, and exposes a <i>subscribe</i> command so a widget can follow the counts without polling. The limit is reported rather
-                than enforced: truncating what someone is typing is worse than telling them they went over.
+                Live character and word counts. The plugin registers an editor plugin whose view hook fires on every update, and exposes a <i>subscribe</i> command so a widget can follow the counts without polling. The limit is reported rather than
+                enforced: truncating what someone is typing is worse than telling them they went over.
             </p>
         </app-docsectiontext>
         <div class="card">

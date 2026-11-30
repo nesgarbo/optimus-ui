@@ -1,6 +1,5 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
-import { Plugin } from 'prosemirror-state';
-import { Decoration, DecorationSet } from 'prosemirror-view';
+import { Decoration, DecorationSet, Plugin } from '@openng/optimus-ui/editorengine';
 
 /**
  * Dims every block except the one the caret is in, for distraction-free writing.
@@ -31,7 +30,7 @@ export const focusPlugin = defineTextEditorPlugin('focus', (ctx) => {
         }
     });
 
-    const remove = ctx.registerProseMirrorPlugin(plugin);
+    const remove = ctx.registerEditorPlugin(plugin);
 
     ctx.onUnmounted(remove);
 

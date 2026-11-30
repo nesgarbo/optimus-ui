@@ -26,7 +26,7 @@ export class PluginUppercaseDocButtons {
     imports: [TextEditorModule, PluginUppercaseDocButtons, AppCode, AppDocSectionText],
     template: `
         <app-docsectiontext>
-            <p>The minimal plugin: one command, no ProseMirror access. It reads the selection with <i>getSelectedText()</i> and writes it back with <i>replaceSelection()</i>, and the command lands under <i>pluginCommands.uppercase</i>.</p>
+            <p>The minimal plugin: one command, no engine access. It reads the selection with <i>getSelectedText()</i> and writes it back with <i>replaceSelection()</i>, and the command lands under <i>pluginCommands.uppercase</i>.</p>
         </app-docsectiontext>
         <div class="card">
             <p-text-editor-root [(value)]="value" [plugins]="plugins" ariaLabel="Uppercase plugin">

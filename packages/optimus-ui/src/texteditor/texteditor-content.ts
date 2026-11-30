@@ -111,7 +111,7 @@ export class TextEditorContent extends BaseComponent<TextEditorPartPassThrough> 
 
     onAfterViewInit(): void {
         /* The view is created here rather than in the root, because the root has no DOM of its own
-           to mount ProseMirror in. It gets a dedicated child so ProseMirror's DOM and the overlays
+           to mount the editor in. It gets a dedicated child so the editor's DOM and the overlays
            Angular renders never fight over the same parent. */
         this.root.registerContentElement(this.mount().nativeElement, {
             placeholder: () => this.placeholder(),

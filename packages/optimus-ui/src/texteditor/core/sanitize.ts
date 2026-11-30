@@ -1,6 +1,6 @@
 /**
  * Everything entering the document - the bound value, `setValue`, a paste, a drop, a plugin's
- * `replaceSelection` - is untrusted. ProseMirror's schema already drops unknown nodes, but it does
+ * `replaceSelection` - is untrusted. The editor schema already drops unknown nodes, but it does
  * not look at attribute values, so URLs and CSS are checked here, on the way in and on the way back
  * out through the serializer.
  */

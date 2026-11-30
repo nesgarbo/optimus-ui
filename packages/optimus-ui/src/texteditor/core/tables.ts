@@ -1,13 +1,10 @@
 import type { TableActiveState, TableOverlayRect, TextEditorTableCellCommands, TextEditorTableColumnCommands, TextEditorTableControlsCommands, TextEditorTableRowCommands } from '@openng/optimus-ui/types/texteditor';
-import type { Node as ProseMirrorNode } from 'prosemirror-model';
-import type { Command, EditorState } from 'prosemirror-state';
-import { TextSelection } from 'prosemirror-state';
 import {
-    CellSelection,
     addColumnAfter,
     addColumnBefore,
     addRowAfter,
     addRowBefore,
+    CellSelection,
     deleteColumn,
     deleteRow,
     deleteTable,
@@ -16,11 +13,12 @@ import {
     selectedRect,
     setCellAttr,
     splitCell,
+    TextSelection,
     toggleHeaderCell,
     toggleHeaderColumn,
     toggleHeaderRow
-} from 'prosemirror-tables';
-import type { EditorView } from 'prosemirror-view';
+} from '@openng/optimus-ui/editorengine';
+import type { Command, EditorState, EditorView, Node as EditorNode } from '@openng/optimus-ui/editorengine';
 
 /**
  * Row/column geometry of the cell the cursor is in, the payload the table triggers and menus are
@@ -157,13 +155,13 @@ function isRectangular(rect: ReturnType<typeof selectedRect>): boolean {
 
 /**
  * Moves a row or a column one step in the given direction by deleting it and re-inserting it on the
- * other side of its neighbour, which is the only reorder prosemirror-tables leaves room for.
+ * other side of its neighbour, which is the only reorder the table model leaves room for.
  */
 function moveLine(view: EditorView, kind: 'row' | 'column', delta: number): void {
     const rect = selectedRect(view.state);
 
     if (!isRectangular(rect)) return;
-    const table: ProseMirrorNode = rect.table;
+    const table: EditorNode = rect.table;
     const transaction = view.state.tr;
 
     if (kind === 'row') {
@@ -172,7 +170,7 @@ function moveLine(view: EditorView, kind: 'row' | 'column', delta: number): void
 
         if (to < 0 || to >= rect.map.height) return;
 
-        const rows: ProseMirrorNode[] = [];
+        const rows: EditorNode[] = [];
 
         table.forEach((row) => rows.push(row));
         rows.splice(to, 0, ...rows.splice(from, 1));
@@ -187,10 +185,10 @@ function moveLine(view: EditorView, kind: 'row' | 'column', delta: number): void
 
     if (to < 0 || to >= rect.map.width) return;
 
-    const rows: ProseMirrorNode[] = [];
+    const rows: EditorNode[] = [];
 
     table.forEach((row) => {
-        const cells: ProseMirrorNode[] = [];
+        const cells: EditorNode[] = [];
 
         row.forEach((cell) => cells.push(cell));
         cells.splice(to, 0, ...cells.splice(from, 1));
@@ -208,11 +206,11 @@ function duplicateLine(view: EditorView, kind: 'row' | 'column'): void {
     const rect = selectedRect(view.state);
 
     if (!isRectangular(rect)) return;
-    const table: ProseMirrorNode = rect.table;
+    const table: EditorNode = rect.table;
     const transaction = view.state.tr;
 
     if (kind === 'row') {
-        const rows: ProseMirrorNode[] = [];
+        const rows: EditorNode[] = [];
 
         table.forEach((row) => rows.push(row));
 
@@ -225,10 +223,10 @@ function duplicateLine(view: EditorView, kind: 'row' | 'column'): void {
         return;
     }
 
-    const rows: ProseMirrorNode[] = [];
+    const rows: EditorNode[] = [];
 
     table.forEach((row) => {
-        const cells: ProseMirrorNode[] = [];
+        const cells: EditorNode[] = [];
 
         row.forEach((cell) => cells.push(cell));
 

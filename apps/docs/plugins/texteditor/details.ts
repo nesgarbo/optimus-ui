@@ -1,5 +1,5 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
-import type { NodeSpec } from 'prosemirror-model';
+import type { NodeSpec } from '@openng/optimus-ui/editorengine';
 
 /**
  * A collapsible details/summary block, and the example of a plugin that extends the schema.

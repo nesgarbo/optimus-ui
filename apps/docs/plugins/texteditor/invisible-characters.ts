@@ -1,6 +1,5 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
-import { Plugin } from 'prosemirror-state';
-import { Decoration, DecorationSet } from 'prosemirror-view';
+import { Decoration, DecorationSet, Plugin } from '@openng/optimus-ui/editorengine';
 
 /**
  * Toggles visible markers for spaces and paragraph breaks, for spotting double spaces and stray
@@ -47,7 +46,7 @@ export const invisibleCharactersPlugin = defineTextEditorPlugin('invisibleCharac
         }
     });
 
-    const remove = ctx.registerProseMirrorPlugin(plugin);
+    const remove = ctx.registerEditorPlugin(plugin);
 
     ctx.onUnmounted(remove);
 

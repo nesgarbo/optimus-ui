@@ -1,6 +1,5 @@
 import type { CaretPosition } from '@openng/optimus-ui/types/texteditor';
-import { Plugin, PluginKey } from 'prosemirror-state';
-import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
+import { Decoration, DecorationSet, EditorView, Plugin, PluginKey } from '@openng/optimus-ui/editorengine';
 
 /**
  * Which type-ahead is open. Both share one plugin because they share one rule: a trigger character,

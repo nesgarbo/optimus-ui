@@ -1,12 +1,6 @@
 import type { TextEditorCommands } from '@openng/optimus-ui/types/texteditor';
-import { lift, setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
-import { redo, undo } from 'prosemirror-history';
-import type { Attrs, MarkType, Node as ProseMirrorNode, NodeType, Schema } from 'prosemirror-model';
-import { liftListItem, wrapInList } from 'prosemirror-schema-list';
-import type { Command, EditorState, Transaction } from 'prosemirror-state';
-import { TextSelection } from 'prosemirror-state';
-import { Mapping } from 'prosemirror-transform';
-import type { EditorView } from 'prosemirror-view';
+import { lift, liftListItem, Mapping, redo, setBlockType, TextSelection, toggleMark, undo, wrapIn, wrapInList } from '@openng/optimus-ui/editorengine';
+import type { Attrs, Command, EditorState, EditorView, MarkType, Node as EditorNode, NodeType, Schema, Transaction } from '@openng/optimus-ui/editorengine';
 import { isSafeLinkHref } from './sanitize';
 
 /**
@@ -107,16 +101,9 @@ export function toggleList(listType: NodeType | undefined, itemType: NodeType | 
         const liftedState = state.apply(lifted!);
 
         return wrapInList(listType)(liftedState, (transaction) => {
-            const merged = state.tr;
-
-            for (const step of lifted!.steps) merged.step(step);
-
-            for (const step of transaction.steps) merged.step(step);
-
-            /* The wrap transaction's selection is already in the final coordinate space - it only
-               has to be resolved against the merged document, which is what an empty mapping does. */
-            merged.setSelection(transaction.selection.map(merged.doc, new Mapping()));
-            dispatch?.(merged.scrollIntoView());
+            /* The wrap ran against the lifted document, so its outcome is folded into one transaction
+               on the original state: the selection it chose is already in the final coordinates. */
+            dispatch?.(state.tr.appendTransaction(transaction).scrollIntoView());
         });
     };
 }
@@ -162,15 +149,7 @@ export function toggleWrap(type: NodeType | undefined): Command {
 
         const liftedState = state.apply(lifted!);
 
-        return wrapIn(type)(liftedState, (transaction) => {
-            const merged = state.tr;
-
-            for (const step of lifted!.steps) merged.step(step);
-
-            for (const step of transaction.steps) merged.step(step);
-
-            dispatch?.(merged.scrollIntoView());
-        });
+        return wrapIn(type)(liftedState, (transaction) => dispatch?.(state.tr.appendTransaction(transaction).scrollIntoView()));
     };
 }
 
@@ -285,7 +264,7 @@ function linkRange(state: EditorState, type: MarkType): { from: number; to: numb
 /**
  * Builds a table of the given size, with a header row and every column at the configured width.
  */
-export function createTable(schema: Schema, rows: number, cols: number, columnWidth: number): ProseMirrorNode | null {
+export function createTable(schema: Schema, rows: number, cols: number, columnWidth: number): EditorNode | null {
     const { table, tableRow, tableCell, tableHeader, paragraph } = schema.nodes;
 
     if (!table || !tableRow || !tableCell || !tableHeader || !paragraph) return null;

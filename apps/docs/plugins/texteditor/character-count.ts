@@ -1,5 +1,5 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
-import { Plugin } from 'prosemirror-state';
+import { Plugin } from '@openng/optimus-ui/editorengine';
 
 /**
  * Live character and word counts, with an optional limit that is reported rather than enforced:
@@ -35,7 +35,7 @@ export const characterCountPlugin = defineTextEditorPlugin<{ limit?: number }>('
         return { characters, words: text.split(/\s+/).filter(Boolean).length, limit, over: limit != null && characters > limit };
     };
 
-    const remove = ctx.registerProseMirrorPlugin(
+    const remove = ctx.registerEditorPlugin(
         new Plugin({
             view: () => ({
                 update: () => {

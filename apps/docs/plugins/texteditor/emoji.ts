@@ -1,5 +1,5 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
-import { InputRule, inputRules } from 'prosemirror-inputrules';
+import { InputRule, inputRules } from '@openng/optimus-ui/editorengine';
 
 /**
  * Converts `:shortcode:` to an emoji while typing, and exposes an insert command for picker UIs.
@@ -22,7 +22,7 @@ export const emojiPlugin = defineTextEditorPlugin<{ map?: Record<string, string>
 
         return emoji ? state.tr.insertText(emoji, start, end) : null;
     });
-    const remove = ctx.registerProseMirrorPlugin(inputRules({ rules: [rule] }));
+    const remove = ctx.registerEditorPlugin(inputRules({ rules: [rule] }));
 
     ctx.onUnmounted(remove);
 

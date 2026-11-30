@@ -1,5 +1,4 @@
-import type { Node as ProseMirrorNode } from 'prosemirror-model';
-import type { EditorView, NodeView } from 'prosemirror-view';
+import type { EditorView, Node as EditorNode, NodeView } from '@openng/optimus-ui/editorengine';
 
 /**
  * Renders a checklist item as a real checkbox next to its content.
@@ -19,7 +18,7 @@ export class CheckListItemView implements NodeView {
     private readonly checkbox: HTMLInputElement;
 
     constructor(
-        private node: ProseMirrorNode,
+        private node: EditorNode,
         private readonly view: EditorView,
         private readonly getPos: () => number | undefined
     ) {
@@ -45,7 +44,7 @@ export class CheckListItemView implements NodeView {
         this.dom.append(label, this.contentDOM);
     }
 
-    update(node: ProseMirrorNode): boolean {
+    update(node: EditorNode): boolean {
         if (node.type !== this.node.type) return false;
 
         this.node = node;

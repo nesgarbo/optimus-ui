@@ -24,7 +24,7 @@ export class TextEditorStyle extends BaseStyle {
 
 /**
  *
- * TextEditor is a ProseMirror-based rich text editor with a classic toolbar, Notion-style blocks,
+ * TextEditor is a rich text editor on its own document engine with a classic toolbar, Notion-style blocks,
  * markdown input rules and a fully template-driven UI.
  *
  * [Live Demo](https://optimus.openng.org/texteditor/)

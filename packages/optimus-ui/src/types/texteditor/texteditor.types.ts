@@ -1,7 +1,5 @@
 import type { PassThrough, PassThroughOption } from '@openng/optimus-ui/api';
-import type { Command, EditorState, Plugin } from 'prosemirror-state';
-import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model';
-import type { EditorView } from 'prosemirror-view';
+import type { Command, EditorState, EditorView, MarkSpec, NodeSpec, Plugin, Schema } from '@openng/optimus-ui/editorengine';
 
 /**
  * TextEditor mode.
@@ -190,7 +188,7 @@ export interface TextEditorHeadingEntry {
      */
     text: string;
     /**
-     * ProseMirror document position of the heading node.
+     * editor document position of the heading node.
      */
     pos: number;
 }
@@ -896,19 +894,19 @@ export interface TextEditorPluginContext<TOptions = unknown> {
      */
     getEditorElement: () => HTMLElement | null;
     /**
-     * The current ProseMirror EditorState, or null before mount.
+     * The current EditorState, or null before mount.
      */
     getState: () => EditorState | null;
     /**
-     * The live ProseMirror EditorView, or null before mount.
+     * The live EditorView, or null before mount.
      */
     getView: () => EditorView | null;
     /**
-     * Attaches a ProseMirror plugin to the live editor; returns a remover.
+     * Attaches an editor plugin to the live editor; returns a remover.
      */
-    registerProseMirrorPlugin: (plugin: Plugin) => () => void;
+    registerEditorPlugin: (plugin: Plugin) => () => void;
     /**
-     * Runs a ProseMirror command against the editor.
+     * Runs a editor command against the editor.
      */
     runCommand: (command: Command) => boolean;
     /**
@@ -931,7 +929,7 @@ export interface TextEditorPluginExpose {
 }
 
 /**
- * Schema and ProseMirror contributions a plugin makes when the editor state is built.
+ * Schema and editor contributions a plugin makes when the editor state is built.
  *
  * @group Interface
  */
@@ -950,9 +948,9 @@ export interface TextEditorPluginOptions<TOptions = unknown> {
         marks?: Record<string, MarkSpec>;
     };
     /**
-     * ProseMirror plugins contributed to the initial editor state.
+     * editor plugins contributed to the initial editor state.
      */
-    prosemirrorPlugins?: (schema: Schema, options: TOptions) => Plugin[];
+    editorPlugins?: (schema: Schema, options: TOptions) => Plugin[];
 }
 
 /**
@@ -970,7 +968,7 @@ export interface TextEditorPlugin<TOptions = unknown> {
      */
     install: (context: TextEditorPluginContext<TOptions>) => TextEditorPluginExpose | void;
     /**
-     * Schema and ProseMirror contributions applied when the editor state is built.
+     * Schema and editor contributions applied when the editor state is built.
      */
     options?: TextEditorPluginOptions<TOptions>;
 }

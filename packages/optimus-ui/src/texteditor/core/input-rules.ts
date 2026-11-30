@@ -1,6 +1,5 @@
-import type { MarkType, NodeType, Schema } from 'prosemirror-model';
-import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules';
-import type { Plugin } from 'prosemirror-state';
+import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from '@openng/optimus-ui/editorengine';
+import type { MarkType, NodeType, Plugin, Schema } from '@openng/optimus-ui/editorengine';
 
 /**
  * Turns `**text**`-style syntax into a mark. The rule fires on the closing delimiter, replaces the

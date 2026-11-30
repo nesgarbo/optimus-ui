@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { TextEditorRoot } from './texteditor';
 import { TextEditorModule } from './texteditor.module';
 
@@ -123,6 +124,31 @@ describe('TextEditor', () => {
         await fixture.whenStable();
 
         expect(host.value()).toContain('<h3>Hello world</h3>');
+    });
+
+    it('edits through the real keyboard: typing, Enter, a shortcut, Backspace and undo', async () => {
+        host.value.set('<p></p>');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const editor = host.editor();
+        const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Meta' : 'Control';
+
+        content().focus();
+        await userEvent.keyboard('Hello');
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard(`{${mod}>}b{/${mod}}bold{${mod}>}b{/${mod}} text`);
+
+        expect(editor.getHTML()).toBe('<p>Hello</p><p><strong>bold</strong> text</p>');
+
+        await userEvent.keyboard('{Backspace}');
+        expect(editor.getHTML()).toBe('<p>Hello</p><p><strong>bold</strong> tex</p>');
+
+        await userEvent.keyboard(`{${mod}>}z{/${mod}}`);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(editor.getHTML()).not.toBe('<p>Hello</p><p><strong>bold</strong> tex</p>');
     });
 
     it('applies a value set from the outside without losing the editor', async () => {

@@ -1,6 +1,5 @@
-import type { Node as ProseMirrorNode } from 'prosemirror-model';
-import { Plugin, PluginKey } from 'prosemirror-state';
-import { Decoration, DecorationSet } from 'prosemirror-view';
+import { Decoration, DecorationSet, Plugin, PluginKey } from '@openng/optimus-ui/editorengine';
+import type { Node as EditorNode } from '@openng/optimus-ui/editorengine';
 
 /**
  * The four placeholder texts, read through getters so changing an input updates the decoration on
@@ -28,7 +27,7 @@ export interface PlaceholderOptions {
 
 export const placeholderPluginKey = new PluginKey('optimusTextEditorPlaceholder');
 
-function isEmptyTextblock(node: ProseMirrorNode): boolean {
+function isEmptyTextblock(node: EditorNode): boolean {
     return node.isTextblock && node.content.size === 0;
 }
 

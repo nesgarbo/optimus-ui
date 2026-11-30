@@ -26,10 +26,7 @@ export class PluginTypographyDocButtons {
     imports: [TextEditorModule, PluginTypographyDocButtons, AppCode, AppDocSectionText],
     template: `
         <app-docsectiontext>
-            <p>
-                Smart replacements while typing, through ProseMirror input rules the plugin registers with <i>registerProseMirrorPlugin()</i> and removes again from <i>onUnmounted()</i>. Nothing here is a command the user calls; the plugin reacts to
-                what is typed.
-            </p>
+            <p>Smart replacements while typing, through input rules the plugin registers with <i>registerEditorPlugin()</i> and removes again from <i>onUnmounted()</i>. Nothing here is a command the user calls; the plugin reacts to what is typed.</p>
         </app-docsectiontext>
         <div class="card">
             <p-text-editor-root [(value)]="value" [plugins]="plugins" ariaLabel="Typography plugin">

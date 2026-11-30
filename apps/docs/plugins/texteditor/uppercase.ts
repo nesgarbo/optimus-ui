@@ -1,7 +1,7 @@
 import { defineTextEditorPlugin } from '@openng/optimus-ui/texteditor';
 
 /**
- * The smallest possible plugin: one command, no ProseMirror access.
+ * The smallest possible plugin: one command, no engine access.
  */
 export const uppercasePlugin = defineTextEditorPlugin('uppercase', (ctx) => ({
     commands: {

@@ -54,7 +54,7 @@ import { UnderlineDoc } from '@/doc/texteditor/underline-doc';
     template: `<app-doc
         docTitle="Angular TextEditor Component - Optimus UI"
         header="TextEditor"
-        description="TextEditor is a ProseMirror-based rich text editor with a classic toolbar, Notion-style blocks, markdown input rules and a fully template-driven UI."
+        description="TextEditor is a rich text editor on its own document engine with a classic toolbar, Notion-style blocks, markdown input rules and a fully template-driven UI."
         [docs]="docs"
         [apiDocs]="['TextEditor']"
         themeDocs="texteditor"

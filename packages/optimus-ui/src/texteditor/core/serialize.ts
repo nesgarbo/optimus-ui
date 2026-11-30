@@ -1,4 +1,4 @@
-import { DOMParser as ProseMirrorDOMParser, DOMSerializer, Node as ProseMirrorNode, Schema, Slice } from 'prosemirror-model';
+import { DOMParser as EditorDOMParser, DOMSerializer, Node as EditorNode, Schema, Slice } from '@openng/optimus-ui/editorengine';
 import { isSafeCssValue, isSafeImageSrc, isSafeLinkHref, parseInertHtml, safeLinkTarget } from './sanitize';
 
 /**
@@ -7,10 +7,10 @@ import { isSafeCssValue, isSafeImageSrc, isSafeLinkHref, parseInertHtml, safeLin
  *
  * @group Function
  */
-export function parseHtml(schema: Schema, html: string, document: Document): ProseMirrorNode {
+export function parseHtml(schema: Schema, html: string, document: Document): EditorNode {
     const fragment = parseInertHtml(html ?? '', document);
 
-    return ProseMirrorDOMParser.fromSchema(schema).parse(fragment, { preserveWhitespace: false });
+    return EditorDOMParser.fromSchema(schema).parse(fragment, { preserveWhitespace: false });
 }
 
 /**
@@ -22,7 +22,7 @@ export function parseHtml(schema: Schema, html: string, document: Document): Pro
 export function parseHtmlSlice(schema: Schema, html: string, document: Document): Slice {
     const fragment = parseInertHtml(html ?? '', document);
 
-    return ProseMirrorDOMParser.fromSchema(schema).parseSlice(fragment, { preserveWhitespace: false });
+    return EditorDOMParser.fromSchema(schema).parseSlice(fragment, { preserveWhitespace: false });
 }
 
 /**
@@ -30,7 +30,7 @@ export function parseHtmlSlice(schema: Schema, html: string, document: Document)
  *
  * @group Function
  */
-export function parseBlocks(schema: Schema, blocks: string[], document: Document): ProseMirrorNode {
+export function parseBlocks(schema: Schema, blocks: string[], document: Document): EditorNode {
     return parseHtml(schema, (blocks ?? []).join(''), document);
 }
 
@@ -73,7 +73,7 @@ function sanitizeElement(element: Element): void {
     }
 }
 
-function serializeToElement(schema: Schema, node: ProseMirrorNode, document: Document): HTMLElement {
+function serializeToElement(schema: Schema, node: EditorNode, document: Document): HTMLElement {
     const container = document.createElement('div');
 
     container.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(node.content, { document }));
@@ -87,7 +87,7 @@ function serializeToElement(schema: Schema, node: ProseMirrorNode, document: Doc
  *
  * @group Function
  */
-export function serializeHtml(schema: Schema, doc: ProseMirrorNode, document: Document): string {
+export function serializeHtml(schema: Schema, doc: EditorNode, document: Document): string {
     return serializeToElement(schema, doc, document).innerHTML;
 }
 
@@ -97,7 +97,7 @@ export function serializeHtml(schema: Schema, doc: ProseMirrorNode, document: Do
  *
  * @group Function
  */
-export function serializeBlocks(schema: Schema, doc: ProseMirrorNode, document: Document): string[] {
+export function serializeBlocks(schema: Schema, doc: EditorNode, document: Document): string[] {
     const blocks: string[] = [];
 
     doc.forEach((child) => {
@@ -117,7 +117,7 @@ export function serializeBlocks(schema: Schema, doc: ProseMirrorNode, document: 
  *
  * @group Function
  */
-export function serializeText(doc: ProseMirrorNode): string {
+export function serializeText(doc: EditorNode): string {
     return doc.textBetween(0, doc.content.size, '\n\n', (node) => (node.type.name === 'mention' ? node.attrs['label'] : node.type.name === 'hardBreak' ? '\n' : ''));
 }
 
@@ -135,7 +135,7 @@ const MARK_WRAPPERS: Record<string, [string, string]> = {
  * Markdown for one inline fragment. Marks wrap in a fixed order so `***bold italic***` comes out
  * the same way twice, which is what makes the projection round-trip.
  */
-function inlineMarkdown(node: ProseMirrorNode): string {
+function inlineMarkdown(node: EditorNode): string {
     let markdown = '';
 
     node.forEach((child) => {
@@ -174,7 +174,7 @@ function inlineMarkdown(node: ProseMirrorNode): string {
     return markdown;
 }
 
-function listMarkdown(node: ProseMirrorNode, depth: number, ordered: boolean, checkList: boolean): string {
+function listMarkdown(node: EditorNode, depth: number, ordered: boolean, checkList: boolean): string {
     const indent = '  '.repeat(depth);
     let markdown = '';
     let index = ordered ? (node.attrs['start'] ?? 1) : 1;
@@ -191,7 +191,7 @@ function listMarkdown(node: ProseMirrorNode, depth: number, ordered: boolean, ch
     return markdown;
 }
 
-function tableMarkdown(node: ProseMirrorNode): string {
+function tableMarkdown(node: EditorNode): string {
     const rows: string[][] = [];
 
     node.forEach((row) => {
@@ -215,7 +215,7 @@ function tableMarkdown(node: ProseMirrorNode): string {
  * Markdown for a container's children, used both for the document itself and for the blocks nested
  * inside a list item or a blockquote.
  */
-function blocksMarkdown(parent: ProseMirrorNode, depth = 0): string {
+function blocksMarkdown(parent: EditorNode, depth = 0): string {
     let markdown = '';
 
     parent.forEach((node) => {
@@ -269,7 +269,7 @@ function blocksMarkdown(parent: ProseMirrorNode, depth = 0): string {
  *
  * @group Function
  */
-export function serializeMarkdown(doc: ProseMirrorNode): string {
+export function serializeMarkdown(doc: EditorNode): string {
     return blocksMarkdown(doc)
         .replace(/\n{3,}/g, '\n\n')
         .trimEnd();

@@ -5,7 +5,7 @@ import { AppCode } from '@/components/doc/app.code';
 import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
 
 /**
- * The smallest possible plugin: one command, no ProseMirror access.
+ * The smallest possible plugin: one command, no engine access.
  */
 const uppercasePlugin = defineTextEditorPlugin('uppercase', (ctx) => ({
     commands: {
@@ -46,11 +46,11 @@ export class PluginButtons {
         <app-docsectiontext>
             <p>
                 <i>defineTextEditorPlugin(name, install, options?)</i> creates a plugin. The commands it returns are exposed under <i>pluginCommands[name]</i>, and its install function receives the editor context: the selected text,
-                <i>replaceSelection</i>, the live ProseMirror view and state, <i>registerProseMirrorPlugin</i>, <i>runCommand</i> and an <i>onUnmounted</i> hook.
+                <i>replaceSelection</i>, the live editor view and state, <i>registerEditorPlugin</i>, <i>runCommand</i> and an <i>onUnmounted</i> hook.
             </p>
             <p>
-                A <i>[plugin, options]</i> tuple passes configuration, and the optional third argument contributes nodes and marks to the per-instance schema or ProseMirror plugins to the initial state. The plugin set is frozen when the editor state
-                is built, so every plugin has to be present on the initial render.
+                A <i>[plugin, options]</i> tuple passes configuration, and the optional third argument contributes nodes and marks to the per-instance schema or editor plugins to the initial state. The plugin set is frozen when the editor state is
+                built, so every plugin has to be present on the initial render.
             </p>
             <p>
                 The sections that follow are the plugins the docs ship: uppercase, typography, emoji, character count, focus, invisible characters and details. Plugins that depend on a third-party service - an AI rewrite, a translation API, a syntax

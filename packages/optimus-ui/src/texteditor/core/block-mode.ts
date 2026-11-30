@@ -1,7 +1,6 @@
 import type { TextEditorBlockMenuCommands } from '@openng/optimus-ui/types/texteditor';
-import type { Node as ProseMirrorNode } from 'prosemirror-model';
-import { NodeSelection, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
-import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
+import { Decoration, DecorationSet, EditorView, NodeSelection, Plugin, PluginKey, TextSelection } from '@openng/optimus-ui/editorengine';
+import type { Node as EditorNode } from '@openng/optimus-ui/editorengine';
 import { setTextStyle, toggleBlockType, toggleList, toggleWrap } from './commands';
 
 export const blockModePluginKey = new PluginKey('optimusTextEditorBlockMode');
@@ -148,7 +147,7 @@ export function blockModePlugin(options: BlockModeOptions): Plugin {
 /**
  * Start position of every top-level block, which is all the index arithmetic in block mode needs.
  */
-function blockPositionsOf(doc: ProseMirrorNode): number[] {
+function blockPositionsOf(doc: EditorNode): number[] {
     const positions: number[] = [];
     let pos = 0;
 

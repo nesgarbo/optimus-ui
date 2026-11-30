@@ -1,6 +1,5 @@
-import type { MarkSpec, NodeSpec } from 'prosemirror-model';
-import { Schema } from 'prosemirror-model';
-import { tableNodes } from 'prosemirror-tables';
+import { Schema, tableNodes } from '@openng/optimus-ui/editorengine';
+import type { MarkSpec, NodeSpec } from '@openng/optimus-ui/editorengine';
 import { isSafeCssValue, isSafeImageSrc, isSafeLinkHref, safeLinkTarget } from './sanitize';
 
 const ALIGNMENTS = ['left', 'center', 'right', 'justify'];
@@ -303,7 +302,7 @@ export const baseMarks: Record<string, MarkSpec> = {
 };
 
 /**
- * The table nodes, built by prosemirror-tables so the cell attributes the editor styles
+ * The table nodes, built by the table module so the cell attributes the editor styles
  * (background and alignment) survive a round trip through HTML.
  */
 const tableSpec = tableNodes({
@@ -364,7 +363,7 @@ export function extendNodeSpec(spec: NodeSpec, extension: NodeSpec): NodeSpec {
  * @group Function
  */
 export function createTextEditorSchema(pluginNodes: Record<string, NodeSpec> = {}, pluginMarks: Record<string, MarkSpec> = {}): Schema {
-    /* prosemirror-tables names its nodes in snake_case; the rest of the schema - and every command
+    /* The table module names its nodes in snake_case; the rest of the schema - and every command
        that looks a node up by name - is camelCase, so the four table nodes are renamed here. The
        library itself finds them through `tableRole`, not through the name, so this is safe. */
     const nodes: Record<string, NodeSpec> = {
@@ -395,7 +394,7 @@ export function createTextEditorSchema(pluginNodes: Record<string, NodeSpec> = {
     }
 
     /* A header cell without a scope is a header a screen reader cannot associate with its column,
-       and prosemirror-tables does not write one. */
+       and the table module does not write one. */
     const header = nodes['tableHeader'];
     const headerToDOM = header?.toDOM;
 
