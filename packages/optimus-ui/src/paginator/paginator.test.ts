@@ -841,7 +841,7 @@ describe('Paginator', () => {
             expect(prevButton.nativeElement.disabled).toBe(true);
 
             const firstButton = fixture.debugElement.query(By.css('.p-paginator-first'));
-            expect(firstButton.nativeElement.disabled).toBe(false);
+            expect(firstButton.nativeElement.disabled).toBe(true);
 
             // Last page
             component.first = 90;

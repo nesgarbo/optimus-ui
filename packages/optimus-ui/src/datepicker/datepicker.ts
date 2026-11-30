@@ -3207,7 +3207,14 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     hideOverlay() {
-        this.inputfieldViewChild()?.nativeElement.focus();
+        const activeElement = this.document.activeElement;
+        const isFocusInDatepicker = !activeElement || activeElement === this.document.body || this.el.nativeElement.contains(activeElement) || (this.overlay && this.overlay.contains(activeElement));
+
+        // Only pull focus back to the input when the user has not already moved it elsewhere
+        if (isFocusInDatepicker) {
+            this.inputfieldViewChild()?.nativeElement.focus();
+        }
+
         this.overlayVisible = false;
         this.clearTimePickerTimer();
 
