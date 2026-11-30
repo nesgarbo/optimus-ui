@@ -10,7 +10,7 @@ import { SignatureDoc } from '@/doc/pdfeditor/signature-doc';
     template: `<app-doc
         docTitle="Angular PDF Editor Component - Optimus UI"
         header="PdfEditor"
-        description="PdfEditor annotates PDF documents, fills in their forms, signs them and rearranges their pages, with pdf.js and pdf-lib."
+        description="PdfEditor annotates PDF documents, fills in their forms, signs them and rearranges their pages, with a PDF engine that is part of the library."
         [docs]="docs"
         [apiDocs]="['PdfEditor']"
         themeDocs="pdfeditor"

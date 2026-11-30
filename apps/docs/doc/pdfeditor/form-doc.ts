@@ -18,7 +18,7 @@ import { samplePdf } from './sample';
             </p>
         </app-docsectiontext>
         <div class="card flex flex-col gap-4">
-            <p-pdfeditor assetsUrl="/pdfjs" [src]="pdf()" [(formValues)]="values" [sidebar]="false" [fitOnLoad]="true" style="height: 36rem" />
+            <p-pdfeditor [src]="pdf()" [(formValues)]="values" [sidebar]="false" [fitOnLoad]="true" style="height: 36rem" />
             <pre class="text-sm">{{ values() | json }}</pre>
         </div>
         <app-code></app-code>

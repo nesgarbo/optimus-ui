@@ -19,7 +19,7 @@ import { samplePdf } from './sample';
         </app-docsectiontext>
         <div class="card flex flex-col gap-4">
             <p-signature [(value)]="signature" style="height: 8rem" />
-            <p-pdfeditor assetsUrl="/pdfjs" [src]="pdf()" [signature]="signature()" [(tool)]="tool" (signatureRequested)="hint.set('Draw a signature above first')" style="height: 36rem" />
+            <p-pdfeditor [src]="pdf()" [signature]="signature()" [(tool)]="tool" (signatureRequested)="hint.set('Draw a signature above first')" style="height: 36rem" />
             <p class="text-sm">{{ hint() }}</p>
         </div>
         <app-code></app-code>

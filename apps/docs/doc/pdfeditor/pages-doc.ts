@@ -25,7 +25,7 @@ import { samplePdf } from './sample';
                 <p-button label="Extract page 2" size="small" severity="secondary" (onClick)="extractSecond()" />
                 <p-button label="Download" size="small" (onClick)="editor().download('edited.pdf')" />
             </div>
-            <p-pdfeditor assetsUrl="/pdfjs" [src]="pdf()" style="height: 36rem" />
+            <p-pdfeditor [src]="pdf()" style="height: 36rem" />
             @if (message()) {
                 <p class="text-sm">{{ message() }}</p>
             }

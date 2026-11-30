@@ -13,14 +13,24 @@ const classes = {
     ],
     toolbar: 'p-pdfeditor-toolbar',
     toolbarGroup: 'p-pdfeditor-toolbar-group',
-    button: ({ pressed }) => ['p-pdfeditor-button', { 'p-pdfeditor-button-active': pressed }],
+    toolbarEnd: 'p-pdfeditor-toolbar-end',
+    divider: 'p-pdfeditor-divider',
+    status: 'p-pdfeditor-status',
+    zoom: 'p-pdfeditor-zoom',
     body: 'p-pdfeditor-body',
     sidebar: 'p-pdfeditor-sidebar',
     thumbnail: ({ active }) => ['p-pdfeditor-thumbnail', { 'p-pdfeditor-thumbnail-active': active }],
+    thumbnailPreview: 'p-pdfeditor-thumbnail-preview',
+    thumbnailSkeleton: 'p-pdfeditor-thumbnail-skeleton',
+    thumbnailLabel: 'p-pdfeditor-thumbnail-label',
     stage: 'p-pdfeditor-stage',
+    placeholder: 'p-pdfeditor-placeholder',
     page: 'p-pdfeditor-page',
+    pageSkeleton: 'p-pdfeditor-page-skeleton',
     canvas: 'p-pdfeditor-canvas',
     overlay: 'p-pdfeditor-overlay',
+    selection: 'p-pdfeditor-selection',
+    handle: 'p-pdfeditor-handle',
     fields: 'p-pdfeditor-fields',
     field: 'p-pdfeditor-field',
     editor: 'p-pdfeditor-text-editor'
@@ -37,7 +47,7 @@ export class PdfEditorStyle extends BaseStyle {
 
 /**
  *
- * PdfEditor edits PDF documents: annotations, form filling and page operations, with pdf.js and pdf-lib.
+ * PdfEditor edits PDF documents: annotations, form filling and page operations, with the PDF engine of the library.
  *
  * [Live Demo](https://optimus.openng.org/pdfeditor/)
  *
@@ -49,10 +59,16 @@ export enum PdfEditorClasses {
     root = 'p-pdfeditor',
     /** Class name of the toolbar */
     toolbar = 'p-pdfeditor-toolbar',
+    /** Class name of the groups of controls of the toolbar */
+    toolbarGroup = 'p-pdfeditor-toolbar-group',
     /** Class name of the sidebar of thumbnails */
     sidebar = 'p-pdfeditor-sidebar',
     /** Class name of the area the page is shown in */
     stage = 'p-pdfeditor-stage',
+    /** Class name of a thumbnail */
+    thumbnail = 'p-pdfeditor-thumbnail',
+    /** Class name of the frame around the selected annotation */
+    selection = 'p-pdfeditor-selection',
     /** Class name of the page */
     page = 'p-pdfeditor-page'
 }

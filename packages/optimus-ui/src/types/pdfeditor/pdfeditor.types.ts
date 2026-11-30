@@ -19,6 +19,8 @@ export interface PdfEditorMessages {
     zoomIn: string;
     /** Button that fits the page to the width. */
     fitWidth: string;
+    /** Select that sets the zoom. */
+    zoomLevel: string;
     /** Name of the group of drawing tools. */
     tool: string;
     /** Select tool. */
@@ -71,6 +73,8 @@ export interface PdfEditorMessages {
     page: string;
     /** Name of the page canvas. `{page}` and `{count}` are replaced. */
     pageOf: string;
+    /** Name of the layer the annotations are drawn in. */
+    annotations: string;
     /** Shown while the document loads. */
     loading: string;
     /** Shown when there is no document. */
@@ -305,10 +309,22 @@ export interface PdfFailedEvent {
  * @group Interface
  */
 export interface PdfEditorPassThroughOptions {
+    /** Used to pass attributes to the root element. */
     root?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to the toolbar. */
     toolbar?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to the sidebar of thumbnails. */
     sidebar?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to a thumbnail. */
+    thumbnail?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to the area the page is shown in. */
     stage?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to the page. */
+    page?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to the frame around the selected annotation. */
+    selection?: PassThroughOption<HTMLElement, any>;
+    /** Used to pass attributes to a field of the form. */
+    field?: PassThroughOption<HTMLElement, any>;
 }
 
 /**

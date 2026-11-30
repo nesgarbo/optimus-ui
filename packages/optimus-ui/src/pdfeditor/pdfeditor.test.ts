@@ -3,9 +3,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PdfAnnotation, PdfFormValues, PdfTextAnnotation } from '@openng/optimus-ui/types/pdfeditor';
-import { loadPdfJs, MAX_CANVAS_PIXELS, openDocument, renderPage } from './pdf-render';
+import { closeView, createTextMeasurer, exportPdf, loadPdf, MAX_CANVAS_PIXELS, needsUnicode, openView, readForm, renderPage, rotatePage } from './pdf-backend';
 import { PdfEditor } from './pdfeditor';
-import { createTextMeasurer, exportPdf, loadPdf, needsUnicode, readForm, rotatePage } from './pdf-writer';
+
+/** pdf.js reads the saved files back as an independent oracle: it is not a dependency of the editor. */
+async function openDocument(bytes: Uint8Array) {
+    const lib = await import('pdfjs-dist');
+
+    // @ts-ignore -- the worker has no types
+    await import('pdfjs-dist/build/pdf.worker.mjs');
+
+    return lib.getDocument({ data: bytes.slice(), useSystemFonts: true }).promise;
+}
 
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 
@@ -33,14 +42,14 @@ async function makePdf(pages = 3, withForm = false): Promise<Uint8Array> {
 
 /** Draws a page of bytes at 1 point per pixel and reads one pixel, from the top left of the page as it is shown. */
 async function pixel(bytes: Uint8Array, page: number, x: number, y: number): Promise<[number, number, number, number]> {
-    const doc = await openDocument(bytes);
+    const doc = await openView(bytes);
     const canvas = document.createElement('canvas');
 
     await renderPage(doc, page, canvas, 1, 1).promise;
 
     const data = canvas.getContext('2d')!.getImageData(Math.round(x), Math.round(y), 1, 1).data;
 
-    await doc.loadingTask.destroy();
+    closeView(doc);
 
     return [data[0], data[1], data[2], data[3]];
 }
@@ -164,7 +173,7 @@ describe('PdfEditor', () => {
     });
 
     it('does not draw a canvas bigger than a browser can take', async () => {
-        const doc = await openDocument(await makePdf(1));
+        const doc = await openView(await makePdf(1));
         const canvas = document.createElement('canvas');
 
         await renderPage(doc, 0, canvas, 40, 1).promise;
@@ -172,23 +181,7 @@ describe('PdfEditor', () => {
         expect(canvas.width * canvas.height).toBeLessThanOrEqual(MAX_CANVAS_PIXELS);
         expect(canvas.style.width).toBe(`${300 * 40}px`);
 
-        await doc.loadingTask.destroy();
-    });
-
-    it('draws a page with the library that opened its document, without setting up a second worker', async () => {
-        const doc = await openDocument(await makePdf(1));
-        const lib = await loadPdfJs();
-        const workerSrc = lib.GlobalWorkerOptions.workerSrc;
-        const canvas = document.createElement('canvas');
-
-        await renderPage(doc, 0, canvas, 1, 1).promise;
-
-        expect(canvas.width).toBe(300);
-        expect(canvas.height).toBe(400);
-        expect(lib.GlobalWorkerOptions.workerSrc).toBe(workerSrc);
-        expect(await loadPdfJs()).toBe(lib);
-
-        await doc.loadingTask.destroy();
+        closeView(doc);
     });
 
     it('reports a picture it cannot place, without an unhandled rejection', async () => {
@@ -485,7 +478,7 @@ describe('PdfEditor', () => {
 
         expect(host.annotations()).toHaveLength(0);
         expect((root().querySelector('input[type="text"].p-pdfeditor-field') as HTMLInputElement).disabled).toBe(true);
-        expect(root().querySelector('[role="radiogroup"]')).toBeNull();
+        expect(root().querySelector('[role="group"][aria-label="Tool"]')).toBeNull();
     });
 
     it('saves a file with the annotations on the page, where they were placed', async () => {
@@ -556,12 +549,13 @@ describe('annotations on the page as it is shown', () => {
 
     it('writes text that is there to be seen, in the colour asked', async () => {
         const out = await exportPdf(await makePdf(1), { annotations: [{ id: 't', page: 0, type: 'text', x: 20, y: 100, width: 200, height: 40, text: 'HHHHHHHH', fontSize: 28, fontFamily: 'courier', color: '#ff0000' }] });
-        const doc = await openDocument(out);
+        const doc = await openView(out);
         const canvas = document.createElement('canvas');
 
         await renderPage(doc, 0, canvas, 1, 1).promise;
 
         const data = canvas.getContext('2d')!.getImageData(0, 90, 300, 60).data;
+        closeView(doc);
         let red = 0;
 
         for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 80) red++;
@@ -662,7 +656,7 @@ describe('PdfEditor messages', () => {
         await fixture.whenStable();
 
         const toolbar = () => fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
-        const save = () => fixture.nativeElement.querySelector('button[title="Save"], button[title="Guardar"]') as HTMLButtonElement;
+        const save = () => fixture.nativeElement.querySelector('button[aria-label="Save"], button[aria-label="Guardar"]') as HTMLButtonElement;
 
         expect(toolbar().getAttribute('aria-label')).toBe('PDF tools');
         expect(save().getAttribute('aria-label')).toBe('Save');
@@ -673,9 +667,8 @@ describe('PdfEditor messages', () => {
 
         expect(toolbar().getAttribute('aria-label')).toBe('Herramientas PDF');
         expect(save().getAttribute('aria-label')).toBe('Guardar');
-        expect(save().title).toBe('Guardar');
         expect(fixture.nativeElement.querySelector('.p-pdfeditor-empty-message').textContent).toContain('Sin documento');
-        expect(fixture.nativeElement.querySelector('[role="radio"][aria-label="Rectángulo"]')).not.toBeNull();
-        expect(fixture.nativeElement.querySelector('[role="radio"][aria-label="Ellipse"]')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('[role="img"][aria-label="Rectángulo"]')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('[role="img"][aria-label="Ellipse"]')).not.toBeNull();
     });
 });
