@@ -5234,7 +5234,7 @@ export class TableCheckbox extends BaseComponent {
         >
             @if (dataTable.headerCheckboxIconTemplate || dataTable._headerCheckboxIconTemplate(); as template) {
                 <ng-template pTemplate="icon">
-                    <ng-template *ngTemplateOutlet="template; context: { $implicit: checked }" />
+                    <ng-template *ngTemplateOutlet="template; context: { $implicit: checked() }" />
                 </ng-template>
             }
         </p-checkbox>
@@ -5258,9 +5258,19 @@ export class TableHeaderCheckbox extends BaseComponent {
 
     readonly ariaLabel = input<string | undefined>(undefined);
 
-    readonly _ariaLabel = linkedSignal(() => this.ariaLabel());
+    readonly _ariaLabel = computed(() => {
+        const ariaLabel = this.ariaLabel();
 
-    checked: boolean | undefined;
+        if (ariaLabel) {
+            return ariaLabel;
+        }
+
+        const aria = this.dataTable.config.translation.aria;
+
+        return (this.checked() ? aria?.selectAll : aria?.unselectAll) ?? undefined;
+    });
+
+    readonly checked = signal<boolean | undefined>(undefined);
 
     selectionChangeSubscription: Subscription;
 
@@ -5272,23 +5282,22 @@ export class TableHeaderCheckbox extends BaseComponent {
     constructor() {
         super();
         this.valueChangeSubscription = this.dataTable.tableService.valueSource$.subscribe(() => {
-            this.checked = this.updateCheckedState();
-            this._ariaLabel.set(this.ariaLabel() || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectAll : this.dataTable.config.translation.aria.unselectAll) : undefined));
+            this.checked.set(this.updateCheckedState());
         });
 
         this.selectionChangeSubscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
-            this.checked = this.updateCheckedState();
+            this.checked.set(this.updateCheckedState());
         });
     }
 
     onInit() {
-        this.checked = this.updateCheckedState();
+        this.checked.set(this.updateCheckedState());
     }
 
     onClick(event: CheckboxChangeEvent) {
         if (!this.disabled()) {
             if (this.dataTable._value() && this.dataTable._value().length > 0) {
-                this.dataTable.toggleRowsWithCheckbox(event, this.checked || false);
+                this.dataTable.toggleRowsWithCheckbox(event, this.checked() ?? false);
             }
         }
 
