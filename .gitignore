@@ -89,3 +89,6 @@ pnpm-publish-summary.json
 .env.*
 !.env.example
 .eslintcache
+
+# vitest browser mode artifacts
+.vitest/
