@@ -1,0 +1,596 @@
+[
+ {
+  "group": "customization",
+  "title": "Editor composition",
+  "slug": "editor-composition",
+  "const": "EDITOR_COMPOSITION_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Geometry and measurement",
+  "slug": "geometry-and-measurement",
+  "const": "GEOMETRY_AND_MEASUREMENT_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Inspector composition",
+  "slug": "inspector-composition",
+  "const": "INSPECTOR_COMPOSITION_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Locale and RTL",
+  "slug": "locale-and-rtl",
+  "const": "LOCALE_AND_RTL_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Node UI and native fields",
+  "slug": "node-ui-and-native-fields",
+  "const": "NODE_UI_AND_NATIVE_FIELDS_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Overlay templates",
+  "slug": "overlay-templates",
+  "const": "OVERLAY_TEMPLATES_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Sidebars and independent panels",
+  "slug": "sidebars-and-independent-panels",
+  "const": "SIDEBARS_AND_INDEPENDENT_PANELS_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Styling and theming",
+  "slug": "styling-and-theming",
+  "const": "STYLING_AND_THEMING_PAGE"
+ },
+ {
+  "group": "customization",
+  "title": "Toolbar and actions",
+  "slug": "toolbar-and-actions",
+  "const": "TOOLBAR_AND_ACTIONS_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Aircraft Cabin",
+  "slug": "aircraft-cabin",
+  "const": "AIRCRAFT_CABIN_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Data Pipeline Lab",
+  "slug": "data-pipeline-lab",
+  "const": "DATA_PIPELINE_LAB_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Device Teardown",
+  "slug": "device-teardown",
+  "const": "DEVICE_TEARDOWN_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Laser Lab",
+  "slug": "laser-lab",
+  "const": "LASER_LAB_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Movement Lab",
+  "slug": "movement-lab",
+  "const": "MOVEMENT_LAB_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Organization Chart",
+  "slug": "organization-chart",
+  "const": "ORGANIZATION_CHART_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Parcel Sorter",
+  "slug": "parcel-sorter",
+  "const": "PARCEL_SORTER_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Rack Builder",
+  "slug": "rack-builder",
+  "const": "RACK_BUILDER_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Schema Modeler",
+  "slug": "schema-modeler",
+  "const": "SCHEMA_MODELER_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Signal Studio",
+  "slug": "signal-studio",
+  "const": "SIGNAL_STUDIO_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Workflow Editor",
+  "slug": "workflow-editor",
+  "const": "WORKFLOW_EDITOR_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Workshop Board",
+  "slug": "workshop-board",
+  "const": "WORKSHOP_BOARD_PAGE"
+ },
+ {
+  "group": "examples",
+  "title": "Workspace Planner",
+  "slug": "workspace-planner",
+  "const": "WORKSPACE_PLANNER_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Create connections",
+  "slug": "create-connections",
+  "const": "CREATE_CONNECTIONS_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Connector decorators",
+  "slug": "connector-decorators",
+  "const": "CONNECTOR_DECORATORS_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Edit connectors",
+  "slug": "edit-connectors",
+  "const": "EDIT_CONNECTORS_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Connector paths",
+  "slug": "connector-paths",
+  "const": "CONNECTOR_PATHS_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Connector routing",
+  "slug": "connector-routing",
+  "const": "CONNECTOR_ROUTING_PAGE"
+ },
+ {
+  "group": "connectors",
+  "title": "Connection rules and approval",
+  "slug": "connection-rules-and-approval",
+  "const": "CONNECTION_RULES_AND_APPROVAL_PAGE"
+ },
+ {
+  "group": "data",
+  "title": "Data Binding",
+  "slug": "data-binding",
+  "const": "DATA_BINDING_PAGE"
+ },
+ {
+  "group": "data",
+  "title": "Clipboard",
+  "slug": "clipboard",
+  "const": "CLIPBOARD_PAGE"
+ },
+ {
+  "group": "data",
+  "title": "Controlled State",
+  "slug": "controlled-state",
+  "const": "CONTROLLED_STATE_PAGE"
+ },
+ {
+  "group": "data",
+  "title": "History",
+  "slug": "history",
+  "const": "HISTORY_PAGE"
+ },
+ {
+  "group": "data",
+  "title": "Save and Load",
+  "slug": "save-and-load",
+  "const": "SAVE_AND_LOAD_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Arrange",
+  "slug": "arrange",
+  "const": "ARRANGE_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Commands",
+  "slug": "commands",
+  "const": "COMMANDS_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Drag and Drop",
+  "slug": "drag-and-drop",
+  "const": "DRAG_AND_DROP_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Drawing",
+  "slug": "drawing",
+  "const": "DRAWING_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Pan and Zoom",
+  "slug": "pan-and-zoom",
+  "const": "PAN_AND_ZOOM_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Permissions",
+  "slug": "permissions",
+  "const": "PERMISSIONS_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Resize",
+  "slug": "resize",
+  "const": "RESIZE_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Rotate",
+  "slug": "rotate",
+  "const": "ROTATE_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Selection",
+  "slug": "selection",
+  "const": "SELECTION_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Snapping",
+  "slug": "snapping",
+  "const": "SNAPPING_PAGE"
+ },
+ {
+  "group": "interaction",
+  "title": "Virtualization",
+  "slug": "virtualization",
+  "const": "VIRTUALIZATION_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Content",
+  "slug": "content",
+  "const": "CONTENT_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Labels",
+  "slug": "labels",
+  "const": "LABELS_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Palette",
+  "slug": "palette",
+  "const": "PALETTE_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Ports",
+  "slug": "ports",
+  "const": "PORTS_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Shapes",
+  "slug": "shapes",
+  "const": "SHAPES_PAGE"
+ },
+ {
+  "group": "nodes",
+  "title": "Symbols",
+  "slug": "symbols",
+  "const": "SYMBOLS_PAGE"
+ },
+ {
+  "group": "organization",
+  "title": "Groups and containers",
+  "slug": "groups-and-containers",
+  "const": "GROUPS_AND_CONTAINERS_PAGE"
+ },
+ {
+  "group": "organization",
+  "title": "Page links",
+  "slug": "page-links",
+  "const": "PAGE_LINKS_PAGE"
+ },
+ {
+  "group": "organization",
+  "title": "Pages and layers",
+  "slug": "pages-and-layers",
+  "const": "PAGES_AND_LAYERS_PAGE"
+ },
+ {
+  "group": "organization",
+  "title": "Search and reveal",
+  "slug": "search-and-reveal",
+  "const": "SEARCH_AND_REVEAL_PAGE"
+ },
+ {
+  "group": "organization",
+  "title": "Swimlanes",
+  "slug": "swimlanes",
+  "const": "SWIMLANES_PAGE"
+ },
+ {
+  "group": "getting-started",
+  "title": "Architecture",
+  "slug": "architecture",
+  "const": "ARCHITECTURE_PAGE"
+ },
+ {
+  "group": "getting-started",
+  "title": "LLMs",
+  "slug": "llms",
+  "const": "LLMS_PAGE"
+ },
+ {
+  "group": "getting-started",
+  "title": "Setup",
+  "slug": "setup",
+  "const": "SETUP_PAGE"
+ },
+ {
+  "group": "integration",
+  "title": "BPMN XML",
+  "slug": "bpmn-xml",
+  "const": "BPMN_XML_PAGE"
+ },
+ {
+  "group": "integration",
+  "title": "Export",
+  "slug": "export",
+  "const": "EXPORT_PAGE"
+ },
+ {
+  "group": "integration",
+  "title": "Print",
+  "slug": "print",
+  "const": "PRINT_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "PERT, Bracket and Family Layouts",
+  "slug": "pert-bracket-and-family-layouts",
+  "const": "PERT_BRACKET_AND_FAMILY_LAYOUTS_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Layout Execution and Ownership",
+  "slug": "layout-execution-and-ownership",
+  "const": "LAYOUT_EXECUTION_AND_OWNERSHIP_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Force Layout",
+  "slug": "force-layout",
+  "const": "FORCE_LAYOUT_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Hierarchical Layout",
+  "slug": "hierarchical-layout",
+  "const": "HIERARCHICAL_LAYOUT_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Choose a Layout",
+  "slug": "choose-a-layout",
+  "const": "CHOOSE_A_LAYOUT_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Spiral, Funnel and Fishbone Layouts",
+  "slug": "spiral-funnel-and-fishbone-layouts",
+  "const": "SPIRAL_FUNNEL_AND_FISHBONE_LAYOUTS_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Grid, Timeline, Serpentine and Neural Layouts",
+  "slug": "grid-timeline-serpentine-and-neural-layouts",
+  "const": "GRID_TIMELINE_SERPENTINE_AND_NEURAL_LAYOUTS_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Tree, Mind Map and Radial Layouts",
+  "slug": "tree-mind-map-and-radial-layouts",
+  "const": "TREE_MIND_MAP_AND_RADIAL_LAYOUTS_PAGE"
+ },
+ {
+  "group": "layouts",
+  "title": "Qualitative Venn Layout",
+  "slug": "qualitative-venn-layout",
+  "const": "QUALITATIVE_VENN_LAYOUT_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Activity Basics",
+  "slug": "activity-basics",
+  "const": "ACTIVITY_BASICS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Activity Profiles",
+  "slug": "activity-profiles",
+  "const": "ACTIVITY_PROFILES_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Activities",
+  "slug": "bpmn-activities",
+  "const": "BPMN_ACTIVITIES_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Basics",
+  "slug": "bpmn-basics",
+  "const": "BPMN_BASICS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Data and Groups",
+  "slug": "bpmn-data-and-groups",
+  "const": "BPMN_DATA_AND_GROUPS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Events",
+  "slug": "bpmn-events",
+  "const": "BPMN_EVENTS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Gateways",
+  "slug": "bpmn-gateways",
+  "const": "BPMN_GATEWAYS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Pools and Messages",
+  "slug": "bpmn-pools-and-messages",
+  "const": "BPMN_POOLS_AND_MESSAGES_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "BPMN Graph Reuse",
+  "slug": "bpmn-graph-reuse",
+  "const": "BPMN_GRAPH_REUSE_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Entity Relationship",
+  "slug": "entity-relationship",
+  "const": "ENTITY_RELATIONSHIP_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Domain Notation",
+  "slug": "domain-notation",
+  "const": "DOMAIN_NOTATION_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Sequence Basics",
+  "slug": "sequence-basics",
+  "const": "SEQUENCE_BASICS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "Sequence Fragments",
+  "slug": "sequence-fragments",
+  "const": "SEQUENCE_FRAGMENTS_PAGE"
+ },
+ {
+  "group": "notations",
+  "title": "UML Class",
+  "slug": "uml-class",
+  "const": "UML_CLASS_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Accessibility",
+  "slug": "accessibility",
+  "const": "ACCESSIBILITY_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "API",
+  "slug": "api",
+  "const": "API_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Data Attributes",
+  "slug": "data-attributes",
+  "const": "DATA_ATTRIBUTES_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Model",
+  "slug": "model",
+  "const": "MODEL_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Events and commands",
+  "slug": "events-and-commands",
+  "const": "EVENTS_AND_COMMANDS_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Imports",
+  "slug": "imports",
+  "const": "IMPORTS_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Keyboard and input",
+  "slug": "keyboard-and-input",
+  "const": "KEYBOARD_AND_INPUT_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Performance",
+  "slug": "performance",
+  "const": "PERFORMANCE_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Slots and contexts",
+  "slug": "slots-and-contexts",
+  "const": "SLOTS_AND_CONTEXTS_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "SSR and lifecycle",
+  "slug": "ssr-and-lifecycle",
+  "const": "SSR_AND_LIFECYCLE_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Supported profiles",
+  "slug": "supported-profiles",
+  "const": "SUPPORTED_PROFILES_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Theming",
+  "slug": "theming",
+  "const": "THEMING_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Tree Shaking",
+  "slug": "tree-shaking",
+  "const": "TREE_SHAKING_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Troubleshooting",
+  "slug": "troubleshooting",
+  "const": "TROUBLESHOOTING_PAGE"
+ },
+ {
+  "group": "reference",
+  "title": "Copied UI parts",
+  "slug": "copied-ui-parts",
+  "const": "COPIED_UI_PARTS_PAGE"
+ }
+]

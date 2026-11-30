@@ -1,0 +1,178 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { createDiagramStore, DiagramCommandButton, DiagramLayout, DiagramModule, type DiagramRoot, radialDiagramLayout } from '@openng/optimus-ui/diagram';
+import type { DiagramLayoutDirection, DiagramLayoutOptions, DiagramModel, DiagramNodeRecord } from '@openng/optimus-ui/types/diagram';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Select } from '@openng/optimus-ui/select';
+import { AppCode } from '@/components/doc/app.code';
+import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
+import { DiagramDemoControlRow } from '@/doc/diagram/shared/diagram-demo-control-row';
+
+function graph(nodes: DiagramNodeRecord[], pairs: readonly (readonly [string, string])[]): DiagramModel {
+    return {
+        schemaVersion: 1,
+        id: 'layout-example',
+        pages: [{ id: 'page', name: 'Layout example' }],
+        layers: [{ id: 'layer', pageId: 'page', name: 'Graph' }],
+        nodes,
+        connectors: pairs.map(([source, target], i) => ({
+            id: 'edge-' + i,
+            pageId: 'page',
+            layerId: 'layer',
+            type: 'straight',
+            source: { kind: 'node', nodeId: source },
+            target: { kind: 'node', nodeId: target },
+            waypoints: [],
+            labels: [],
+            targetDecorator: { kind: 'arrow', size: 8 }
+        }))
+    };
+}
+
+function cards(names: readonly string[]): DiagramNodeRecord[] {
+    return names.map((title, i) => ({ id: title, pageId: 'page', layerId: 'layer', type: 'rectangle', bounds: { x: 40 + (i % 3) * 180, y: 50 + Math.floor(i / 3) * 110, width: 140, height: 64 }, rotation: 0, ports: [], labels: [], data: { title } }));
+}
+
+function createStore() {
+    const result = createDiagramStore(model());
+
+    if (result.ok === false) throw Error('Invalid layout fixture.');
+
+    return result.value;
+}
+
+function model(): DiagramModel {
+    const nodes = cards(['Product', 'Design', 'Engineering', 'Research', 'Experience', 'Platform', 'Apps']);
+
+    nodes[3].rotation = 8;
+
+    return graph(nodes, [
+        ['Product', 'Design'],
+        ['Product', 'Engineering'],
+        ['Design', 'Research'],
+        ['Design', 'Experience'],
+        ['Engineering', 'Platform'],
+        ['Engineering', 'Apps']
+    ]);
+}
+
+function initialOptions(): DiagramLayoutOptions {
+    return { direction: 'right', rankGap: 64, nodeGap: 32 };
+}
+
+@Component({
+    selector: 'diagram-tree-mind-map-and-radial-layouts-radial-tree-doc',
+    imports: [DiagramDemoControlRow, DiagramModule, DiagramCommandButton, DiagramLayout, ButtonDirective, FormsModule, Select, AppCode, AppDocSectionText],
+    standalone: true,
+    template: `
+        <app-docsectiontext>
+            <p>Product stays at the center of successive generation rings. Direction rotates the principal ray.</p>
+        </app-docsectiontext>
+        <div class="card p-0! overflow-hidden">
+            <p-diagram-root [navigationOptions]="{ fitMaxZoom: 1.15 }" #root="pDiagramRoot" #layout="diagramLayout" [store]="store()" pageId="page" [diagramLayout]="options()" [provider]="provider">
+                <div class="controls p-4 flex flex-wrap items-end gap-3 min-w-0" role="group" aria-label="Layout controls">
+                    <diagram-demo-control-row class="primary-controls flex flex-wrap items-end gap-2 min-w-0 max-[600px]:w-full" role="group" aria-label="Layout execution">
+                        <label class="field grid gap-1 min-w-0 max-w-full text-sm leading-normal" for="radialtree-control-1"
+                            ><span id="radialtree-control-1-label">Direction</span
+                            ><p-select
+                                ariaLabelledBy="radialtree-control-1-label"
+                                inputId="radialtree-control-1"
+                                class="w-44 max-w-full"
+                                ariaLabel="Layout direction"
+                                [options]="directions"
+                                optionLabel="label"
+                                optionValue="value"
+                                [ngModel]="options().direction"
+                                (ngModelChange)="setDirection($event)"
+                                appendTo="body"
+                        /></label>
+                        <button pButton class="demo-action" type="button" (click)="run(layout, root)" [disabled]="layout.state().status === 'running'">Run layout</button>
+                        <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" (click)="layout.cancel()" [disabled]="layout.state().status !== 'running'">Cancel</button>
+                    </diagram-demo-control-row>
+                    <div class="secondary-controls flex flex-wrap items-end gap-2 min-w-0 max-[600px]:w-full" role="group" aria-label="History and view">
+                        <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" pDiagramCommand="undo">Undo</button>
+                        <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" pDiagramCommand="redo">Redo</button>
+                        <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" pDiagramCommand="fit">Fit</button>
+                        <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" (click)="reset(layout)">Restart example</button>
+                    </div>
+                    <section class="scenarios basis-full min-w-0" aria-label="Placement scenarios">
+                        <h3 class="demo-section-title mx-0 mt-0 mb-2 text-sm font-semibold leading-normal">Placement scenarios</h3>
+                        <div class="scenario-actions pt-2 flex flex-wrap items-end gap-2 min-w-0">
+                            <button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" [attr.aria-pressed]="!!options().pinnedIds?.length" (click)="togglePin()">Pin Product</button
+                            ><button pButton severity="secondary" class="demo-action" type="button" [outlined]="true" [attr.aria-pressed]="!!options().incremental" (click)="toggleOrder()">Preserve sibling order</button>
+                        </div>
+                    </section>
+                </div>
+                <p class="guidance px-4 pt-0 pb-4 m-0 wrap-anywhere">
+                    Product stays at the center of successive generation rings. Subtree sectors and measured footprints reserve space. Direction rotates the principal ray; this is a rooted tree, not a general network.
+                </p>
+                <strong *pDiagramNodeDef="let node = node" class="node-title p-2 block text-center text-sm font-semibold leading-[1.35] wrap-anywhere max-w-full" [class.container-title]="node.id === 'box'">{{ node.data?.['title'] }}</strong>
+                <p-diagram-viewport class="w-full min-h-[560px]! text-sm leading-[1.4] max-[600px]:min-h-[420px]!" label="RadialTree canvas" [autoFit]="true" [virtualization]="{ overviewZoom: 0, maxNodes: 60, maxConnectors: 100 }" />
+                <p class="feedback px-4 py-3 m-0 wrap-anywhere max-h-24 overflow-auto text-sm leading-normal" role="status" aria-live="polite">{{ summary(layout, root) }}</p>
+            </p-diagram-root>
+        </div>
+        <app-code></app-code>
+        <app-docsectiontext>
+            <p>
+                <i>radialDiagramLayout</i> places generations on concentric rings and gives each subtree a sector. Measured bodies, rotations, labels and ports decide the conservative ring spacing. The direction rotates the principal ray, and labels
+                stay upright according to their own saved rendering settings.
+            </p>
+            <p>This is a rooted radial tree. It does not infer communities in a cyclic network, and it does not place every node on one common circle. Large footprints can produce wide ring spacing, so use Fit and zoom to inspect the result.</p>
+        </app-docsectiontext>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class TreeMindMapAndRadialLayoutsRadialTreeDoc {
+    readonly store = signal(createStore());
+    readonly provider = radialDiagramLayout;
+    readonly options = signal<DiagramLayoutOptions>(initialOptions());
+
+    readonly directions: { label: string; value: DiagramLayoutDirection }[] = [
+        { label: 'Down', value: 'down' },
+        { label: 'Right', value: 'right' },
+        { label: 'Up', value: 'up' },
+        { label: 'Left', value: 'left' }
+    ];
+    setDirection(value: DiagramLayoutDirection): void {
+        this.options.update((options) => ({ ...options, direction: value }));
+    }
+
+    togglePin(): void {
+        this.options.update((options) => ({ ...options, pinnedIds: options.pinnedIds?.length ? [] : ['Product'] }));
+    }
+    toggleOrder(): void {
+        this.options.update((options) => ({ ...options, incremental: !options.incremental }));
+    }
+
+    private epoch = 0;
+    constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            this.epoch++;
+            this.store().dispose();
+        });
+    }
+    async run(layout: DiagramLayout, root: DiagramRoot): Promise<void> {
+        const epoch = ++this.epoch;
+        const state = await layout.run();
+
+        if (epoch !== this.epoch) return;
+
+        if (state?.status === 'committed' || state?.status === 'noop') root.session().fit();
+    }
+    summary(layout: DiagramLayout, root: DiagramRoot): string {
+        root.interaction();
+        const state = layout.state();
+        const progress = state.progress ? ' · ' + state.progress.phase + ' ' + state.progress.completed + '/' + state.progress.total : '';
+
+        return state.status + progress + ' · revision ' + this.store().revision + ' · Undo entries ' + this.store().historySize + ' · ' + (state.diagnostics[0]?.message ?? 'Run changes positions only.');
+    }
+    reset(layout: DiagramLayout): void {
+        this.epoch++;
+        layout.cancel();
+        const previous = this.store();
+
+        this.store.set(createStore());
+        previous.dispose();
+        this.options.set(initialOptions());
+    }
+}
