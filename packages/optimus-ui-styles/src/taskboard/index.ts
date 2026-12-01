@@ -282,10 +282,14 @@ export const style = /*css*/ `
         cursor: default;
     }
 
+    /* The background is what makes the pin work: the column header and the gaps around the cards are
+       transparent, so without it the columns scrolling past show through the pinned one whenever the
+       board is narrower than its columns. */
     .p-taskboard-column-pinned {
         position: sticky;
         left: 0;
         z-index: 3;
+        background: dt('taskboard.background');
     }
 
     .p-taskboard-column-pinned::after {
