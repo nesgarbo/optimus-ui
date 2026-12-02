@@ -9,7 +9,7 @@ const SITE_URL = 'https://optimus.openng.org';
 const DISCOVERY_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 const SKILL_DESCRIPTION =
-    'Local, offline copy of the official Optimus UI (@openng/optimus-ui) documentation — usage examples, full API (props, events, templates), pass-through options, CSS classes and design tokens for all 80+ Angular components, plus the installation, configuration, theming (styled/unstyled), icons, Tailwind, pass-through, accessibility and PrimeNG-migration guides. ' +
+    'Local, offline copy of the official Optimus UI (@openng/optimus-ui) documentation — usage examples, full API (props, events, templates), pass-through options, CSS classes and design tokens for all 100+ Angular components, plus the installation, configuration, theming (styled/unstyled), icons, Tailwind, pass-through, accessibility and PrimeNG-migration guides. ' +
     'Use this skill whenever writing, reviewing, debugging or answering questions about Angular code that uses Optimus UI — any `p-*` element or `p*` directive (p-button, p-table, p-select, p-dialog, pTooltip, ...), imports from `@openng/optimus-ui` or `@openng/optimus-ui-themes`, theming/design tokens, or migrating from PrimeNG — and prefer it over fetching optimus.openng.org pages.';
 
 /**
@@ -85,7 +85,7 @@ description: ${SKILL_DESCRIPTION}
 
 # Optimus UI docs (local copy)
 
-Optimus UI is a community-maintained, MIT-licensed continuation of PrimeNG: 80+ accessible Angular components, targeting Angular v21+. This skill bundles the documentation published at <${SITE_URL}/llms/llms.txt> (generated from Optimus UI v${version}), so you can read it from disk instead of fetching \`${SITE_URL}/llms/components/<name>.md\` each time.
+Optimus UI is a community-maintained, MIT-licensed continuation of PrimeNG: 100+ accessible Angular components, targeting Angular v21+. This skill bundles the documentation published at <${SITE_URL}/llms/llms.txt> (generated from Optimus UI v${version}), so you can read it from disk instead of fetching \`${SITE_URL}/llms/components/<name>.md\` each time.
 
 All paths below are relative to this skill's directory (the folder containing this SKILL.md).
 

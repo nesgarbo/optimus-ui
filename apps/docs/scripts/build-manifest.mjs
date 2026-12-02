@@ -16,9 +16,16 @@ export const MANIFEST_PATH = path.resolve(__dirname, '../public/llms/manifest.js
 // Names used in a docs page's `[apiDocs]` that differ from the exported names
 const API_NAME_ALIASES = {
     Chart: ['UIChart'],
+    Diagram: ['DiagramModule'],
     DragDrop: ['Draggable', 'Droppable'],
     TextEditor: ['TextEditorRoot'],
     ToastMessage: ['ToastMessageOptions']
+};
+
+// Entry points that are engines behind a component, not an API to use: they get no docs page and the manifest flags them as internal
+const INTERNAL_ENTRY_POINTS = {
+    pdfengine: 'Internal PDF parsing, rendering and editing engine behind PdfEditor. Not documented as a public API: use the pdfeditor entry point.',
+    editorengine: 'Internal document model, view, commands and tables engine behind TextEditor and BlockEditor. Not documented as a public API: use the texteditor and blockeditor entry points.'
 };
 
 // Entry points whose design tokens are documented under a different key
@@ -104,12 +111,12 @@ export function buildManifest() {
         site: SITE_URL,
         components,
         guides,
-        entryPoints: entryPoints.map((entry) => compact({ ...entry, docs: pageByEntry.get(entry.name) }))
+        entryPoints: entryPoints.map((entry) => compact({ ...entry, description: entry.description ?? INTERNAL_ENTRY_POINTS[entry.name], internal: entry.name in INTERNAL_ENTRY_POINTS || undefined, docs: pageByEntry.get(entry.name) }))
     };
 }
 
 function toSection(section) {
-    const examples = section.examples ? compact({ typescript: section.examples.typescript, data: section.examples.data, scss: section.examples.scss, command: section.examples.command }) : undefined;
+    const examples = section.examples ? compact({ html: section.examples.html, typescript: section.examples.typescript, data: section.examples.data, scss: section.examples.scss, command: section.examples.command }) : undefined;
     return compact({ id: section.id, label: section.label, description: section.description || undefined, examples: examples && Object.keys(examples).length ? examples : undefined });
 }
 

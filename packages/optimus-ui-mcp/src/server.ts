@@ -250,6 +250,7 @@ function formatSection(section: Section, title: string, heading = '#'): string {
     const out = [`${heading} ${title}`];
     if (section.description) out.push(section.description);
     const ex = section.examples ?? {};
+    if (ex.html) out.push('```html', ex.html, '```');
     if (ex.typescript) out.push('```typescript', ex.typescript, '```');
     if (ex.data) out.push('Sample data:', '```json', ex.data, '```');
     if (ex.scss) out.push('```scss', ex.scss, '```');

@@ -79,7 +79,7 @@ export function collectApi({ libDir, apiDocs }) {
             compact({
                 name: entry,
                 import: `${PACKAGE_NAME}/${entry}`,
-                description: firstComponentDescription(apiDoc),
+                description: entryDescription(entry, apiDoc),
                 modules,
                 services,
                 declarations,
@@ -168,27 +168,30 @@ function describeDeclaration({ entry, symbol, classDecl, meta, checker, sourceIn
 
     const outputNames = new Set([...outputMap.values()].map((o) => o.name));
 
-    const inputs = [...inputMap.values()].map((input) => {
-        const prop = checker.getPropertyOfType(instanceType, input.property);
-        const declaringClass = prop?.valueDeclaration?.parent;
-        const source = findSourceMember(sourceInfo, declaringClass?.name?.text ?? symbol.name, entry, input.property);
-        const { type, kind } = unwrapInputType(prop, checker);
-        const docs = readDocs(prop, checker);
+    // An input named with a leading underscore is internal (Tree `_templateMap`), not part of the public API
+    const inputs = [...inputMap.values()]
+        .filter((input) => !input.name.startsWith('_'))
+        .map((input) => {
+            const prop = checker.getPropertyOfType(instanceType, input.property);
+            const declaringClass = prop?.valueDeclaration?.parent;
+            const source = findSourceMember(sourceInfo, declaringClass?.name?.text ?? symbol.name, entry, input.property);
+            const { type, kind } = unwrapInputType(prop, checker);
+            const docs = readDocs(prop, checker);
 
-        return compact({
-            name: input.name,
-            property: input.property !== input.name ? input.property : undefined,
-            type: typeToString(type, checker),
-            values: literalValues(type),
-            default: cleanDefault(source?.default ?? docs.defaultValue),
-            required: input.required || undefined,
-            twoWay: kind === 'model' || outputNames.has(`${input.name}Change`) || undefined,
-            signal: input.isSignal || undefined,
-            transform: source?.transform,
-            description: docs.description,
-            deprecated: docs.deprecated
+            return compact({
+                name: input.name,
+                property: input.property !== input.name ? input.property : undefined,
+                type: typeToString(type, checker),
+                values: literalValues(type),
+                default: cleanDefault(source?.default ?? docs.defaultValue),
+                required: input.required || undefined,
+                twoWay: kind === 'model' || outputNames.has(`${input.name}Change`) || undefined,
+                signal: input.isSignal || undefined,
+                transform: source?.transform,
+                description: docs.description,
+                deprecated: docs.deprecated
+            });
         });
-    });
 
     for (const host of meta.hostDirectives) {
         let hostSymbol = checker.getSymbolAtLocation(host.expression);
@@ -452,8 +455,11 @@ function getCssClasses(apiDoc) {
     return apiDoc?.style?.classes?.values?.filter((c) => typeof c.class === 'string').map((c) => compact({ class: c.class, description: c.description || undefined }));
 }
 
-function firstComponentDescription(apiDoc) {
-    return Object.values(apiDoc?.components ?? {})[0]?.description || undefined;
+/** The description of the component that gives the entry point its name (Stepper, not the StepperSeparator declared above it), else of the first one. */
+function entryDescription(entry, apiDoc) {
+    const components = Object.entries(apiDoc?.components ?? {});
+    const main = components.find(([name]) => name.toLowerCase() === entry.replace(/-/g, '').toLowerCase());
+    return (main ?? components[0])?.[1]?.description || undefined;
 }
 
 function findStaticMember(classDecl, name) {

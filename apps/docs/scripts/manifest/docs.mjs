@@ -249,8 +249,8 @@ function getCodeExamplesFromDemos(componentName, sectionId) {
 function extractCodeFromFile(content) {
     const examples = {};
 
-    // Look for code: Code = { ... } pattern
-    const codeMatch = content.match(/code:\s*Code\s*=\s*\{/);
+    // Look for code: Code = { ... } (or an untyped code = { ... }) pattern
+    const codeMatch = content.match(/\bcode(?::\s*Code)?\s*=\s*\{/);
     if (codeMatch) {
         const startIndex = codeMatch.index + codeMatch[0].length;
         let braceDepth = 1;
@@ -271,10 +271,12 @@ function extractCodeFromFile(content) {
             return match ? match[1].trim() : null;
         };
 
+        const html = extractBetweenBackticks(codeContent, 'html:');
         const typescript = extractBetweenBackticks(codeContent, 'typescript:');
         const command = extractBetweenBackticks(codeContent, 'command:');
         const scss = extractBetweenBackticks(codeContent, 'scss:');
 
+        if (html) examples.html = html;
         if (typescript) examples.typescript = typescript;
         if (command) examples.command = command;
         if (scss) examples.scss = scss;
@@ -346,7 +348,7 @@ function getComponentMetadata(componentName) {
     // is already headed '# Optimus UI', so drop it rather than repeat it on every line.
     const docTitle = docTitleMatch ? docTitleMatch[1].replace(/\s+-\s+Optimus UI$/, '') : null;
     const headerMatch = content.match(/header="([^"]+)"/);
-    const descriptionMatch = content.match(/description="([^"]+)"/);
+    const descriptionMatch = content.match(/description="([^"]+)"/) ?? content.match(/description='([^']+)'/);
     const apiDocsMatch = content.match(/\[apiDocs\]="(\[[^\]]+\])"/);
     const themeDocsMatch = content.match(/themeDocs="([^"]+)"/);
 
@@ -391,6 +393,46 @@ function getComponentMetadata(componentName) {
 }
 
 /**
+ * Sections of a component whose docs are split in one sub page per topic (Diagram): `doc/<name>/pages/manifest.json` lists the
+ * sub pages, `doc/<name>/pages/<slug>.ts` declares each one with its description and its sections, and every section is a
+ * standalone `*-doc.ts` in a folder of the component. A sub page becomes a section with its description, followed by its own sections.
+ * Demos are not read from demos.json here: their keys come from the file name alone and repeat across sub pages (usage-doc.ts).
+ */
+function readNestedSections(componentDir) {
+    const pagesDir = path.join(componentDir, 'pages');
+    const listPath = path.join(pagesDir, 'manifest.json');
+    if (!fs.existsSync(listPath)) return null;
+
+    const unquote = (text) => text.replace(/\\'/g, "'");
+    const sections = [];
+
+    for (const { slug, title } of JSON.parse(fs.readFileSync(listPath, 'utf-8'))) {
+        const pageFile = path.join(pagesDir, `${slug}.ts`);
+        if (!fs.existsSync(pageFile)) continue;
+
+        const source = fs.readFileSync(pageFile, 'utf-8');
+        const files = new Map([...source.matchAll(/import \{ (\w+) \} from '@\/doc\/([^']+)'/g)].map((m) => [m[1], path.join(DOCS_DIR, `${m[2]}.ts`)]));
+        const description = source.match(/description:\s*'((?:[^'\\]|\\.)*)'/)?.[1];
+        const children = [...source.matchAll(/\{\s*id:\s*'([^']+)',\s*label:\s*'((?:[^'\\]|\\.)*)',\s*component:\s*(\w+)\s*\}/g)];
+
+        if (children.length === 0) continue;
+        if (description) sections.push({ id: slug, label: title, description: unquote(description), examples: null });
+
+        for (const [, id, label, className] of children) {
+            const file = files.get(className);
+            if (!file || !fs.existsSync(file)) continue;
+
+            const docData = parseDocFile(file);
+            if (docData.description || docData.inlineCode) {
+                sections.push({ id, label: `${title}: ${unquote(label)}`, description: docData.description, examples: docData.inlineCode });
+            }
+        }
+    }
+
+    return sections.length > 0 ? sections : null;
+}
+
+/**
  * Process a component directory
  */
 function processComponent(componentName, componentDir) {
@@ -408,6 +450,12 @@ function processComponent(componentName, componentDir) {
         themeDocs: metadata.themeDocs,
         sections: []
     };
+
+    const nested = readNestedSections(componentDir);
+    if (nested) {
+        component.sections = nested;
+        return component;
+    }
 
     const files = fs.readdirSync(componentDir);
 

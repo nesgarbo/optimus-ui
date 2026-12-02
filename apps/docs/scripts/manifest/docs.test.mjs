@@ -21,7 +21,7 @@ describe('manifest docs pages', () => {
 
     it('links each page to the entry points of the components it documents', () => {
         assert.deepEqual(page('avatar').entryPoints, ['avatar', 'avatargroup']);
-        assert.deepEqual(page('button').api, ['Button', 'ButtonDirective']);
+        assert.deepEqual(page('button').api, ['Button', 'ButtonDirective', 'ButtonGroup']);
         assert.ok(page('table').tokens.every((t) => t.name.startsWith('datatable.')));
         for (const component of manifest.components) assert.ok(component.entryPoints?.length, `${component.name} links no entry point`);
     });
@@ -32,6 +32,32 @@ describe('manifest docs pages', () => {
             { name: 'ConfirmationService', kind: 'service', import: '@openng/optimus-ui/api' },
             { name: 'Confirmation', kind: 'interface', import: '@openng/optimus-ui/api' }
         ]);
+    });
+
+    it('documents every entry point that has components, except the internal engines', () => {
+        const withoutDocs = manifest.entryPoints.filter((e) => e.declarations?.length && !e.docs && !e.internal && !/^(icons\/|api$|bind$|classnames$|motion$)/.test(e.name));
+        assert.deepEqual(
+            withoutDocs.map((e) => e.name),
+            []
+        );
+        for (const [entry, docs] of Object.entries({ buttongroup: 'button', inputgroupaddon: 'inputgroup', overlaybadge: 'badge', fielderror: 'fielderror', steps: 'steps', diagram: 'diagram' })) {
+            assert.equal(manifest.entryPoints.find((e) => e.name === entry)?.docs, docs, `${entry} is documented by ${docs}`);
+        }
+        for (const name of ['pdfengine', 'editorengine']) {
+            const engine = manifest.entryPoints.find((e) => e.name === name);
+            assert.ok(engine.internal && !engine.docs, `${name} is internal`);
+        }
+    });
+
+    it('reads the sub pages of a nested page such as Diagram, and a description in single quotes', () => {
+        assert.ok(page('diagram').sections.length > 100);
+        assert.ok(page('diagram').sections.some((s) => s.id === 'setup-usage'));
+        assert.ok(page('terminal').description.startsWith('Terminal is a text based user interface'));
+    });
+
+    it('describes an entry point by the component that gives it its name and hides the internal inputs', () => {
+        assert.match(manifest.entryPoints.find((e) => e.name === 'stepper').description, /^Stepper is a component/);
+        for (const entry of manifest.entryPoints) for (const d of entry.declarations ?? []) assert.ok(!d.inputs?.some((i) => i.name.startsWith('_')), `${d.className} lists an internal input`);
     });
 
     it('orders sections as the page shows them', () => {

@@ -40,6 +40,6 @@ export default {
 
 - Semantic color utilities backed by the Optimus UI theme (e.g. `bg-primary`, `text-surface-500`, `text-muted-color`) that work in both styled and unstyled modes.
 - Animation utilities: `animate-*` keyframes, duration, delay, direction, fill-mode, iteration, play-state, timing-function, and enter/leave helpers.
-- Variants such as `p-dark` for dark-mode styling of Optimus UI components.
+- Tailwind CSS v4 variants that match the state of an Optimus UI component through its `data-p` attribute, such as `p-invalid`, `p-filled`, `p-disabled`, `p-selected`, `p-checked`, `p-small` and `p-large`. For dark mode use the standard Tailwind `dark:` variant, aligned with the `darkModeSelector` of the Optimus UI theme.
 
 See the [Optimus UI Tailwind documentation](https://github.com/openng-org/optimus-ui) for usage details.

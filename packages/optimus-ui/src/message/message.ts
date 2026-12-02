@@ -13,7 +13,7 @@ import { MessageStyle } from './style/messagestyle';
 const MESSAGE_INSTANCE = new InjectionToken<Message>('MESSAGE_INSTANCE');
 
 /**
- * Message groups a collection of contents in tabs.
+ * Message displays an inline message with a severity, an optional icon and a close button.
  * @group Components
  */
 @Component({

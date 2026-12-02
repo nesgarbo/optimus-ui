@@ -2,6 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, NgModule, ViewEncapsulation
 import { BaseComponent } from '@openng/optimus-ui/basecomponent';
 import { ButtonGroupStyle } from './style/buttongroupstyle';
 
+/**
+ * ButtonGroup joins several buttons into one connected group.
+ * @group Components
+ */
 @Component({
     selector: 'p-buttonGroup, p-buttongroup, p-button-group',
     standalone: true,

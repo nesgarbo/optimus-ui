@@ -89,6 +89,11 @@
                             "routerLink": "/datepicker"
                         },
                         {
+                            "name": "FieldError",
+                            "routerLink": "/fielderror",
+                            "badge": "New"
+                        },
+                        {
                             "name": "FloatLabel",
                             "routerLink": "/floatlabel"
                         },
@@ -426,6 +431,10 @@
                         {
                             "name": "PanelMenu",
                             "routerLink": "/panelmenu"
+                        },
+                        {
+                            "name": "Steps",
+                            "routerLink": "/steps"
                         },
                         {
                             "name": "TieredMenu",

@@ -17,7 +17,7 @@ import { Component } from '@angular/core';
         header="Badge"
         description="Badge is a small status indicator for another element."
         [docs]="docs"
-        [apiDocs]="['Badge', 'BadgeDirective']"
+        [apiDocs]="['Badge', 'BadgeDirective', 'OverlayBadge']"
         [ptDocs]="ptComponent"
         themeDocs="Badge"
     ></app-doc>`

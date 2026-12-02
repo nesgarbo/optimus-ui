@@ -16,6 +16,7 @@ import { Component } from '@angular/core';
         header="InputGroup"
         description="Text, icon, buttons and other content can be grouped next to an input."
         [docs]="docs"
+        [apiDocs]="['InputGroup', 'InputGroupAddon']"
         [ptDocs]="ptComponent"
         themeDocs="inputgroup"
     ></app-doc> `,

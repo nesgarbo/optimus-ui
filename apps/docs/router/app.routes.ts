@@ -112,6 +112,7 @@ export const routes: Routes = [
                 path: 'floatlabel',
                 loadChildren: () => import('@/pages/floatlabel/routes')
             },
+            { path: 'fielderror', loadChildren: () => import('@/pages/fielderror/routes') },
             {
                 path: 'fieldset',
                 loadChildren: () => import('@/pages/fieldset/routes')
@@ -257,6 +258,7 @@ export const routes: Routes = [
                 loadChildren: () => import('@/pages/splitter/routes')
             },
             { path: 'stepper', loadChildren: () => import('@/pages/stepper/routes') },
+            { path: 'steps', loadChildren: () => import('@/pages/steps/routes') },
             {
                 path: 'styleclass',
                 loadChildren: () => import('@/pages/styleclass/routes')

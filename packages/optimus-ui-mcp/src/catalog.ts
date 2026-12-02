@@ -178,7 +178,7 @@ export class Catalog {
             const selectors = this.resolveEntries(page).flatMap((e) => (e.declarations ?? []).map((d) => d.selector));
             docs.push({ kind: 'component', title: page.title, summary: page.description, next: componentCall(page.name), label: `${page.title} ${page.name} ${selectors.join(' ')}`, text: page.description, weight: 3 });
             for (const section of page.sections ?? []) {
-                if (!section.examples?.typescript) continue;
+                if (!section.examples?.typescript && !section.examples?.html) continue;
                 docs.push({
                     kind: 'example',
                     title: `${page.title}: ${section.label}`,

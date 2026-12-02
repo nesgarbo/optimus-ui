@@ -17,8 +17,8 @@ import { AnimateOnScrollModule } from '@openng/optimus-ui/animateonscroll';
                         <div class="col-span-12 md:col-span-6 xl:col-span-4 flex justify-center">
                             <div class="box p-6 w-full animate-duration-500" pAnimateOnScroll enterClass="animate-fadein">
                                 <img src="/demo/landing/features/icon-components.svg" class="block mb-4" alt="components icon" />
-                                <div class="font-semibold mb-4 text-lg">80+ UI Components</div>
-                                <p class="m-0 text-surface-500 dark:text-surface-400 font-medium">The ultimate set of UI Components to assist you with 80+ impressive Angular Components.</p>
+                                <div class="font-semibold mb-4 text-lg">100+ UI Components</div>
+                                <p class="m-0 text-surface-500 dark:text-surface-400 font-medium">The ultimate set of UI Components to assist you with 100+ impressive Angular Components.</p>
                             </div>
                         </div>
                         <div class="col-span-12 md:col-span-6 xl:col-span-4 flex justify-center">

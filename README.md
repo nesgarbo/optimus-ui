@@ -4,7 +4,7 @@
 
 # Optimus UI
 
-**A community-maintained, MIT licensed suite of 80+ accessible Angular UI components.**
+**A community-maintained, MIT licensed suite of 100+ accessible Angular UI components.**
 
 [![npm](https://img.shields.io/npm/v/@openng/optimus-ui.svg?color=%23000)](https://www.npmjs.com/package/@openng/optimus-ui)
 [![license](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE.md)

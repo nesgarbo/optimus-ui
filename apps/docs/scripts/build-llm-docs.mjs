@@ -231,6 +231,7 @@ function renderSection(section, heading) {
     const out = [`${heading} ${section.label}`, ''];
     if (section.description) out.push(section.description, '');
     const examples = section.examples ?? {};
+    if (examples.html) out.push('```html', examples.html, '```', '');
     if (examples.typescript) out.push('```typescript', examples.typescript, '```', '');
     if (examples.data) out.push('**Sample Data:**', '', '```json', examples.data, '```', '');
     if (examples.scss) out.push('```scss', examples.scss, '```', '');
@@ -243,7 +244,7 @@ function renderGuide(guide) {
 }
 
 function renderLlmsTxt(manifest) {
-    const lines = ['# Optimus UI', '', '> A community-maintained, MIT licensed suite of 80+ accessible Angular UI components.', ''];
+    const lines = ['# Optimus UI', '', '> A community-maintained, MIT licensed suite of 100+ accessible Angular UI components.', ''];
     lines.push(`Machine-readable API: ${manifest.site}/llms/manifest.json`, '');
     lines.push('## Guides', '', ...manifest.guides.map((g) => `- [${g.title}](${g.url}): ${g.description}`), '');
     const components = [...manifest.components].sort((a, b) => a.title.localeCompare(b.title));

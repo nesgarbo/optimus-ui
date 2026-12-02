@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { StepsStyle } from './style/stepsstyle';
 
 /**
- * Steps components is an indicator for the steps in a wizard workflow.
+ * Steps is an indicator for the steps in a wizard workflow. Stepper is the component to build the wizard itself.
  * @group Components
  */
 @Component({

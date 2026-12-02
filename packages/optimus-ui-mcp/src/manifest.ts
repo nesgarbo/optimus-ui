@@ -15,7 +15,7 @@ export interface Section {
     id: string;
     label: string;
     description?: string;
-    examples?: { typescript?: string; data?: string; scss?: string; command?: string };
+    examples?: { html?: string; typescript?: string; data?: string; scss?: string; command?: string };
 }
 
 export interface ComponentPage {
@@ -47,6 +47,8 @@ export interface EntryPoint {
     import: string;
     description?: string;
     docs?: string;
+    /** An engine behind a component (pdfengine, editorengine): it has no docs page and is not a public API to build on. */
+    internal?: boolean;
     modules?: string[];
     services?: string[];
     declarations?: Declaration[];

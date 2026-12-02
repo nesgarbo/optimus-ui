@@ -10,7 +10,7 @@ import { OverlayBadgeStyle } from './style/overlaybadgestyle';
 const OVERLAYBADGE_INSTANCE = new InjectionToken<OverlayBadge>('OVERLAYBADGE_INSTANCE');
 
 /**
- * OverlayPanel is a container component positioned as connected to its target.
+ * OverlayBadge places a badge over the corner of the element it wraps, such as an icon or an avatar.
  * @group Components
  */
 @Component({

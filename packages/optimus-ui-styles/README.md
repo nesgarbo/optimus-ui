@@ -10,7 +10,7 @@ This package contains the base CSS architectural patterns and component-specific
 
 ## Features
 
-- **Component Styles**: Comprehensive CSS definitions for over 80+ UI components.
+- **Component Styles**: Comprehensive CSS definitions for over 100 UI components.
 - **Design Token Integration**: Styles are powered by `dt()` (design token) functions for seamless theming.
 - **Modular Architecture**: Styles are organized by component, allowing for lean bundles and targeted imports.
 - **Framework Agnostic Core**: While optimized for Angular via Optimus UI, the core CSS logic is highly reusable.
