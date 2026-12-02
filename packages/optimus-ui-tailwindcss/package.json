@@ -63,5 +63,6 @@
         "fs-extra": "catalog:",
         "tailwindcss": "^3.4.19",
         "tsdown": "catalog:"
-    }
+    },
+    "homepage": "https://www.openng.org/"
 }

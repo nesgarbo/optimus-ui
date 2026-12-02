@@ -73,5 +73,6 @@
         "cross-env": "catalog:",
         "fs-extra": "catalog:",
         "typescript": "catalog:angular22"
-    }
+    },
+    "homepage": "https://www.openng.org/"
 }
