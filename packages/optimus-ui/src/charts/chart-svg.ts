@@ -13,7 +13,7 @@ import type { BoxArea, ChartExportOptions, ChartOverlaySurface, RendererType, Sv
 import { buildPdf, dataUrlToBytes, downloadBlob, markupToBlob, rasterizeSvg, resolveExportBackground, serializeSvg } from './core/export';
 import { measureTextWidth } from './core/layout';
 import { seriesColorAt, seriesColorVariable, seriesTokenVariable } from './core/palette';
-import { createSvgChildrenState, syncSvgChildren, type SvgChildrenState } from './core/svg-node';
+import { createSvgChildrenState, replaceSvgChildren, syncSvgChildren, type SvgChildrenState } from './core/svg-node';
 import { ChartRootBase } from './chart-root-base';
 import { CHART_CONTEXT } from './charts-registry';
 import { ChartA11yView } from './features/chart-a11y-view';
@@ -234,7 +234,7 @@ export class ChartSvg extends ChartRootBase {
         if (!host) return;
 
         if (this.overlays.size === 0) {
-            if (host.childNodes.length) host.replaceChildren();
+            if (host.childNodes.length) replaceSvgChildren(host);
 
             return;
         }
@@ -251,7 +251,7 @@ export class ChartSvg extends ChartRootBase {
             return svgOverlaySurface(group, area);
         });
 
-        host.replaceChildren(fragment);
+        replaceSvgChildren(host, fragment);
     }
 
     protected registerOverlay(render: (surface: ChartOverlaySurface) => void): () => void {

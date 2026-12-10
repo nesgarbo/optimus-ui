@@ -82,6 +82,19 @@ export function createSvgChildrenState(): SvgChildrenState {
     return { nodes: [], elements: [] };
 }
 
+/** `parent.replaceChildren(...nodes)` where the DOM has it; the server DOM (domino) does not, so the children are swapped by hand there. */
+export function replaceSvgChildren(parent: Element, ...nodes: Node[]): void {
+    if (typeof parent.replaceChildren === 'function') {
+        parent.replaceChildren(...nodes);
+
+        return;
+    }
+
+    while (parent.firstChild) parent.removeChild(parent.firstChild);
+
+    for (const node of nodes) parent.appendChild(node);
+}
+
 /**
  * Makes `parent` hold the elements of `nodes`, keeping every element whose descriptor did not change.
  *
@@ -92,7 +105,7 @@ export function createSvgChildrenState(): SvgChildrenState {
  */
 export function syncSvgChildren(parent: Element, nodes: readonly SvgNode[], doc: Document, state: SvgChildrenState): void {
     // A parent that was never synced may hold something else; start from nothing.
-    if (state.elements.length === 0 && parent.firstChild) parent.replaceChildren();
+    if (state.elements.length === 0 && parent.firstChild) replaceSvgChildren(parent);
 
     const byIdentity = new Map<SvgNode, SVGElement>();
 

@@ -475,6 +475,22 @@ export function createChartState(options: ChartStateOptions) {
 
         for (const axis of registered) byKey.set(scaleKey(axis.axis, axis.id), axis);
 
+        // A cartesian series that names an axis nobody registered gets a default one, so a chart with no axis part still has scales.
+        const none = signal<Record<string, unknown>>({});
+
+        for (const entry of resolvedSeries()) {
+            if (!entry.visible || !isCartesian(entry.type)) continue;
+
+            for (const [axis, id] of [
+                ['x', entry.xAxisId],
+                ['y', entry.yAxisId]
+            ] as const) {
+                const key = scaleKey(axis, id);
+
+                if (!byKey.has(key)) byKey.set(key, { id, axis, props: none } as AxisRegistration);
+            }
+        }
+
         return byKey;
     });
 
