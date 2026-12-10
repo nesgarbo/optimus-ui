@@ -32,7 +32,13 @@ const setTokens = (doc, moduleName, declaration, name) => {
                 doc[moduleName]['tokens'].push({
                     name: moduleName + '.' + computedName,
                     token: variable,
-                    variable: '--p-' + variable.replaceAll('.', '-'),
+                    // a camelCase component key (dataGrid) is kebab-cased by the theme engine: dataGrid.row.hover.background is --p-data-grid-row-hover-background
+                    variable:
+                        '--p-' +
+                        variable
+                            .replace(/([a-z])([A-Z])/g, '$1-$2')
+                            .toLowerCase()
+                            .replaceAll('.', '-'),
                     description: prop.comment?.summary
                         .map((s) => {
                             if (s.text.indexOf('[here]') > -1) {

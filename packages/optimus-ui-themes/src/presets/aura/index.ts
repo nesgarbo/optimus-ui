@@ -25,6 +25,7 @@ import contextmenu from '@openng/optimus-ui-themes/aura/contextmenu';
 import cropper from '@openng/optimus-ui-themes/aura/cropper';
 import css from '@openng/optimus-ui-themes/aura/css';
 import dashboardlayout from '@openng/optimus-ui-themes/aura/dashboardlayout';
+import dataGrid from '@openng/optimus-ui-themes/aura/datagrid';
 import datatable from '@openng/optimus-ui-themes/aura/datatable';
 import dataview from '@openng/optimus-ui-themes/aura/dataview';
 import datepicker from '@openng/optimus-ui-themes/aura/datepicker';
@@ -135,6 +136,7 @@ export default {
         contextmenu,
         cropper,
         dashboardlayout,
+        dataGrid,
         datatable,
         dataview,
         datepicker,

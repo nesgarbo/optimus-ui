@@ -24,6 +24,7 @@ import confirmpopup from '@openng/optimus-ui-themes/lara/confirmpopup';
 import contextmenu from '@openng/optimus-ui-themes/lara/contextmenu';
 import cropper from '@openng/optimus-ui-themes/lara/cropper';
 import dashboardlayout from '@openng/optimus-ui-themes/lara/dashboardlayout';
+import dataGrid from '@openng/optimus-ui-themes/lara/datagrid';
 import datatable from '@openng/optimus-ui-themes/lara/datatable';
 import dataview from '@openng/optimus-ui-themes/lara/dataview';
 import datepicker from '@openng/optimus-ui-themes/lara/datepicker';
@@ -136,6 +137,7 @@ export default {
         confirmpopup,
         contextmenu,
         dataview,
+        dataGrid,
         datatable,
         diagram,
         dialog,

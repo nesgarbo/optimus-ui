@@ -20,6 +20,9 @@ export default function preBuild() {
                 root.walkDecls((decl) => {
                     const { prop, value } = decl;
 
+                    // custom properties are not in the list of known properties (the datagrid declares --_p-data-grid-* and re-points a few --p-* of the parts it hosts)
+                    if (prop.startsWith('--')) return;
+
                     if (!knownProperties.includes(prop)) {
                         // eslint-disable-next-line no-console
                         console.error(`❌ Invalid CSS prop: \x1b[41m ${prop} \x1b[0m (value: "${value}") [line ${decl.source.start.line}](${file})\n`);

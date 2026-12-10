@@ -76,6 +76,9 @@ export * as DataTableStyle from '@openng/optimus-ui-styles/datatable';
 // DataView
 export * as DataViewStyle from '@openng/optimus-ui-styles/dataview';
 
+// DataGrid
+export * as DataGridStyle from '@openng/optimus-ui-styles/datagrid';
+
 // DatePicker
 export * as DatePickerStyle from '@openng/optimus-ui-styles/datepicker';
 

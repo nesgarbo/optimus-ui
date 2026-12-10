@@ -32,6 +32,7 @@ export interface Tokens {
     contextmenu: TokenMetaData;
     cropper: TokenMetaData;
     dashboardlayout: TokenMetaData;
+    datagrid: TokenMetaData;
     datatable: TokenMetaData;
     dataview: TokenMetaData;
     datepicker: TokenMetaData;
@@ -4961,6 +4962,372 @@ export default {
                 token: 'dashboardlayout.focus.ring.width',
                 variable: '--p-dashboardlayout-focus-ring-width',
                 description: 'Width of the focus ring of a panel'
+            }
+        ]
+    },
+    datagrid: {
+        description:
+            'DataGrid Design Tokens\n\nTokens of the DataGrid. The names follow the original: dataGrid.row.hover.background is --p-data-grid-row-hover-background. A token the original theme\nleaves unset has a fallback inside the stylesheet.',
+        tokens: [
+            {
+                name: 'datagrid.root.surface',
+                token: 'dataGrid.surface',
+                variable: '--p-data-grid-surface',
+                description: 'The background of the grid, of the cell editor and of the loading overlay'
+            },
+            {
+                name: 'datagrid.root.borderColor',
+                token: 'dataGrid.border.color',
+                variable: '--p-data-grid-border-color',
+                description: 'The outer border, the lines between rows and the header line'
+            },
+            {
+                name: 'datagrid.root.inputBorderColor',
+                token: 'dataGrid.input.border.color',
+                variable: '--p-data-grid-input-border-color',
+                description: "The edge of the grid's own fields, such as the cell editor; darker than the lines, so a field is seen (WCAG 1.4.11)"
+            },
+            {
+                name: 'datagrid.root.borderRadius',
+                token: 'dataGrid.border.radius',
+                variable: '--p-data-grid-border-radius',
+                description: 'The corner radius of the grid'
+            },
+            {
+                name: 'datagrid.root.textColor',
+                token: 'dataGrid.text.color',
+                variable: '--p-data-grid-text-color',
+                description: 'The text of the grid'
+            },
+            {
+                name: 'datagrid.root.mutedTextColor',
+                token: 'dataGrid.muted.text.color',
+                variable: '--p-data-grid-muted-text-color',
+                description: 'Secondary text: the loading overlay, the empty state, the row reorder handle'
+            },
+            {
+                name: 'datagrid.header.background',
+                token: 'dataGrid.header.background',
+                variable: '--p-data-grid-header-background',
+                description: 'Header cells, column group cells and the p-data-grid-footer region'
+            },
+            {
+                name: 'datagrid.header.textColor',
+                token: 'dataGrid.header.text.color',
+                variable: '--p-data-grid-header-text-color',
+                description: 'The text of header cells'
+            },
+            {
+                name: 'datagrid.row.background',
+                token: 'dataGrid.row.background',
+                variable: '--p-data-grid-row-background',
+                description: 'The background of a row'
+            },
+            {
+                name: 'datagrid.row.hoverBackground',
+                token: 'dataGrid.row.hover.background',
+                variable: '--p-data-grid-row-hover-background',
+                description: 'A row, or a group row, under the pointer while rowHover is on; a cell of the hovered column while columnHover is on'
+            },
+            {
+                name: 'datagrid.row.hoverStrength',
+                token: 'dataGrid.row.hover.strength',
+                variable: '--p-data-grid-row-hover-strength',
+                description: "How strongly the hover colour tints the row's own colour, 60% by default, so a class that colours a row still shows hover on top"
+            },
+            {
+                name: 'datagrid.row.stripedBackground',
+                token: 'dataGrid.row.striped.background',
+                variable: '--p-data-grid-row-striped-background',
+                description: 'Every other row while stripedRows is on'
+            },
+            {
+                name: 'datagrid.row.selectedBackground',
+                token: 'dataGrid.row.selected.background',
+                variable: '--p-data-grid-row-selected-background',
+                description: 'A selected row or a selected cell of a range'
+            },
+            {
+                name: 'datagrid.row.selectedHoverBackground',
+                token: 'dataGrid.row.selected.hover.background',
+                variable: '--p-data-grid-row-selected-hover-background',
+                description: 'A selected row under the pointer, a stronger tint of the accent'
+            },
+            {
+                name: 'datagrid.row.selectedTextColor',
+                token: 'dataGrid.row.selected.text.color',
+                variable: '--p-data-grid-row-selected-text-color',
+                description: 'The text of a selected row'
+            },
+            {
+                name: 'datagrid.row.numberColor',
+                token: 'dataGrid.row.number.color',
+                variable: '--p-data-grid-row-number-color',
+                description: 'The text of the row number column, the muted text color unless set'
+            },
+            {
+                name: 'datagrid.row.selectedBorderColor',
+                token: 'dataGrid.row.selected.border.color',
+                variable: '--p-data-grid-row-selected-border-color',
+                description: 'The line inside the edge of a selected row or cell, so selection is not shown by color alone'
+            },
+            {
+                name: 'datagrid.gridline.color',
+                token: 'dataGrid.gridline.color',
+                variable: '--p-data-grid-gridline-color',
+                description: 'The lines between the columns while showGridlines is on, the border color unless set'
+            },
+            {
+                name: 'datagrid.group.background',
+                token: 'dataGrid.group.background',
+                variable: '--p-data-grid-group-background',
+                description: 'Group rows and the header cells of a column group'
+            },
+            {
+                name: 'datagrid.footer.background',
+                token: 'dataGrid.footer.background',
+                variable: '--p-data-grid-footer-background',
+                description: 'The footer row, tfoot cells and group footers'
+            },
+            {
+                name: 'datagrid.detail.background',
+                token: 'dataGrid.detail.background',
+                variable: '--p-data-grid-detail-background',
+                description: 'The panel of a detail row'
+            },
+            {
+                name: 'datagrid.frozen.seamColor',
+                token: 'dataGrid.frozen.seam.color',
+                variable: '--p-data-grid-frozen-seam-color',
+                description: 'The line on the inner edge of the frozen columns, in a grid without gridlines'
+            },
+            {
+                name: 'datagrid.tree.indent',
+                token: 'dataGrid.tree.indent',
+                variable: '--p-data-grid-tree-indent',
+                description: 'How far the toggle of a tree row moves in for each level, 20px unless set'
+            },
+            {
+                name: 'datagrid.resize.indicatorWidth',
+                token: 'dataGrid.resize.indicator.width',
+                variable: '--p-data-grid-resize-indicator-width',
+                description: 'The width of the line that follows a column resize drag, 2px unless set'
+            },
+            {
+                name: 'datagrid.resize.indicatorColor',
+                token: 'dataGrid.resize.indicator.color',
+                variable: '--p-data-grid-resize-indicator-color',
+                description: 'Its color, the range border color unless set'
+            },
+            {
+                name: 'datagrid.cell.padding',
+                token: 'dataGrid.cell.padding',
+                variable: '--p-data-grid-cell-padding',
+                description: 'The padding of a cell, as a padding shorthand; see below'
+            },
+            {
+                name: 'datagrid.cell.smPadding',
+                token: 'dataGrid.cell.sm.padding',
+                variable: '--p-data-grid-cell-sm-padding',
+                description: 'The cell padding of density="compact"'
+            },
+            {
+                name: 'datagrid.cell.lgPadding',
+                token: 'dataGrid.cell.lg.padding',
+                variable: '--p-data-grid-cell-lg-padding',
+                description: 'The cell padding of density="comfortable"'
+            },
+            {
+                name: 'datagrid.cell.paddingBlock',
+                token: 'dataGrid.cell.padding.block',
+                variable: '--p-data-grid-cell-padding-block',
+                description: 'The block padding of a cell, 0 unless set; it applies to every size and density'
+            },
+            {
+                name: 'datagrid.cell.paddingInline',
+                token: 'dataGrid.cell.padding.inline',
+                variable: '--p-data-grid-cell-padding-inline',
+                description: 'The inline padding of a cell, one length; when set it replaces the inline side of all three shorthand tokens'
+            },
+            {
+                name: 'datagrid.focus.ringColor',
+                token: 'dataGrid.focus.ring.color',
+                variable: '--p-data-grid-focus-ring-color',
+                description: 'The outline of the active cell, controls and the computing bar'
+            },
+            {
+                name: 'datagrid.focus.ringWidth',
+                token: 'dataGrid.focus.ring.width',
+                variable: '--p-data-grid-focus-ring-width',
+                description: 'The width of that outline'
+            },
+            {
+                name: 'datagrid.focus.ringOffset',
+                token: 'dataGrid.focus.ring.offset',
+                variable: '--p-data-grid-focus-ring-offset',
+                description: 'Its offset; negative draws it inside the cell, so it is not clipped'
+            },
+            {
+                name: 'datagrid.range.borderColor',
+                token: 'dataGrid.range.border.color',
+                variable: '--p-data-grid-range-border-color',
+                description: 'The border of a selected range and the marks that show its edges'
+            },
+            {
+                name: 'datagrid.sort.activeColor',
+                token: 'dataGrid.sort.active.color',
+                variable: '--p-data-grid-sort-active-color',
+                description: 'The sort icon of a sorted column'
+            },
+            {
+                name: 'datagrid.selection.borderColor',
+                token: 'dataGrid.selection.border.color',
+                variable: '--p-data-grid-selection-border-color',
+                description: 'The edge of the selection checkbox or radio button, at least 3:1 against the row (WCAG 1.4.11)'
+            },
+            {
+                name: 'datagrid.selection.hoverBorderColor',
+                token: 'dataGrid.selection.hover.border.color',
+                variable: '--p-data-grid-selection-hover-border-color',
+                description: 'That edge under the pointer'
+            },
+            {
+                name: 'datagrid.accent.color',
+                token: 'dataGrid.accent.color',
+                variable: '--p-data-grid-accent-color',
+                description: 'The mark of the open tool panel and the background of its count badge. The default theme also takes the selected background and the range border from it, so one override recolours all three'
+            },
+            {
+                name: 'datagrid.accent.contrastColor',
+                token: 'dataGrid.accent.contrast.color',
+                variable: '--p-data-grid-accent-contrast-color',
+                description: 'The text of that badge'
+            },
+            {
+                name: 'datagrid.invalid.color',
+                token: 'dataGrid.invalid.color',
+                variable: '--p-data-grid-invalid-color',
+                description: 'The border and the outline of a field that failed validation'
+            },
+            {
+                name: 'datagrid.invalid.textColor',
+                token: 'dataGrid.invalid.text.color',
+                variable: '--p-data-grid-invalid-text-color',
+                description: 'The message under that field'
+            },
+            {
+                name: 'datagrid.skeleton.background',
+                token: 'dataGrid.skeleton.background',
+                variable: '--p-data-grid-skeleton-background',
+                description: 'The bars of a row that has not arrived from a server'
+            },
+            {
+                name: 'datagrid.flash.color',
+                token: 'dataGrid.flash.color',
+                variable: '--p-data-grid-flash-color',
+                description: 'The flash of a changed cell with no direction'
+            },
+            {
+                name: 'datagrid.flash.upColor',
+                token: 'dataGrid.flash.up.color',
+                variable: '--p-data-grid-flash-up-color',
+                description: 'The flash of a number that went up'
+            },
+            {
+                name: 'datagrid.flash.downColor',
+                token: 'dataGrid.flash.down.color',
+                variable: '--p-data-grid-flash-down-color',
+                description: 'The flash of a number that went down'
+            },
+            {
+                name: 'datagrid.flash.edge',
+                token: 'dataGrid.flash.edge',
+                variable: '--p-data-grid-flash-edge',
+                description: 'The width of a line on the top edge of a flash that went up and the bottom edge of one that went down; 0px by default, which draws none'
+            },
+            {
+                name: 'datagrid.flash.duration',
+                token: 'dataGrid.flash.duration',
+                variable: '--p-data-grid-flash-duration',
+                description: 'How long a flash lasts'
+            },
+            {
+                name: 'datagrid.modified.color',
+                token: 'dataGrid.modified.color',
+                variable: '--p-data-grid-modified-color',
+                description: 'The corner mark of a changed cell (changes plugin)'
+            },
+            {
+                name: 'datagrid.modified.size',
+                token: 'dataGrid.modified.size',
+                variable: '--p-data-grid-modified-size',
+                description: 'The width and height of that mark'
+            },
+            {
+                name: 'datagrid.search.background',
+                token: 'dataGrid.search.background',
+                variable: '--p-data-grid-search-background',
+                description: 'A text the toolbar search matched; see Filtering'
+            },
+            {
+                name: 'datagrid.search.currentBackground',
+                token: 'dataGrid.search.current.background',
+                variable: '--p-data-grid-search-current-background',
+                description: 'The match the search is on'
+            },
+            {
+                name: 'datagrid.overlay.zIndex',
+                token: 'dataGrid.overlay.z.index',
+                variable: '--p-data-grid-overlay-z-index',
+                description: 'The stacking order of what floats over the page: drag ghosts, the drop and resize lines, and the context menu'
+            },
+            {
+                name: 'datagrid.overlay.shadow',
+                token: 'dataGrid.overlay.shadow',
+                variable: '--p-data-grid-overlay-shadow',
+                description: 'The shadow of the context menu'
+            },
+            {
+                name: 'datagrid.drag.shadow',
+                token: 'dataGrid.drag.shadow',
+                variable: '--p-data-grid-drag-shadow',
+                description: 'The shadow of the ghost a column drag carries'
+            },
+            {
+                name: 'datagrid.floating.shadow',
+                token: 'dataGrid.floating.shadow',
+                variable: '--p-data-grid-floating-shadow',
+                description: 'The shadow of the new rows button over the rows'
+            },
+            {
+                name: 'datagrid.reveal.shadow',
+                token: 'dataGrid.reveal.shadow',
+                variable: '--p-data-grid-reveal-shadow',
+                description: 'The shadow of the box that shows the full text of a truncated cell'
+            },
+            {
+                name: 'datagrid.contextMenu.borderRadius',
+                token: 'dataGrid.context.menu.border.radius',
+                variable: '--p-data-grid-context-menu-border-radius',
+                description: 'The corner radius of the context menu'
+            },
+            {
+                name: 'datagrid.errorRetry.borderRadius',
+                token: 'dataGrid.error.retry.border.radius',
+                variable: '--p-data-grid-error-retry-border-radius',
+                description: 'The corner radius of the retry button of the error overlay'
+            },
+            {
+                name: 'datagrid.motion.duration',
+                token: 'dataGrid.motion.duration',
+                variable: '--p-data-grid-motion-duration',
+                description: 'The duration of a slide of rows or columns'
+            },
+            {
+                name: 'datagrid.motion.fadeDuration',
+                token: 'dataGrid.motion.fade.duration',
+                variable: '--p-data-grid-motion-fade-duration',
+                description: 'The duration of a fade, for rows that enter and for large changes'
             }
         ]
     },

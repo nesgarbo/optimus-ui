@@ -35,6 +35,7 @@ import colorpicker from '@openng/optimus-ui-themes/material/colorpicker';
 import confirmdialog from '@openng/optimus-ui-themes/material/confirmdialog';
 import confirmpopup from '@openng/optimus-ui-themes/material/confirmpopup';
 import contextmenu from '@openng/optimus-ui-themes/material/contextmenu';
+import dataGrid from '@openng/optimus-ui-themes/material/datagrid';
 import datatable from '@openng/optimus-ui-themes/material/datatable';
 import dataview from '@openng/optimus-ui-themes/material/dataview';
 import datepicker from '@openng/optimus-ui-themes/material/datepicker';
@@ -147,6 +148,7 @@ export default {
         confirmpopup,
         contextmenu,
         dataview,
+        dataGrid,
         datatable,
         diagram,
         dialog,

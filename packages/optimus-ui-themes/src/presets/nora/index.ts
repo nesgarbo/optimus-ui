@@ -24,6 +24,7 @@ import confirmpopup from '@openng/optimus-ui-themes/nora/confirmpopup';
 import contextmenu from '@openng/optimus-ui-themes/nora/contextmenu';
 import cropper from '@openng/optimus-ui-themes/nora/cropper';
 import dashboardlayout from '@openng/optimus-ui-themes/nora/dashboardlayout';
+import dataGrid from '@openng/optimus-ui-themes/nora/datagrid';
 import datatable from '@openng/optimus-ui-themes/nora/datatable';
 import dataview from '@openng/optimus-ui-themes/nora/dataview';
 import datepicker from '@openng/optimus-ui-themes/nora/datepicker';
@@ -136,6 +137,7 @@ export default {
         confirmpopup,
         contextmenu,
         dataview,
+        dataGrid,
         datatable,
         diagram,
         dialog,
