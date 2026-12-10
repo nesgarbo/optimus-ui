@@ -13,6 +13,7 @@ export const routes: Routes = [
             { path: 'blockeditor', loadChildren: () => import('@/pages/blockeditor/routes') },
             { path: 'cropper', loadChildren: () => import('@/pages/cropper/routes') },
             { path: 'dashboardlayout', loadChildren: () => import('@/pages/dashboardlayout/routes') },
+            { path: 'datagrid', loadChildren: () => import('@/pages/datagrid/routes') },
             { path: 'diagram', loadChildren: () => import('@/pages/diagram/routes') },
             { path: 'gantt', loadChildren: () => import('@/pages/gantt/routes') },
             { path: 'gauges', loadChildren: () => import('@/pages/gauges/routes') },

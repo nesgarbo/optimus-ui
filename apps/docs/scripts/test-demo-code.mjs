@@ -30,7 +30,7 @@ const TEST_SELECTORS = [
     'blockeditor-basic-demo',
     'cropper-basic-demo',
     'dashboardlayout-methods-demo',
-    'diagram-basic-demo',
+    'diagram-relationships-demo',
     'gantt-planning-demo',
     'gauges-circular-demo',
     'map-basic-demo',

@@ -258,6 +258,277 @@
                             "badge": "New"
                         },
                         {
+                            "name": "DataGrid",
+                            "badge": "New",
+                            "children": [
+                                {
+                                    "name": "Getting Started",
+                                    "routerLink": "/datagrid"
+                                },
+                                {
+                                    "name": "Columns",
+                                    "routerLink": "/datagrid/columns"
+                                },
+                                {
+                                    "name": "Sorting",
+                                    "routerLink": "/datagrid/sorting"
+                                },
+                                {
+                                    "name": "Filtering",
+                                    "routerLink": "/datagrid/filtering"
+                                },
+                                {
+                                    "name": "Selection",
+                                    "routerLink": "/datagrid/selection"
+                                },
+                                {
+                                    "name": "Editing",
+                                    "routerLink": "/datagrid/editing"
+                                },
+                                {
+                                    "name": "Clipboard",
+                                    "routerLink": "/datagrid/clipboard"
+                                },
+                                {
+                                    "name": "Export",
+                                    "routerLink": "/datagrid/export"
+                                },
+                                {
+                                    "name": "Pagination",
+                                    "routerLink": "/datagrid/pagination"
+                                },
+                                {
+                                    "name": "Rows",
+                                    "routerLink": "/datagrid/rows"
+                                },
+                                {
+                                    "name": "Frozen Rows",
+                                    "routerLink": "/datagrid/frozen-rows"
+                                },
+                                {
+                                    "name": "Footer",
+                                    "routerLink": "/datagrid/footer"
+                                },
+                                {
+                                    "name": "Row Grouping",
+                                    "routerLink": "/datagrid/grouping"
+                                },
+                                {
+                                    "name": "Tree",
+                                    "routerLink": "/datagrid/tree"
+                                },
+                                {
+                                    "name": "Pivot",
+                                    "routerLink": "/datagrid/pivot"
+                                },
+                                {
+                                    "name": "Row Expansion",
+                                    "routerLink": "/datagrid/row-detail"
+                                },
+                                {
+                                    "name": "Row Reordering",
+                                    "routerLink": "/datagrid/row-reorder"
+                                },
+                                {
+                                    "name": "Keyboard",
+                                    "routerLink": "/datagrid/keyboard"
+                                },
+                                {
+                                    "name": "Virtualization",
+                                    "routerLink": "/datagrid/virtualization"
+                                },
+                                {
+                                    "name": "Data Binding",
+                                    "routerLink": "/datagrid/data-binding"
+                                },
+                                {
+                                    "name": "Customization",
+                                    "routerLink": "/datagrid/customization"
+                                },
+                                {
+                                    "name": "Internationalization",
+                                    "routerLink": "/datagrid/internationalization"
+                                },
+                                {
+                                    "name": "Toolbar",
+                                    "routerLink": "/datagrid/toolbar"
+                                },
+                                {
+                                    "name": "Spans",
+                                    "routerLink": "/datagrid/spans"
+                                },
+                                {
+                                    "name": "More Features",
+                                    "routerLink": "/datagrid/more"
+                                },
+                                {
+                                    "name": "Reference",
+                                    "routerLink": "/datagrid/reference"
+                                },
+                                {
+                                    "name": "Examples",
+                                    "children": [
+                                        {
+                                            "name": "Agent Trace Explorer",
+                                            "routerLink": "/datagrid/examples/agent-traces"
+                                        },
+                                        {
+                                            "name": "Airline Operations Board",
+                                            "routerLink": "/datagrid/examples/airline-ops"
+                                        },
+                                        {
+                                            "name": "Branded Invoices",
+                                            "routerLink": "/datagrid/examples/branded-invoices"
+                                        },
+                                        {
+                                            "name": "Budget Workbook",
+                                            "routerLink": "/datagrid/examples/budget-workbook"
+                                        },
+                                        {
+                                            "name": "Case Records",
+                                            "routerLink": "/datagrid/examples/case-records"
+                                        },
+                                        {
+                                            "name": "CRM Accounts",
+                                            "routerLink": "/datagrid/examples/crm-accounts"
+                                        },
+                                        {
+                                            "name": "Data Profiler",
+                                            "routerLink": "/datagrid/examples/data-profiler"
+                                        },
+                                        {
+                                            "name": "Demand Forecast",
+                                            "routerLink": "/datagrid/examples/demand-forecast"
+                                        },
+                                        {
+                                            "name": "Deployments",
+                                            "routerLink": "/datagrid/examples/deployments"
+                                        },
+                                        {
+                                            "name": "Engineering Organization",
+                                            "routerLink": "/datagrid/examples/engineering-org"
+                                        },
+                                        {
+                                            "name": "ERP Orders",
+                                            "routerLink": "/datagrid/examples/erp-orders"
+                                        },
+                                        {
+                                            "name": "Market Watch",
+                                            "routerLink": "/datagrid/examples/finance-blotter"
+                                        },
+                                        {
+                                            "name": "Delivery Fleet",
+                                            "routerLink": "/datagrid/examples/fleet-telematics"
+                                        },
+                                        {
+                                            "name": "Datacenter Telemetry",
+                                            "routerLink": "/datagrid/examples/fleet-telemetry"
+                                        },
+                                        {
+                                            "name": "ICU Monitor",
+                                            "routerLink": "/datagrid/examples/icu-monitor"
+                                        },
+                                        {
+                                            "name": "Inventory Editor",
+                                            "routerLink": "/datagrid/examples/inventory"
+                                        },
+                                        {
+                                            "name": "Live Portfolio",
+                                            "routerLink": "/datagrid/examples/live-portfolio"
+                                        },
+                                        {
+                                            "name": "LLM Evaluation Runs",
+                                            "routerLink": "/datagrid/examples/llm-evals"
+                                        },
+                                        {
+                                            "name": "Log Viewer",
+                                            "routerLink": "/datagrid/examples/log-viewer"
+                                        },
+                                        {
+                                            "name": "Mission Control",
+                                            "routerLink": "/datagrid/examples/mission-control"
+                                        },
+                                        {
+                                            "name": "Network Operations",
+                                            "routerLink": "/datagrid/examples/network-ops"
+                                        },
+                                        {
+                                            "name": "Order Management",
+                                            "routerLink": "/datagrid/examples/order-management"
+                                        },
+                                        {
+                                            "name": "Parcel Network",
+                                            "routerLink": "/datagrid/examples/parcel-network"
+                                        },
+                                        {
+                                            "name": "Payments Desk",
+                                            "routerLink": "/datagrid/examples/payments-desk"
+                                        },
+                                        {
+                                            "name": "Port Schedule",
+                                            "routerLink": "/datagrid/examples/port-schedule"
+                                        },
+                                        {
+                                            "name": "Assembly Line",
+                                            "routerLink": "/datagrid/examples/production-line"
+                                        },
+                                        {
+                                            "name": "Project Plan",
+                                            "routerLink": "/datagrid/examples/project-plan"
+                                        },
+                                        {
+                                            "name": "Risk Cube",
+                                            "routerLink": "/datagrid/examples/risk-cube"
+                                        },
+                                        {
+                                            "name": "Sales Analysis",
+                                            "routerLink": "/datagrid/examples/sales-analysis"
+                                        },
+                                        {
+                                            "name": "Sales Pipeline",
+                                            "routerLink": "/datagrid/examples/sales-pipeline"
+                                        },
+                                        {
+                                            "name": "Server Rollups",
+                                            "routerLink": "/datagrid/examples/server-rollups"
+                                        },
+                                        {
+                                            "name": "Student Records",
+                                            "routerLink": "/datagrid/examples/student-records"
+                                        },
+                                        {
+                                            "name": "Table Editor",
+                                            "routerLink": "/datagrid/examples/table-editor"
+                                        },
+                                        {
+                                            "name": "Trading Desk",
+                                            "routerLink": "/datagrid/examples/trading-desk"
+                                        },
+                                        {
+                                            "name": "Training Job Queue",
+                                            "routerLink": "/datagrid/examples/training-jobs"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Server-side Data",
+                                    "routerLink": "/datagrid/server-side"
+                                },
+                                {
+                                    "name": "Live Data",
+                                    "routerLink": "/datagrid/live-data"
+                                },
+                                {
+                                    "name": "Large Data",
+                                    "routerLink": "/datagrid/large-data"
+                                },
+                                {
+                                    "name": "AI",
+                                    "routerLink": "/datagrid/ai"
+                                }
+                            ]
+                        },
+                        {
                             "name": "DataView",
                             "routerLink": "/dataview"
                         },

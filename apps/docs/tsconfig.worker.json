@@ -5,6 +5,6 @@
         "lib": ["es2022", "webworker"],
         "types": []
     },
-    "include": ["doc/**/*.worker.ts"],
+    "include": ["doc/**/*.worker.ts", "../../packages/optimus-ui/src/datagrid/**/*.worker.ts"],
     "files": []
 }

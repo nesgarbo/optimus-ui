@@ -654,6 +654,39 @@ async function main() {
             mergedDocs['diagram'] = { ...mergedDocs['diagram'], components: Object.fromEntries(names.map((n) => [n, diagramComponents[n]])) };
         }
 
+        // Like Diagram, the DataGrid sources are one TypeDoc module per file (datagrid-root, datagrid-parts, ...). The API tab of the page
+        // reads a single module, so the documented parts are gathered under `datagrid`, the root first.
+        const dataGridOrder = ['DataGridRoot'];
+        const dataGridComponents = {};
+
+        for (const key of Object.keys(mergedDocs)) {
+            if (!key.startsWith('datagrid-')) continue;
+
+            const parts = mergedDocs[key]?.components;
+
+            if (parts && Object.keys(parts).length) {
+                // Parts the page does not document (no inputs, outputs or methods tagged for the API) stay out of the tables.
+                for (const [name, part] of Object.entries(parts)) {
+                    if (part.props || part.emits || part.methods) dataGridComponents[name] = part;
+                }
+
+                delete mergedDocs[key].components;
+
+                if (!Object.keys(mergedDocs[key]).length) delete mergedDocs[key];
+            }
+        }
+
+        if (Object.keys(dataGridComponents).length) {
+            const names = Object.keys(dataGridComponents).sort((a, b) => {
+                const ia = dataGridOrder.indexOf(a);
+                const ib = dataGridOrder.indexOf(b);
+
+                return (ia < 0 ? dataGridOrder.length : ia) - (ib < 0 ? dataGridOrder.length : ib) || a.localeCompare(b);
+            });
+
+            mergedDocs['datagrid'] = { ...mergedDocs['datagrid'], components: Object.fromEntries(names.map((n) => [n, dataGridComponents[n]])) };
+        }
+
         let typedocJSON = JSON.stringify(mergedDocs, null, 4);
         // Replace generic type "T" with "unknown" for better documentation clarity
         typedocJSON = typedocJSON.replace(/"type": "T"/g, '"type": "unknown"');
