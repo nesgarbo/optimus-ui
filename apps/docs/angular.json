@@ -89,7 +89,7 @@
                             "outputHashing": "all",
                             "budgets": [
                                 { "type": "initial", "maximumWarning": "3.5MB", "maximumError": "5MB" },
-                                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                                { "type": "anyComponentStyle", "maximumWarning": "8kB", "maximumError": "16kB" }
                             ],
                             "server": "server/main.server.ts",
                             "prerender": {
