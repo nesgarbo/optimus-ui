@@ -8073,199 +8073,146 @@ export default {
         ]
     },
     gantt: {
-        description: 'Gantt Design Tokens',
+        description:
+            'Gantt Design Tokens\n\nTokens of the Gantt. The names follow the original: gantt.header.tier.height is --p-gantt-header-tier-height. A token the theme leaves unset has a fallback inside the stylesheet.\n `--p-gantt-grid-width` ,  `--p-gantt-rows-height`  and  `--p-gantt-indent`  are written inline by the workspace and the cells; they are not tokens.',
         tokens: [
             {
                 name: 'gantt.root.background',
                 token: 'gantt.background',
                 variable: '--p-gantt-background',
-                description: 'Background of the gantt'
+                description: 'Background of the chart, its tooltips, the locked columns and the link handles.'
             },
             {
                 name: 'gantt.root.color',
                 token: 'gantt.color',
                 variable: '--p-gantt-color',
-                description: 'Color of the text'
+                description: 'Text color of the chart, its tooltips and the link handles.'
+            },
+            {
+                name: 'gantt.root.mutedColor',
+                token: 'gantt.muted.color',
+                variable: '--p-gantt-muted-color',
+                description: 'Muted text: unscheduled rows, group captions, resource details. Also the dependency arrowhead and, without a dependency color, the link stroke; the default non-working shade is made from it.'
             },
             {
                 name: 'gantt.root.borderColor',
                 token: 'gantt.border.color',
                 variable: '--p-gantt-border-color',
-                description: 'Border color of the gantt'
+                description: 'Border of the chart, the dividers between rows, columns and header tiers, the splitter and the tooltips.'
             },
             {
                 name: 'gantt.root.borderRadius',
                 token: 'gantt.border.radius',
                 variable: '--p-gantt-border-radius',
-                description: 'Border radius of the gantt'
+                description: 'Border radius of the chart and of the resource and workload tables.'
             },
             {
                 name: 'gantt.header.background',
                 token: 'gantt.header.background',
                 variable: '--p-gantt-header-background',
-                description: 'Background of the headers'
+                description: 'Background of the Grid and Timeline headers, the resource headings and the workload table head.'
             },
             {
-                name: 'gantt.header.color',
-                token: 'gantt.header.color',
-                variable: '--p-gantt-header-color',
-                description: 'Color of the headers'
+                name: 'gantt.header.tierHeight',
+                token: 'gantt.header.tier.height',
+                variable: '--p-gantt-header-tier-height',
+                description: 'Height of one header tier. A complete header has two tiers, so the default 32px gives 64px for both panes.'
             },
             {
-                name: 'gantt.header.fontWeight',
-                token: 'gantt.header.font.weight',
-                variable: '--p-gantt-header-font-weight',
-                description: 'Font weight of the headers'
+                name: 'gantt.nonworking.background',
+                token: 'gantt.nonworking.background',
+                variable: '--p-gantt-nonworking-background',
+                description: 'Fill of non-working time in the Timeline header and body. Without it the shade is the muted color at 8% opacity.'
             },
             {
-                name: 'gantt.header.borderColor',
-                token: 'gantt.header.border.color',
-                variable: '--p-gantt-header-border-color',
-                description: 'Border color of the headers'
+                name: 'gantt.today.color',
+                token: 'gantt.today.color',
+                variable: '--p-gantt-today-color',
+                description: 'The today line and its header marker. Without it the marker uses primary 700 in light mode and the primary color in dark mode.'
             },
             {
-                name: 'gantt.row.selectedBackground',
-                token: 'gantt.row.selected.background',
-                variable: '--p-gantt-row-selected-background',
-                description: 'Background of the selected row'
+                name: 'gantt.task.background',
+                token: 'gantt.task.background',
+                variable: '--p-gantt-task-background',
+                description: 'Fill of an ordinary task bar, its segments and the resource marker. Without it the bar is the primary color mixed into the content background.'
             },
             {
-                name: 'gantt.row.selectedColor',
-                token: 'gantt.row.selected.color',
-                variable: '--p-gantt-row-selected-color',
-                description: 'Color of the selected row'
+                name: 'gantt.task.color',
+                token: 'gantt.task.color',
+                variable: '--p-gantt-task-color',
+                description: 'Label color on an ordinary task bar.'
             },
             {
-                name: 'gantt.row.hoverBackground',
-                token: 'gantt.row.hover.background',
-                variable: '--p-gantt-row-hover-background',
-                description: 'Background of a row under the pointer'
+                name: 'gantt.task.radius',
+                token: 'gantt.task.radius',
+                variable: '--p-gantt-task-radius',
+                description: 'Corner radius of ordinary bars, segments and the drag ghost (4px); the painted summary bracket uses 0 and the milestone diamond 2px. Accepts any border-radius value.'
             },
             {
-                name: 'gantt.row.borderColor',
-                token: 'gantt.row.border.color',
-                variable: '--p-gantt-row-border-color',
-                description: 'Line between rows'
+                name: 'gantt.summary.background',
+                token: 'gantt.summary.background',
+                variable: '--p-gantt-summary-background',
+                description: 'Fill of the summary bracket.'
             },
             {
-                name: 'gantt.cell.padding',
-                token: 'gantt.cell.padding',
-                variable: '--p-gantt-cell-padding',
-                description: 'Padding of a cell'
+                name: 'gantt.milestone.background',
+                token: 'gantt.milestone.background',
+                variable: '--p-gantt-milestone-background',
+                description: 'Fill of the milestone diamond.'
             },
             {
-                name: 'gantt.chart.lineColor',
-                token: 'gantt.chart.line.color',
-                variable: '--p-gantt-chart-line-color',
-                description: 'Color of the vertical lines of the chart'
+                name: 'gantt.progress.background',
+                token: 'gantt.progress.background',
+                variable: '--p-gantt-progress-background',
+                description: 'Fill of the completed part of a bar. Without it the bar color is darkened by 25%.'
             },
             {
-                name: 'gantt.chart.shadeBackground',
-                token: 'gantt.chart.shade.background',
-                variable: '--p-gantt-chart-shade-background',
-                description: 'Background of days with no work'
+                name: 'gantt.baseline.color',
+                token: 'gantt.baseline.color',
+                variable: '--p-gantt-baseline-color',
+                description: 'Baseline marks. Without it the muted text color.'
             },
             {
-                name: 'gantt.chart.todayColor',
-                token: 'gantt.chart.today.color',
-                variable: '--p-gantt-chart-today-color',
-                description: 'Color of the line of today'
+                name: 'gantt.dependency.color',
+                token: 'gantt.dependency.color',
+                variable: '--p-gantt-dependency-color',
+                description: 'Resting dependency stroke and its shared arrowhead. Without it the muted color.'
             },
             {
-                name: 'gantt.chart.markerColor',
-                token: 'gantt.chart.marker.color',
-                variable: '--p-gantt-chart-marker-color',
-                description: 'Color of an event marker'
+                name: 'gantt.selected.background',
+                token: 'gantt.selected.background',
+                variable: '--p-gantt-selected-background',
+                description: 'Background of selected rows and of the pressed task in the resource panel.'
             },
             {
-                name: 'gantt.taskbar.background',
-                token: 'gantt.taskbar.background',
-                variable: '--p-gantt-taskbar-background',
-                description: 'Background of a bar'
+                name: 'gantt.focus.color',
+                token: 'gantt.focus.color',
+                variable: '--p-gantt-focus-color',
+                description: 'Focus rings, the resizer line, the snap guide, hover and related dependency links and the link previews.'
             },
             {
-                name: 'gantt.taskbar.progressBackground',
-                token: 'gantt.taskbar.progress.background',
-                variable: '--p-gantt-taskbar-progress-background',
-                description: 'Color of the finished part of a bar'
+                name: 'gantt.ghost.background',
+                token: 'gantt.ghost.background',
+                variable: '--p-gantt-ghost-background',
+                description: 'Fill of the drag ghost shape.'
             },
             {
-                name: 'gantt.taskbar.borderRadius',
-                token: 'gantt.taskbar.border.radius',
-                variable: '--p-gantt-taskbar-border-radius',
-                description: 'Border radius of a bar'
+                name: 'gantt.ghost.borderColor',
+                token: 'gantt.ghost.border.color',
+                variable: '--p-gantt-ghost-border-color',
+                description: 'Border of the drag ghost shape.'
             },
             {
-                name: 'gantt.taskbar.parentBackground',
-                token: 'gantt.taskbar.parent.background',
-                variable: '--p-gantt-taskbar-parent-background',
-                description: 'Background of the bar of a parent'
+                name: 'gantt.ghost.color',
+                token: 'gantt.ghost.color',
+                variable: '--p-gantt-ghost-color',
+                description: 'Text color of the drag ghost and its tooltip.'
             },
             {
-                name: 'gantt.taskbar.milestoneBackground',
-                token: 'gantt.taskbar.milestone.background',
-                variable: '--p-gantt-taskbar-milestone-background',
-                description: 'Color of a milestone'
-            },
-            {
-                name: 'gantt.taskbar.criticalBackground',
-                token: 'gantt.taskbar.critical.background',
-                variable: '--p-gantt-taskbar-critical-background',
-                description: 'Background of a bar on the critical path'
-            },
-            {
-                name: 'gantt.taskbar.criticalProgressBackground',
-                token: 'gantt.taskbar.critical.progress.background',
-                variable: '--p-gantt-taskbar-critical-progress-background',
-                description: 'Finished part of a bar on the critical path'
-            },
-            {
-                name: 'gantt.taskbar.labelColor',
-                token: 'gantt.taskbar.label.color',
-                variable: '--p-gantt-taskbar-label-color',
-                description: 'Color of the text inside a bar'
-            },
-            {
-                name: 'gantt.taskbar.baselineBackground',
-                token: 'gantt.taskbar.baseline.background',
-                variable: '--p-gantt-taskbar-baseline-background',
-                description: 'Color of the plan drawn under a bar'
-            },
-            {
-                name: 'gantt.link.color',
-                token: 'gantt.link.color',
-                variable: '--p-gantt-link-color',
-                description: 'Color of a dependency line'
-            },
-            {
-                name: 'gantt.link.criticalColor',
-                token: 'gantt.link.critical.color',
-                variable: '--p-gantt-link-critical-color',
-                description: 'Color of a dependency line on the critical path'
-            },
-            {
-                name: 'gantt.splitter.background',
-                token: 'gantt.splitter.background',
-                variable: '--p-gantt-splitter-background',
-                description: 'Background of the splitter'
-            },
-            {
-                name: 'gantt.splitter.hoverBackground',
-                token: 'gantt.splitter.hover.background',
-                variable: '--p-gantt-splitter-hover-background',
-                description: 'Background of the splitter under the pointer'
-            },
-            {
-                name: 'gantt.focus.ringColor',
-                token: 'gantt.focus.ring.color',
-                variable: '--p-gantt-focus-ring-color',
-                description: 'Color of the focus ring'
-            },
-            {
-                name: 'gantt.focus.ringWidth',
-                token: 'gantt.focus.ring.width',
-                variable: '--p-gantt-focus-ring-width',
-                description: 'Width of the focus ring'
+                name: 'gantt.taskbar.sourceOpacity',
+                token: 'gantt.taskbar.source.opacity',
+                variable: '--p-gantt-taskbar-source-opacity',
+                description: 'Opacity of the bar that is being dragged or resized.'
             }
         ]
     },

@@ -1,72 +1,54 @@
 import type { GanttDesignTokens, GanttTokenSections } from '@openng/optimus-ui-themes/types/gantt';
 
+// The values of the original theme file (themes/primeone.css), written with the semantic tokens of the preset. Light and dark values share one token with light-dark(),
+// so there is no colorScheme section. A token missing here has a fallback in the stylesheet (see the descriptions of the types).
+
 export const root: GanttTokenSections.Root = {
     background: '{content.background}',
-    color: '{content.color}',
+    color: '{text.color}',
+    mutedColor: '{text.muted.color}',
     borderColor: '{content.border.color}',
     borderRadius: '{content.border.radius}'
 };
 
 export const header: GanttTokenSections.Header = {
     background: '{content.hover.background}',
-    color: '{text.muted.color}',
-    fontWeight: '600',
-    borderColor: '{content.border.color}'
+    tierHeight: '32px'
 };
 
-export const row: GanttTokenSections.Row = {
-    selectedBackground: '{highlight.background}',
-    selectedColor: '{highlight.color}',
-    hoverBackground: '{content.hover.background}',
-    borderColor: '{content.border.color}'
+export const task: GanttTokenSections.Task = {
+    color: '{text.color}'
 };
 
-export const cell: GanttTokenSections.Cell = {
-    padding: '0 0.5rem'
+export const summary: GanttTokenSections.Summary = {
+    background: '{text.muted.color}'
 };
 
-export const chart: GanttTokenSections.Chart = {
-    lineColor: '{content.border.color}',
-    shadeBackground: 'color-mix(in srgb, {content.hover.background} 70%, transparent)',
-    todayColor: '{primary.color}',
-    markerColor: '{orange.500}'
+export const milestone: GanttTokenSections.Milestone = {
+    background: '{primary.color}'
+};
+
+export const selected: GanttTokenSections.Selected = {
+    background: '{highlight.background}'
+};
+
+export const ghost: GanttTokenSections.Ghost = {
+    background: 'light-dark(color-mix(in srgb, {primary.color} 22%, transparent), color-mix(in srgb, {primary.color} 30%, transparent))',
+    borderColor: '{primary.color}',
+    color: '{text.color}'
 };
 
 export const taskbar: GanttTokenSections.Taskbar = {
-    background: '{primary.300}',
-    progressBackground: '{primary.color}',
-    borderRadius: '{border.radius.sm}',
-    parentBackground: '{text.muted.color}',
-    milestoneBackground: '{text.color}',
-    criticalBackground: '{red.300}',
-    criticalProgressBackground: '{red.500}',
-    labelColor: '{primary.contrast.color}',
-    baselineBackground: '{text.muted.color}'
-};
-
-export const link: GanttTokenSections.Link = {
-    color: '{text.muted.color}',
-    criticalColor: '{red.500}'
-};
-
-export const splitter: GanttTokenSections.Splitter = {
-    background: '{content.border.color}',
-    hoverBackground: '{primary.color}'
-};
-
-export const focus: GanttTokenSections.Focus = {
-    ringColor: '{focus.ring.color}',
-    ringWidth: '{focus.ring.width}'
+    sourceOpacity: '.6'
 };
 
 export default {
     root,
     header,
-    row,
-    cell,
-    chart,
-    taskbar,
-    link,
-    splitter,
-    focus
+    task,
+    summary,
+    milestone,
+    selected,
+    ghost,
+    taskbar
 } satisfies GanttDesignTokens;

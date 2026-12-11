@@ -2,6 +2,9 @@
  *
  * Gantt Design Tokens
  *
+ * Tokens of the Gantt. The names follow the original: gantt.header.tier.height is --p-gantt-header-tier-height. A token the theme leaves unset has a fallback inside the stylesheet.
+ * `--p-gantt-grid-width`, `--p-gantt-rows-height` and `--p-gantt-indent` are written inline by the workspace and the cells; they are not tokens.
+ *
  * @module gantt
  *
  */
@@ -14,242 +17,176 @@ import type { ColorScheme as CS, DesignTokens, ExtendedCSS, ExtendedTokens } fro
 export declare namespace GanttTokenSections {
     interface Root {
         /**
-         * Background of the gantt
+         * Background of the chart, its tooltips, the locked columns and the link handles.
          *
          * @designToken gantt.background
          */
         background?: string;
         /**
-         * Color of the text
+         * Text color of the chart, its tooltips and the link handles.
          *
          * @designToken gantt.color
          */
         color?: string;
         /**
-         * Border color of the gantt
+         * Muted text: unscheduled rows, group captions, resource details. Also the dependency arrowhead and, without a dependency color, the link stroke; the default non-working shade is made from it.
+         *
+         * @designToken gantt.muted.color
+         */
+        mutedColor?: string;
+        /**
+         * Border of the chart, the dividers between rows, columns and header tiers, the splitter and the tooltips.
          *
          * @designToken gantt.border.color
          */
         borderColor?: string;
         /**
-         * Border radius of the gantt
+         * Border radius of the chart and of the resource and workload tables.
          *
          * @designToken gantt.border.radius
          */
         borderRadius?: string;
     }
-
     interface Header {
         /**
-         * Background of the headers
+         * Background of the Grid and Timeline headers, the resource headings and the workload table head.
          *
          * @designToken gantt.header.background
          */
         background?: string;
         /**
-         * Color of the headers
+         * Height of one header tier. A complete header has two tiers, so the default 32px gives 64px for both panes.
          *
-         * @designToken gantt.header.color
+         * @designToken gantt.header.tier.height
+         */
+        tierHeight?: string;
+    }
+    interface Nonworking {
+        /**
+         * Fill of non-working time in the Timeline header and body. Without it the shade is the muted color at 8% opacity.
+         *
+         * @designToken gantt.nonworking.background
+         */
+        background?: string;
+    }
+    interface Today {
+        /**
+         * The today line and its header marker. Without it the marker uses primary 700 in light mode and the primary color in dark mode.
+         *
+         * @designToken gantt.today.color
          */
         color?: string;
-        /**
-         * Font weight of the headers
-         *
-         * @designToken gantt.header.font.weight
-         */
-        fontWeight?: string;
-        /**
-         * Border color of the headers
-         *
-         * @designToken gantt.header.border.color
-         */
-        borderColor?: string;
     }
-
-    interface Row {
+    interface Task {
         /**
-         * Background of the selected row
+         * Fill of an ordinary task bar, its segments and the resource marker. Without it the bar is the primary color mixed into the content background.
          *
-         * @designToken gantt.row.selected.background
-         */
-        selectedBackground?: string;
-        /**
-         * Color of the selected row
-         *
-         * @designToken gantt.row.selected.color
-         */
-        selectedColor?: string;
-        /**
-         * Background of a row under the pointer
-         *
-         * @designToken gantt.row.hover.background
-         */
-        hoverBackground?: string;
-        /**
-         * Line between rows
-         *
-         * @designToken gantt.row.border.color
-         */
-        borderColor?: string;
-    }
-
-    interface Cell {
-        /**
-         * Padding of a cell
-         *
-         * @designToken gantt.cell.padding
-         */
-        padding?: string;
-    }
-
-    interface Chart {
-        /**
-         * Color of the vertical lines of the chart
-         *
-         * @designToken gantt.chart.line.color
-         */
-        lineColor?: string;
-        /**
-         * Background of days with no work
-         *
-         * @designToken gantt.chart.shade.background
-         */
-        shadeBackground?: string;
-        /**
-         * Color of the line of today
-         *
-         * @designToken gantt.chart.today.color
-         */
-        todayColor?: string;
-        /**
-         * Color of an event marker
-         *
-         * @designToken gantt.chart.marker.color
-         */
-        markerColor?: string;
-    }
-
-    interface Taskbar {
-        /**
-         * Background of a bar
-         *
-         * @designToken gantt.taskbar.background
+         * @designToken gantt.task.background
          */
         background?: string;
         /**
-         * Color of the finished part of a bar
+         * Label color on an ordinary task bar.
          *
-         * @designToken gantt.taskbar.progress.background
-         */
-        progressBackground?: string;
-        /**
-         * Border radius of a bar
-         *
-         * @designToken gantt.taskbar.border.radius
-         */
-        borderRadius?: string;
-        /**
-         * Background of the bar of a parent
-         *
-         * @designToken gantt.taskbar.parent.background
-         */
-        parentBackground?: string;
-        /**
-         * Color of a milestone
-         *
-         * @designToken gantt.taskbar.milestone.background
-         */
-        milestoneBackground?: string;
-        /**
-         * Background of a bar on the critical path
-         *
-         * @designToken gantt.taskbar.critical.background
-         */
-        criticalBackground?: string;
-        /**
-         * Finished part of a bar on the critical path
-         *
-         * @designToken gantt.taskbar.critical.progress.background
-         */
-        criticalProgressBackground?: string;
-        /**
-         * Color of the text inside a bar
-         *
-         * @designToken gantt.taskbar.label.color
-         */
-        labelColor?: string;
-        /**
-         * Color of the plan drawn under a bar
-         *
-         * @designToken gantt.taskbar.baseline.background
-         */
-        baselineBackground?: string;
-    }
-
-    interface Link {
-        /**
-         * Color of a dependency line
-         *
-         * @designToken gantt.link.color
+         * @designToken gantt.task.color
          */
         color?: string;
         /**
-         * Color of a dependency line on the critical path
+         * Corner radius of ordinary bars, segments and the drag ghost (4px); the painted summary bracket uses 0 and the milestone diamond 2px. Accepts any border-radius value.
          *
-         * @designToken gantt.link.critical.color
+         * @designToken gantt.task.radius
          */
-        criticalColor?: string;
+        radius?: string;
     }
-
-    interface Splitter {
+    interface Summary {
         /**
-         * Background of the splitter
+         * Fill of the summary bracket.
          *
-         * @designToken gantt.splitter.background
+         * @designToken gantt.summary.background
          */
         background?: string;
-        /**
-         * Background of the splitter under the pointer
-         *
-         * @designToken gantt.splitter.hover.background
-         */
-        hoverBackground?: string;
     }
-
+    interface Milestone {
+        /**
+         * Fill of the milestone diamond.
+         *
+         * @designToken gantt.milestone.background
+         */
+        background?: string;
+    }
+    interface Progress {
+        /**
+         * Fill of the completed part of a bar. Without it the bar color is darkened by 25%.
+         *
+         * @designToken gantt.progress.background
+         */
+        background?: string;
+    }
+    interface Baseline {
+        /**
+         * Baseline marks. Without it the muted text color.
+         *
+         * @designToken gantt.baseline.color
+         */
+        color?: string;
+    }
+    interface Dependency {
+        /**
+         * Resting dependency stroke and its shared arrowhead. Without it the muted color.
+         *
+         * @designToken gantt.dependency.color
+         */
+        color?: string;
+    }
+    interface Selected {
+        /**
+         * Background of selected rows and of the pressed task in the resource panel.
+         *
+         * @designToken gantt.selected.background
+         */
+        background?: string;
+    }
     interface Focus {
         /**
-         * Color of the focus ring
+         * Focus rings, the resizer line, the snap guide, hover and related dependency links and the link previews.
          *
-         * @designToken gantt.focus.ring.color
+         * @designToken gantt.focus.color
          */
-        ringColor?: string;
+        color?: string;
+    }
+    interface Ghost {
         /**
-         * Width of the focus ring
+         * Fill of the drag ghost shape.
          *
-         * @designToken gantt.focus.ring.width
+         * @designToken gantt.ghost.background
          */
-        ringWidth?: string;
+        background?: string;
+        /**
+         * Border of the drag ghost shape.
+         *
+         * @designToken gantt.ghost.border.color
+         */
+        borderColor?: string;
+        /**
+         * Text color of the drag ghost and its tooltip.
+         *
+         * @designToken gantt.ghost.color
+         */
+        color?: string;
+    }
+    interface Taskbar {
+        /**
+         * Opacity of the bar that is being dragged or resized.
+         *
+         * @designToken gantt.taskbar.source.opacity
+         */
+        sourceOpacity?: string;
     }
 
-    /* Static Sections */
     type ColorScheme = CS<GanttDesignTokens>;
     type CSS = ExtendedCSS;
     type Extend = ExtendedTokens;
 }
 
-/**
- *
- * _Gantt Design Tokens_
- *
- * @group components
- * @module gantt
- * @see
- * --- ---
- * **Compatible Libraries**
- *
- * [Optimus UI](https://optimus.openng.org/theming/styled)
- *
- */
 export interface GanttDesignTokens extends DesignTokens<GanttDesignTokens> {
     /**
      * Used to pass tokens of the root section
@@ -260,31 +197,51 @@ export interface GanttDesignTokens extends DesignTokens<GanttDesignTokens> {
      */
     header?: GanttTokenSections.Header;
     /**
-     * Used to pass tokens of the row section
+     * Used to pass tokens of the nonworking section
      */
-    row?: GanttTokenSections.Row;
+    nonworking?: GanttTokenSections.Nonworking;
     /**
-     * Used to pass tokens of the cell section
+     * Used to pass tokens of the today section
      */
-    cell?: GanttTokenSections.Cell;
+    today?: GanttTokenSections.Today;
     /**
-     * Used to pass tokens of the chart section
+     * Used to pass tokens of the task section
      */
-    chart?: GanttTokenSections.Chart;
+    task?: GanttTokenSections.Task;
     /**
-     * Used to pass tokens of the taskbar section
+     * Used to pass tokens of the summary section
      */
-    taskbar?: GanttTokenSections.Taskbar;
+    summary?: GanttTokenSections.Summary;
     /**
-     * Used to pass tokens of the link section
+     * Used to pass tokens of the milestone section
      */
-    link?: GanttTokenSections.Link;
+    milestone?: GanttTokenSections.Milestone;
     /**
-     * Used to pass tokens of the splitter section
+     * Used to pass tokens of the progress section
      */
-    splitter?: GanttTokenSections.Splitter;
+    progress?: GanttTokenSections.Progress;
+    /**
+     * Used to pass tokens of the baseline section
+     */
+    baseline?: GanttTokenSections.Baseline;
+    /**
+     * Used to pass tokens of the dependency section
+     */
+    dependency?: GanttTokenSections.Dependency;
+    /**
+     * Used to pass tokens of the selected section
+     */
+    selected?: GanttTokenSections.Selected;
     /**
      * Used to pass tokens of the focus section
      */
     focus?: GanttTokenSections.Focus;
+    /**
+     * Used to pass tokens of the ghost section
+     */
+    ghost?: GanttTokenSections.Ghost;
+    /**
+     * Used to pass tokens of the taskbar section
+     */
+    taskbar?: GanttTokenSections.Taskbar;
 }
