@@ -47,6 +47,7 @@ const EVENTS: SchedulerEvent[] = [
             [resources]="resources"
             [maxEventsPerCell]="2"
             [monthCount]="monthCount()"
+            [yearCount]="yearCount()"
             [views]="allViews"
             [showMorePopover]="showMorePopover()"
             (moreClick)="more.push($event)"
@@ -99,6 +100,7 @@ class TestHost {
     resources: any[] = [];
 
     readonly monthCount = signal(1);
+    readonly yearCount = signal(1);
     readonly showMorePopover = signal(true);
     readonly density = signal<'comfortable' | 'compact'>('comfortable');
     readonly nowIndicator = signal(true);
@@ -246,6 +248,30 @@ describe('Scheduler', () => {
         // Three on screen means a page is three months: December is the last of the next page.
         expect(q('.p-scheduler-month[data-month="2026-12"]').length).toBe(1);
         expect(q('.p-scheduler-month[data-month="2026-10"]').length).toBe(0);
+    });
+
+    it('yearCount draws one continuous year timeline, banded by year, and pages by all of it', async () => {
+        host.view.set('timelineYear');
+        host.yearCount.set(3);
+        await fixture.whenStable();
+
+        // Thirty-six month columns on one axis, under one band per year: a scroll, not three pages.
+        expect(q('[data-slot="scheduler-timeline-header-cell"]').length).toBe(36);
+        expect(text('.p-scheduler-timeline-tier-label')).toEqual(['2026', '2027', '2028']);
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2026 - 2028']);
+
+        (q('[data-slot="scheduler-nav-next"]')[0].nativeElement as HTMLElement).click();
+        await fixture.whenStable();
+
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2029 - 2031']);
+    });
+
+    it('a single year keeps the year timeline as it was', async () => {
+        host.view.set('timelineYear');
+        await fixture.whenStable();
+
+        expect(q('[data-slot="scheduler-timeline-header-cell"]').length).toBe(12);
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2026']);
     });
 
     it('the whole month view keeps one tab stop however many grids it draws', async () => {

@@ -233,6 +233,15 @@ export class Scheduler extends BaseComponent<SchedulerPassThrough> {
      */
     readonly monthCount = input(1, { transform: numberAttribute });
     /**
+     * How many years a year timeline (`timelineYear`, `resourceTimelineYear`) spans: one continuous
+     * axis of `12 × yearCount` month columns that scrolls sideways, banded by year.
+     *
+     * The previous/next controls move by the same amount, as with `monthCount`.
+     * @defaultValue 1
+     * @group Props
+     */
+    readonly yearCount = input(1, { transform: numberAttribute });
+    /**
      * How many days the agenda spans.
      * @defaultValue 30
      * @group Props
@@ -866,6 +875,7 @@ export class Scheduler extends BaseComponent<SchedulerPassThrough> {
         firstDayOfWeek: this.resolvedFirstDayOfWeek,
         dayCount: this.dayCount,
         monthCount: this.monthCount,
+        yearCount: this.yearCount,
         agendaDays: this.agendaDays,
         defaultEventDuration: this.defaultEventDuration,
         maxEventsPerCell: this.maxEventsPerCell,
@@ -978,7 +988,7 @@ export class Scheduler extends BaseComponent<SchedulerPassThrough> {
      * Announces the rendered range, on init and on every change of it.
      *
      * An effect and not a call inside the navigation handlers: the range is derived from the view,
-     * the anchor date, `firstDayOfWeek`, `dayCount`, `monthCount` and `agendaDays`, so a page that changes any of
+     * the anchor date, `firstDayOfWeek`, `dayCount`, `monthCount`, `yearCount` and `agendaDays`, so a page that changes any of
      * those — or that binds `[date]` from a route — moves the range without going through the
      * header, and an application loading its events here has to hear about it. Firing once on init
      * is deliberate for the same reason: the first range is the one the first request needs.

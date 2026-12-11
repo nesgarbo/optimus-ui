@@ -71,6 +71,23 @@ describe('scheduler-date', () => {
         }
     });
 
+    it('yearCount stretches the year timeline over whole years and pages by all of them', () => {
+        const { start, end } = viewRange('timelineYear', new Date(2024, 6, 15), { yearCount: 3 });
+        expect(dayKey(start)).toBe('2024-01-01');
+        expect(dayKey(end)).toBe('2027-01-01');
+        expect(dayKey(navigate('resourceTimelineYear', new Date(2024, 6, 15), 1, { yearCount: 3 }))).toBe('2027-07-15');
+        expect(dayKey(navigate('timelineYear', new Date(2024, 6, 15), -1, { yearCount: 3 }))).toBe('2021-07-15');
+    });
+
+    it('yearCount below one, or not a number at all, is treated as one', () => {
+        for (const yearCount of [0, -2, 0.5, Number.NaN]) {
+            const { start, end } = viewRange('timelineYear', new Date(2024, 6, 15), { yearCount });
+            expect(dayKey(start)).toBe('2024-01-01');
+            expect(dayKey(end)).toBe('2025-01-01');
+            expect(dayKey(navigate('timelineYear', new Date(2024, 6, 15), 1, { yearCount }))).toBe('2025-07-15');
+        }
+    });
+
     it("the week's viewRange is 7 days and the day's is dayCount", () => {
         expect(daysBetween(viewRange('week', new Date(2026, 8, 9)).start, viewRange('week', new Date(2026, 8, 9)).end)).toBe(7);
         const three = viewRange('day', new Date(2026, 8, 9), { dayCount: 3 });
