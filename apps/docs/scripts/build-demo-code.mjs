@@ -13,7 +13,7 @@ const OUTPUT_PATH = path.resolve(__dirname, '../.demos/demos.json');
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 // Directories to skip (not component demos)
-const SKIP_DIRS = ['apidoc', 'theming', 'icons', 'installation', 'configuration', 'customicons', 'playground', 'uikit', 'templates', 'primeflex', 'csslayer', 'migration', 'llms'];
+const SKIP_DIRS = ['apidoc', 'theming', 'icons', 'installation', 'configuration', 'customicons', 'playground', 'uikit', 'templates', 'primeflex', 'csslayer', 'migration', 'llms', 'datagrid', 'gantt'];
 
 // Known services that exist in StackBlitz templates
 const KNOWN_SERVICES = ['CarService', 'CountryService', 'CustomerService', 'EventService', 'NodeService', 'PhotoService', 'ProductService', 'TicketService'];

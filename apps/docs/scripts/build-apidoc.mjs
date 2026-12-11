@@ -111,10 +111,12 @@ async function main() {
                         const module_components_group = module.groups.find((g) => g.title === 'Components');
                         const module_events_group = module.groups.find((g) => g.title === 'Events');
                         const module_templates_group = module.groups.find((g) => g.title === 'Templates');
-                        const module_interface_group = module.groups.find((g) => g.title === 'Interface');
+                        // The Gantt contract types are generated into one file without `@group` tags, so TypeDoc's default titles apply.
+                        const isGanttTypes = name === 'gantt.generated';
+                        const module_interface_group = module.groups.find((g) => g.title === 'Interface' || (isGanttTypes && g.title === 'Interfaces'));
                         const module_service_group = module.groups.find((g) => g.title === 'Service');
                         const module_enums_group = module.groups.find((g) => g.title === 'Enumerations');
-                        const module_types_group = module.groups.find((g) => g.title === 'Types');
+                        const module_types_group = module.groups.find((g) => g.title === 'Types' || (isGanttTypes && g.title === 'Type Aliases'));
 
                         if (isProcessable(module_types_group)) {
                             const types = {
@@ -523,7 +525,7 @@ async function main() {
                                 types.values.push({
                                     name: t.name,
                                     value: getTypesValue(t),
-                                    description: t.comment.summary && t.comment.summary.map((s) => s.text || '').join(' ')
+                                    description: t.comment?.summary && t.comment.summary.map((s) => s.text || '').join(' ')
                                 });
                             });
 
@@ -555,7 +557,7 @@ async function main() {
         let mergedDocs = {};
 
         for (const key in doc) {
-            const parentKey = key.includes('style') ? key.replace(/style/g, '') : key.includes('.interface') || key.includes('.types') ? key.split('.')[0] : key;
+            const parentKey = key.includes('style') ? key.replace(/style/g, '') : key.includes('.interface') || key.includes('.types') || key === 'gantt.generated' ? key.split('.')[0] : key;
 
             // Check if this is a sub-component that should be merged into parent
             const isSubComponent = subComponentMap[parentKey];
@@ -591,7 +593,12 @@ async function main() {
                     };
                 }
             }
-            if (key.includes('.interface') || key.includes('.types')) {
+            if (key === 'gantt.generated') {
+                // One file holds both the interfaces and the type aliases: the API tab reads `types.values` and `types.interfaces.values`.
+                const generated = doc[key];
+
+                mergedDocs[parentKey] = { ...mergedDocs[parentKey], types: { ...generated.types, interfaces: generated.interfaces } };
+            } else if (key.includes('.interface') || key.includes('.types')) {
                 const interfaceDoc = doc[key];
                 const targetKey = key.includes('.interface') ? 'interfaces' : 'types';
 
@@ -685,6 +692,39 @@ async function main() {
             });
 
             mergedDocs['datagrid'] = { ...mergedDocs['datagrid'], components: Object.fromEntries(names.map((n) => [n, dataGridComponents[n]])) };
+        }
+
+        // The Gantt parts are one TypeDoc module per file too (gantt-root, gantt-grid, gantt-timeline, ...): gather them under `gantt`, the
+        // root first, then the workspace parts.
+        const ganttOrder = ['GanttRoot', 'GanttWorkspace', 'GanttGrid', 'GanttTimeline'];
+        const ganttComponents = {};
+
+        for (const key of Object.keys(mergedDocs)) {
+            if (!key.startsWith('gantt-')) continue;
+
+            const parts = mergedDocs[key]?.components;
+
+            if (parts && Object.keys(parts).length) {
+                // Parts the page does not document (no inputs, outputs or methods tagged for the API) stay out of the tables.
+                for (const [name, part] of Object.entries(parts)) {
+                    if (part.props || part.emits || part.methods) ganttComponents[name] = part;
+                }
+
+                delete mergedDocs[key].components;
+
+                if (!Object.keys(mergedDocs[key]).length) delete mergedDocs[key];
+            }
+        }
+
+        if (Object.keys(ganttComponents).length) {
+            const names = Object.keys(ganttComponents).sort((a, b) => {
+                const ia = ganttOrder.indexOf(a);
+                const ib = ganttOrder.indexOf(b);
+
+                return (ia < 0 ? ganttOrder.length : ia) - (ib < 0 ? ganttOrder.length : ib) || a.localeCompare(b);
+            });
+
+            mergedDocs['gantt'] = { ...mergedDocs['gantt'], components: Object.fromEntries(names.map((n) => [n, ganttComponents[n]])) };
         }
 
         let typedocJSON = JSON.stringify(mergedDocs, null, 4);

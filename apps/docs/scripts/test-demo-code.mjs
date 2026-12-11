@@ -31,7 +31,6 @@ const TEST_SELECTORS = [
     'cropper-basic-demo',
     'dashboardlayout-methods-demo',
     'diagram-relationships-demo',
-    'gantt-planning-demo',
     'gauges-circular-demo',
     'map-basic-demo',
     'mention-fields-demo',

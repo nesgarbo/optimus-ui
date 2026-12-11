@@ -534,8 +534,412 @@
                         },
                         {
                             "name": "Gantt",
-                            "routerLink": "/gantt",
-                            "badge": "New"
+                            "badge": "New",
+                            "children": [
+                                {
+                                    "name": "Overview",
+                                    "routerLink": "/gantt"
+                                },
+                                {
+                                    "name": "Getting Started",
+                                    "children": [
+                                        {
+                                            "name": "Gantt - Architecture",
+                                            "routerLink": "/gantt/getting-started/architecture"
+                                        },
+                                        {
+                                            "name": "Gantt - LLMs",
+                                            "routerLink": "/gantt/getting-started/llms"
+                                        },
+                                        {
+                                            "name": "Gantt - Setup",
+                                            "routerLink": "/gantt/getting-started/setup"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Features",
+                                    "children": [
+                                        {
+                                            "name": "Availability",
+                                            "children": [
+                                                {
+                                                    "name": "Calendar exceptions",
+                                                    "routerLink": "/gantt/features/availability/calendar-exceptions"
+                                                },
+                                                {
+                                                    "name": "Shifts and working time",
+                                                    "routerLink": "/gantt/features/availability/shifts-and-working-time"
+                                                },
+                                                {
+                                                    "name": "Working calendars",
+                                                    "routerLink": "/gantt/features/availability/working-calendars"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Customization",
+                                            "children": [
+                                                {
+                                                    "name": "Customize columns, cells, and headers",
+                                                    "routerLink": "/gantt/features/customization/cells-headers"
+                                                },
+                                                {
+                                                    "name": "Choose a template and fallback",
+                                                    "routerLink": "/gantt/features/customization/definition-matching"
+                                                },
+                                                {
+                                                    "name": "Customize plan diagnostics",
+                                                    "routerLink": "/gantt/features/customization/diagnostics"
+                                                },
+                                                {
+                                                    "name": "Customize the task editor",
+                                                    "routerLink": "/gantt/features/customization/editor"
+                                                },
+                                                {
+                                                    "name": "Customize resource rows",
+                                                    "routerLink": "/gantt/features/customization/resource-ui"
+                                                },
+                                                {
+                                                    "name": "Scope style overrides",
+                                                    "routerLink": "/gantt/features/customization/style"
+                                                },
+                                                {
+                                                    "name": "Task bar templates",
+                                                    "routerLink": "/gantt/features/customization/taskbar-templates"
+                                                },
+                                                {
+                                                    "name": "Customize the toolbar",
+                                                    "routerLink": "/gantt/features/customization/toolbar"
+                                                },
+                                                {
+                                                    "name": "Customize task tooltips",
+                                                    "routerLink": "/gantt/features/customization/tooltips"
+                                                },
+                                                {
+                                                    "name": "Gantt - UI Parts",
+                                                    "routerLink": "/gantt/features/customization/ui-parts"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Data Export",
+                                            "children": [
+                                                {
+                                                    "name": "Import and export data",
+                                                    "routerLink": "/gantt/features/data-export/interchange"
+                                                },
+                                                {
+                                                    "name": "Include custom content in reports",
+                                                    "routerLink": "/gantt/features/data-export/portable-content"
+                                                },
+                                                {
+                                                    "name": "Prepare a printable plan",
+                                                    "routerLink": "/gantt/features/data-export/print"
+                                                },
+                                                {
+                                                    "name": "Export a visual report",
+                                                    "routerLink": "/gantt/features/data-export/visual-output"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Interaction",
+                                            "children": [
+                                                {
+                                                    "name": "Copy tasks and preview a paste",
+                                                    "routerLink": "/gantt/features/interaction/clipboard"
+                                                },
+                                                {
+                                                    "name": "Move tasks",
+                                                    "routerLink": "/gantt/features/interaction/drag-drop"
+                                                },
+                                                {
+                                                    "name": "Work with a plan using the keyboard",
+                                                    "routerLink": "/gantt/features/interaction/keyboard"
+                                                },
+                                                {
+                                                    "name": "Resize tasks",
+                                                    "routerLink": "/gantt/features/interaction/resize"
+                                                },
+                                                {
+                                                    "name": "Select tasks and apply batch changes",
+                                                    "routerLink": "/gantt/features/interaction/task-selection"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Internationalization",
+                                            "children": [
+                                                {
+                                                    "name": "Locale and interface text",
+                                                    "routerLink": "/gantt/features/internationalization/locale"
+                                                },
+                                                {
+                                                    "name": "RTL and reverse time",
+                                                    "routerLink": "/gantt/features/internationalization/rtl"
+                                                },
+                                                {
+                                                    "name": "Format time labels",
+                                                    "routerLink": "/gantt/features/internationalization/time-labels"
+                                                },
+                                                {
+                                                    "name": "Display zones and civil time",
+                                                    "routerLink": "/gantt/features/internationalization/timezones"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Performance",
+                                            "children": [
+                                                {
+                                                    "name": "Configure virtualization",
+                                                    "routerLink": "/gantt/features/performance/virtualization"
+                                                },
+                                                {
+                                                    "name": "Run calculation in a Worker",
+                                                    "routerLink": "/gantt/features/performance/worker"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Resources",
+                                            "children": [
+                                                {
+                                                    "name": "Assignments, effort, and units",
+                                                    "routerLink": "/gantt/features/resources/assignments-and-effort"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Scheduling",
+                                            "children": [
+                                                {
+                                                    "name": "Automatic and manual scheduling",
+                                                    "routerLink": "/gantt/features/scheduling/auto-manual"
+                                                },
+                                                {
+                                                    "name": "Constraints and deadlines",
+                                                    "routerLink": "/gantt/features/scheduling/constraints"
+                                                },
+                                                {
+                                                    "name": "Controlled view and Store ownership",
+                                                    "routerLink": "/gantt/features/scheduling/controlled-state"
+                                                },
+                                                {
+                                                    "name": "Critical path and slack",
+                                                    "routerLink": "/gantt/features/scheduling/critical-path"
+                                                },
+                                                {
+                                                    "name": "Dependencies and lag",
+                                                    "routerLink": "/gantt/features/scheduling/dependencies"
+                                                },
+                                                {
+                                                    "name": "Undo and redo",
+                                                    "routerLink": "/gantt/features/scheduling/history"
+                                                },
+                                                {
+                                                    "name": "Add and edit tasks",
+                                                    "routerLink": "/gantt/features/scheduling/task-authoring"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "Tasks",
+                                            "children": [
+                                                {
+                                                    "name": "Actuals and progress",
+                                                    "routerLink": "/gantt/features/tasks/actuals-and-progress"
+                                                },
+                                                {
+                                                    "name": "Baselines and variance",
+                                                    "routerLink": "/gantt/features/tasks/baselines"
+                                                },
+                                                {
+                                                    "name": "Task hierarchy",
+                                                    "routerLink": "/gantt/features/tasks/hierarchy"
+                                                },
+                                                {
+                                                    "name": "Splits and milestones",
+                                                    "routerLink": "/gantt/features/tasks/splits-and-milestones"
+                                                },
+                                                {
+                                                    "name": "Task records",
+                                                    "routerLink": "/gantt/features/tasks/task-data"
+                                                },
+                                                {
+                                                    "name": "Open an editor in a dialog",
+                                                    "routerLink": "/gantt/features/tasks/task-editor-dialog"
+                                                },
+                                                {
+                                                    "name": "Task tooltips",
+                                                    "routerLink": "/gantt/features/tasks/task-tooltips"
+                                                },
+                                                {
+                                                    "name": "Style task bars",
+                                                    "routerLink": "/gantt/features/tasks/taskbar-styling"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Grouping",
+                                    "children": [
+                                        {
+                                            "name": "Resource records",
+                                            "routerLink": "/gantt/grouping/resource-records"
+                                        },
+                                        {
+                                            "name": "Group and filter task rows",
+                                            "routerLink": "/gantt/grouping/task-projection"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Views",
+                                    "children": [
+                                        {
+                                            "name": "Resource and assignment views",
+                                            "routerLink": "/gantt/views/resource-workload"
+                                        },
+                                        {
+                                            "name": "Task workspace",
+                                            "routerLink": "/gantt/views/task-workspace"
+                                        },
+                                        {
+                                            "name": "Timeline scales",
+                                            "routerLink": "/gantt/views/timeline-scales"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Examples",
+                                    "children": [
+                                        {
+                                            "name": "Examples overview",
+                                            "routerLink": "/gantt/examples"
+                                        },
+                                        {
+                                            "name": "Accessible large plan",
+                                            "routerLink": "/gantt/examples/accessible-large-plan"
+                                        },
+                                        {
+                                            "name": "Engineering delivery",
+                                            "routerLink": "/gantt/examples/engineering-delivery"
+                                        },
+                                        {
+                                            "name": "Episode delivery",
+                                            "routerLink": "/gantt/examples/episode-delivery"
+                                        },
+                                        {
+                                            "name": "Field persistence",
+                                            "routerLink": "/gantt/examples/field-persistence"
+                                        },
+                                        {
+                                            "name": "Fixed-date permit handover",
+                                            "routerLink": "/gantt/examples/fixed-date-permit-handover"
+                                        },
+                                        {
+                                            "name": "Follow-the-sun maintenance",
+                                            "routerLink": "/gantt/examples/follow-the-sun-maintenance"
+                                        },
+                                        {
+                                            "name": "Museum installation",
+                                            "routerLink": "/gantt/examples/museum-installation"
+                                        },
+                                        {
+                                            "name": "Packaging line restart",
+                                            "routerLink": "/gantt/examples/packaging-line-restart"
+                                        },
+                                        {
+                                            "name": "Private reporting",
+                                            "routerLink": "/gantt/examples/private-reporting"
+                                        },
+                                        {
+                                            "name": "Rail possessions",
+                                            "routerLink": "/gantt/examples/rail-possessions"
+                                        },
+                                        {
+                                            "name": "Service migration",
+                                            "routerLink": "/gantt/examples/service-migration"
+                                        },
+                                        {
+                                            "name": "Shift resource planning",
+                                            "routerLink": "/gantt/examples/shift-resource-planning"
+                                        },
+                                        {
+                                            "name": "Store rollout",
+                                            "routerLink": "/gantt/examples/store-rollout"
+                                        },
+                                        {
+                                            "name": "Utility crew dispatch",
+                                            "routerLink": "/gantt/examples/utility-crew-dispatch"
+                                        },
+                                        {
+                                            "name": "Venue readiness",
+                                            "routerLink": "/gantt/examples/venue-readiness"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "Reference",
+                                    "children": [
+                                        {
+                                            "name": "Accessibility",
+                                            "routerLink": "/gantt/reference/accessibility"
+                                        },
+                                        {
+                                            "name": "Gantt API",
+                                            "routerLink": "/gantt/reference/api"
+                                        },
+                                        {
+                                            "name": "Calendars and quantities",
+                                            "routerLink": "/gantt/reference/calendars-quantities"
+                                        },
+                                        {
+                                            "name": "Compatibility",
+                                            "routerLink": "/gantt/reference/compatibility"
+                                        },
+                                        {
+                                            "name": "Data attributes",
+                                            "routerLink": "/gantt/reference/data-attributes"
+                                        },
+                                        {
+                                            "name": "Events",
+                                            "routerLink": "/gantt/reference/events"
+                                        },
+                                        {
+                                            "name": "Internationalization reference",
+                                            "routerLink": "/gantt/reference/internationalization"
+                                        },
+                                        {
+                                            "name": "Keyboard reference",
+                                            "routerLink": "/gantt/reference/keyboard"
+                                        },
+                                        {
+                                            "name": "Performance",
+                                            "routerLink": "/gantt/reference/performance"
+                                        },
+                                        {
+                                            "name": "Responsive behavior",
+                                            "routerLink": "/gantt/reference/responsive-behavior"
+                                        },
+                                        {
+                                            "name": "Slots and contexts",
+                                            "routerLink": "/gantt/reference/slots-contexts"
+                                        },
+                                        {
+                                            "name": "Theming",
+                                            "routerLink": "/gantt/reference/theming"
+                                        },
+                                        {
+                                            "name": "Tree shaking",
+                                            "routerLink": "/gantt/reference/tree-shaking"
+                                        }
+                                    ]
+                                }
+                            ]
                         },
                         {
                             "name": "OrderList",
