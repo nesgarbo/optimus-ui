@@ -139,6 +139,7 @@ export interface SchedulerStateInputs {
     firstDayOfWeek: Signal<number>;
     dayCount: Signal<number>;
     monthCount: Signal<number>;
+    yearCount: Signal<number>;
     agendaDays: Signal<number>;
     defaultEventDuration: Signal<number>;
     maxEventsPerCell: Signal<number>;
@@ -547,6 +548,7 @@ export class SchedulerState {
             firstDayOfWeek: this.inputs.firstDayOfWeek(),
             dayCount: this.inputs.dayCount(),
             monthCount: this.monthCount(),
+            yearCount: this.inputs.yearCount(),
             agendaDays: this.inputs.agendaDays()
         })
     );
@@ -1055,6 +1057,7 @@ export class SchedulerState {
             navigate(this.inputs.view(), this.inputs.date(), direction, {
                 dayCount: this.inputs.dayCount(),
                 monthCount: this.monthCount(),
+                yearCount: this.inputs.yearCount(),
                 agendaDays: this.inputs.agendaDays()
             })
         );
@@ -1520,7 +1523,9 @@ export class SchedulerState {
 
         const timelineScale = timelineScaleOf(view);
         if (view === 'year' || timelineScale === 'year') {
-            return String(start.getFullYear());
+            // A year timeline spanning several is titled with its first and last year.
+            const lastYear = new Date(end.getTime() - 1).getFullYear();
+            return lastYear === start.getFullYear() ? String(start.getFullYear()) : `${start.getFullYear()} - ${lastYear}`;
         }
         // Month and agenda are titled with the anchor date's month and NOT with the range: the
         // month's range covers whole weeks and spills at both ends — a month starting on a Sunday

@@ -22,7 +22,9 @@ import type { SchedulerState } from './scheduler-state';
  * position is NOT a linear fraction of the range and has to be asked for.
  *
  * The rail is `position: sticky` rather than a separate scroller: two scrollers side by side have to
- * be synchronised by hand, and they drift the moment anything else scrolls the page.
+ * be synchronised by hand, and they drift the moment anything else scrolls the page. Rail and axis
+ * share ONE scroller (`.p-scheduler-timeline`), both ways: the rail sticks to the start, the axis'
+ * header to the top, so with a fixed height the lanes scroll under the header with their names.
  *
  * @module scheduler-timeline
  */
@@ -31,7 +33,7 @@ import type { SchedulerState } from './scheduler-state';
     standalone: true,
     imports: [NgTemplateOutlet],
     template: `
-        <div class="p-scheduler-timeline" [class.p-scheduler-timeline-resource]="grouped()" [attr.data-view]="view" [attr.data-scale]="scale()">
+        <div #scroll class="p-scheduler-timeline" [class.p-scheduler-timeline-resource]="grouped()" [attr.data-view]="view" [attr.data-scale]="scale()" (scroll)="onScroll()">
             <!-- ── Resource rail, stuck to the start of the line ───────────────────────────────── -->
             @if (grouped()) {
                 <div class="p-scheduler-resource-area" data-slot="scheduler-resource-area" [style.--p-scheduler-timeline-tiers]="tiers().length">
@@ -80,7 +82,7 @@ import type { SchedulerState } from './scheduler-state';
             }
 
             <!-- ── Eje horizontal + carriles ──────────────────────────────────────────────────── -->
-            <div #scroll class="p-scheduler-timeline-scroll" [attr.data-virtual]="virtualized() ? '' : null" [style.--p-scheduler-timeline-cols]="slots().length" [style.--p-scheduler-timeline-tiers]="tiers().length" (scroll)="onScroll()">
+            <div class="p-scheduler-timeline-scroll" [attr.data-virtual]="virtualized() ? '' : null" [style.--p-scheduler-timeline-cols]="slots().length" [style.--p-scheduler-timeline-tiers]="tiers().length">
                 <!-- The context bands above the columns: without them an axis of hours does not
                      say which day they belong to, and one of days does not say which month. Each
                      cell spans the columns it owns through a shared grid template, which is what
@@ -512,6 +514,12 @@ export class SchedulerTimelineView extends SchedulerViewBase {
 
         this.observer = new ResizeObserver(() => this.measure(host));
         this.observer.observe(host);
+        // The header row too: it is as wide as the columns, so it changes whenever a column does
+        // for a reason the viewport never sees — a new `timelineSlotWidth` bound after the first
+        // measure. Without it the window kept the first width and, a few hundred columns along,
+        // mounted columns a whole screen behind the scroll: an empty header and cut-off bars.
+        const header = host.querySelector('.p-scheduler-timeline-header');
+        if (header) this.observer.observe(header);
         this.destroyRef.onDestroy(() => {
             this.observer?.disconnect();
             this.observer = null;
@@ -528,7 +536,9 @@ export class SchedulerTimelineView extends SchedulerViewBase {
     private measure(host: HTMLElement): void {
         if (!this.browser) return;
 
-        const viewport = host.clientWidth;
+        // The axis' share of the scroller: the sticky rail covers the rest.
+        const rail = host.querySelector<HTMLElement>('.p-scheduler-resource-area')?.offsetWidth ?? 0;
+        const viewport = host.clientWidth - rail;
         if (viewport && viewport !== this.viewportWidth()) this.viewportWidth.set(viewport);
 
         const cell = host.querySelector('.p-scheduler-timeline-header-cell');

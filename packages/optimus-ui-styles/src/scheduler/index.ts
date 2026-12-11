@@ -1084,15 +1084,39 @@ export const style = /*css*/ `
 
     /* ── Timeline: the day laid out horizontally ─────────────────────────── */
 
+    /* The view's host is a link in the height chain: as a plain block it grew with its lanes, so in a
+       scheduler of fixed height the content around it scrolled instead of the axis — and the header,
+       sticky inside the axis' scroller, went away with the lanes. */
+    .p-scheduler-view-timeline {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    /* ONE scroller for the rail and the axis, both ways. With the axis scrolling on its own, a scheduler
+       of fixed height scrolled its lanes and left the rail behind: the names no longer matched their
+       lanes. Here the rail is sticky to the start and the axis' header to the top, and both ride the
+       same scroll. */
     .p-scheduler-timeline {
         display: flex;
+        flex: 1 1 auto;
         min-height: 0;
-        overflow: hidden;
+        overflow: auto;
+    }
+
+    /* scrollIntoView (going to today) aims at the edge of the scroller, which the sticky rail covers. */
+    .p-scheduler-timeline-resource {
+        scroll-padding-inline-start: dt('scheduler.resource.area.width');
     }
 
     /* The resource rail is sticky and NOT in a scroller of its own: two parallel scrollers have to
        be synchronised by hand and drift apart as soon as anything else moves the page. */
+    /* As tall as its rows (at least the window), not stretched to the window: a stretched rail ended
+       where the window did, and the lanes below showed through it. */
     .p-scheduler-resource-area {
+        align-self: flex-start;
+        min-block-size: 100%;
         position: sticky;
         inset-inline-start: 0;
         z-index: 2;
@@ -1109,7 +1133,11 @@ export const style = /*css*/ `
         block-size: calc((var(--p-scheduler-timeline-tiers, 0) + 1) * dt('scheduler.timeline.header.height'));
     }
 
+    /* Stuck to the top inside the rail, which is stuck to the start: the corner stays put both ways. */
     .p-scheduler-resource-area-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
         display: flex;
         align-items: center;
         block-size: dt('scheduler.timeline.header.height');
@@ -1149,10 +1177,12 @@ export const style = /*css*/ `
         font-variant-numeric: tabular-nums;
     }
 
+    /* The axis no longer scrolls: it is as wide as its columns, and the timeline around it scrolls. */
     .p-scheduler-timeline-scroll {
-        flex: 1;
+        flex: 1 0 auto;
+        align-self: flex-start;
+        min-block-size: 100%;
         min-inline-size: 0;
-        overflow: auto;
     }
 
     .p-scheduler-timeline-header,
@@ -1170,6 +1200,8 @@ export const style = /*css*/ `
         position: sticky;
         inset-block-start: calc(var(--p-scheduler-timeline-tier-index, 0) * dt('scheduler.timeline.header.height'));
         z-index: 1;
+        /* The cells' tint is translucent: without an opaque floor the lanes scrolling under the band showed through. */
+        background: dt('scheduler.background');
     }
 
     /* NO overflow: hidden. The label inside is sticky, and an ancestor with clipped overflow becomes
@@ -1194,6 +1226,12 @@ export const style = /*css*/ `
         padding-inline: 0.5rem;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    /* In a resource timeline the rail is stuck to the start of the same scroller: a label stuck at 0
+       sat behind it, and a band that began off screen showed no name. It sticks past the rail. */
+    .p-scheduler-timeline-resource .p-scheduler-timeline-tier-label {
+        inset-inline-start: dt('scheduler.resource.area.width');
     }
 
     .p-scheduler-timeline-tier-cell + .p-scheduler-timeline-tier-cell {
@@ -1223,7 +1261,8 @@ export const style = /*css*/ `
         inset-block-start: calc(var(--p-scheduler-timeline-tiers, 0) * dt('scheduler.timeline.header.height'));
         z-index: 1;
         block-size: dt('scheduler.timeline.header.height');
-        background: dt('scheduler.weekday.background');
+        /* The tint over an opaque floor, as the bands: the lanes scroll under it. */
+        background: linear-gradient(dt('scheduler.weekday.background'), dt('scheduler.weekday.background')), dt('scheduler.background');
         border-bottom: 1px solid dt('scheduler.border.color');
     }
 
@@ -1294,7 +1333,9 @@ export const style = /*css*/ `
         color: dt('scheduler.event.color');
         font-size: dt('scheduler.event.font.size');
         cursor: pointer;
-        overflow: hidden;
+        /* clip and not hidden: it clips the same, but hidden makes the bar a scroll container, and a
+           sticky label inside one sticks to the bar instead of to the axis that actually scrolls. */
+        overflow: clip;
         white-space: nowrap;
     }
 
@@ -1512,7 +1553,7 @@ export const style = /*css*/ `
     .p-scheduler:not([data-row-auto-height]) .p-scheduler-timeline-lane {
         min-block-size: var(--p-scheduler-timeline-row-height, dt('scheduler.timeline.row.height'));
         block-size: var(--p-scheduler-timeline-row-height, dt('scheduler.timeline.row.height'));
-        overflow: hidden;
+        overflow: clip; /* clip, as the event: hidden would trap a sticky label in the lane */
     }
 
     .p-scheduler:not([data-row-auto-height]) .p-scheduler-resource {

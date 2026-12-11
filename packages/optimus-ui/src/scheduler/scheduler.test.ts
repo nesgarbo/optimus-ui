@@ -47,6 +47,8 @@ const EVENTS: SchedulerEvent[] = [
             [resources]="resources"
             [maxEventsPerCell]="2"
             [monthCount]="monthCount()"
+            [yearCount]="yearCount()"
+            [timelineSlotWidth]="slotWidth()"
             [views]="allViews"
             [showMorePopover]="showMorePopover()"
             (moreClick)="more.push($event)"
@@ -99,6 +101,8 @@ class TestHost {
     resources: any[] = [];
 
     readonly monthCount = signal(1);
+    readonly yearCount = signal(1);
+    readonly slotWidth = signal<number | undefined>(undefined);
     readonly showMorePopover = signal(true);
     readonly density = signal<'comfortable' | 'compact'>('comfortable');
     readonly nowIndicator = signal(true);
@@ -248,6 +252,75 @@ describe('Scheduler', () => {
         expect(q('.p-scheduler-month[data-month="2026-10"]').length).toBe(0);
     });
 
+    it('yearCount draws one continuous year timeline, banded by year, and pages by all of it', async () => {
+        host.view.set('timelineYear');
+        host.yearCount.set(3);
+        await fixture.whenStable();
+
+        // Thirty-six month columns on one axis, under one band per year: a scroll, not three pages.
+        expect(q('[data-slot="scheduler-timeline-header-cell"]').length).toBe(36);
+        expect(text('.p-scheduler-timeline-tier-label')).toEqual(['2026', '2027', '2028']);
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2026 - 2028']);
+
+        (q('[data-slot="scheduler-nav-next"]')[0].nativeElement as HTMLElement).click();
+        await fixture.whenStable();
+
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2029 - 2031']);
+    });
+
+    it('a band that began off screen keeps its name in view, past the rail of a resource timeline', async () => {
+        host.resources = [{ id: 'r1', name: 'Drum 1' }];
+        host.view.set('resourceTimelineYear');
+        host.yearCount.set(3);
+        host.slotWidth.set(60);
+        const root = q('p-scheduler-root')[0].nativeElement as HTMLElement;
+        // The test loads no theme: the rail's width is this token.
+        root.style.setProperty('--p-scheduler-resource-area-width', '200px');
+        await fixture.whenStable();
+
+        // The rail is stuck to the start of the same scroller as the bands: a band's name stuck at 0 sat behind it,
+        // and a year that began off screen showed none. It sticks where the rail ends.
+        const label = q('.p-scheduler-timeline-tier-label')[0].nativeElement as HTMLElement;
+        expect(getComputedStyle(label).position).toBe('sticky');
+        expect(getComputedStyle(label).insetInlineStart).toBe('200px');
+
+        // Without a rail (a plain timeline) it sticks to the start.
+        host.view.set('timelineYear');
+        await fixture.whenStable();
+        expect(getComputedStyle(q('.p-scheduler-timeline-tier-label')[0].nativeElement as HTMLElement).insetInlineStart).toBe('0px');
+    });
+
+    it('a slot width bound after the first measure moves the virtual window with the scroll', async () => {
+        host.view.set('timelineYear');
+        host.yearCount.set(30); // 360 columns: virtualized
+        host.slotWidth.set(96);
+        await fixture.whenStable();
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+
+        // The page narrows the columns once it knows its width, as one that fits a year does.
+        host.slotWidth.set(60);
+        await fixture.whenStable();
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+
+        const scroller = q('.p-scheduler-timeline')[0].nativeElement as HTMLElement;
+        const column = (q('[data-slot="scheduler-timeline-header-cell"]')[0].nativeElement as HTMLElement).getBoundingClientRect().width;
+        scroller.scrollLeft = 300 * column;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+
+        // The columns mounted are the ones on screen, not those 96-px columns would have put there.
+        const mounted = q('[data-slot="scheduler-timeline-header-cell"]').map((cell) => Number((cell.nativeElement as HTMLElement).dataset['colIndex']));
+        expect(mounted).toContain(300);
+    });
+
+    it('a single year keeps the year timeline as it was', async () => {
+        host.view.set('timelineYear');
+        await fixture.whenStable();
+
+        expect(q('[data-slot="scheduler-timeline-header-cell"]').length).toBe(12);
+        expect(text('[data-slot="scheduler-title"]')).toEqual(['2026']);
+    });
+
     it('the whole month view keeps one tab stop however many grids it draws', async () => {
         expect(q('[data-nav-cell][tabindex="0"]').length).toBe(1);
 
@@ -350,6 +423,43 @@ describe('Scheduler', () => {
         expect(labels).toContain('Drum 1');
         expect(labels).toContain('Drum 2');
         expect(labels).toContain('Unassigned');
+    });
+
+    it('a resource timeline of fixed height scrolls its lanes with their names, under a header that stays', async () => {
+        host.resources = Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, name: `Drum ${i}` }));
+        host.view.set('resourceTimeline');
+        const root = q('p-scheduler-root')[0].nativeElement as HTMLElement;
+        root.style.height = '400px';
+        // The header's sticky offsets are this token times the band; the test loads no theme to give it.
+        root.style.setProperty('--p-scheduler-timeline-header-height', '36px');
+        // One row height for names and lanes, as resourceRowHeight gives them (the bare tokens differ).
+        root.style.setProperty('--p-scheduler-timeline-row-height', '48px');
+        await fixture.whenStable();
+
+        // Rail and axis scroll together in the timeline, not in the content around it.
+        const scroller = q('.p-scheduler-timeline')[0].nativeElement as HTMLElement;
+        const content = q('.p-scheduler-content')[0].nativeElement as HTMLElement;
+        expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+        expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight + 1);
+
+        const top = (selector: string) => Math.round((q(selector)[0].nativeElement as HTMLElement).getBoundingClientRect().top);
+        const name = '[data-slot="scheduler-resource"][data-resource-id="r3"]';
+        const lane = '[data-slot="scheduler-timeline-lane"][data-resource-id="r3"]';
+        const [nameBefore, laneBefore] = [top(name), top(lane)];
+        scroller.scrollTop = 100;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        // The name travels with its lane…
+        expect(nameBefore - top(name)).toBe(100);
+        expect(laneBefore - top(lane)).toBe(100);
+        // …and the header and the rail's corner where they were, all the way down: the boxes they stick in are as tall
+        // as the lanes, not as the window, and the rail still covers the last lane.
+        scroller.scrollTop = scroller.scrollHeight;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const rail = (q('[data-slot="scheduler-resource-area"]')[0].nativeElement as HTMLElement).getBoundingClientRect();
+        const lastLane = (q('[data-slot="scheduler-timeline-lane"]').at(-1)!.nativeElement as HTMLElement).getBoundingClientRect();
+        expect(rail.bottom).toBeGreaterThanOrEqual(lastLane.bottom - 1);
+        expect(top('.p-scheduler-timeline-tier, .p-scheduler-timeline-header')).toBe(Math.round(scroller.getBoundingClientRect().top));
+        expect(top('[data-slot="scheduler-resource-area-header"]')).toBe(Math.round(scroller.getBoundingClientRect().top));
     });
 
     it('a resource group collapses, and its lane keeps counting what is under it', async () => {

@@ -188,8 +188,16 @@ export interface SchedulerRangeOptions {
     agendaDays?: number;
     /** How many days the timeline spans. */
     timelineDays?: number;
+    /** How many years the year timeline spans. */
+    yearCount?: number;
     /** Whether the month grid is padded to whole weeks. */
     fixedWeeks?: boolean;
+}
+
+/** A count of whole units, never below one: NaN, a fraction under one or a negative number IS one. */
+function wholeCount(value: number): number {
+    const count = Math.trunc(value);
+    return Number.isFinite(count) && count > 1 ? count : 1;
 }
 
 /**
@@ -199,7 +207,7 @@ export interface SchedulerRangeOptions {
  * and trailing days of the neighbouring months are part of the range and get rendered greyed out.
  */
 export function viewRange(view: SchedulerViewType, date: Date, options: SchedulerRangeOptions = {}): SchedulerRange {
-    const { firstDayOfWeek = 0, dayCount = 1, monthCount = 1, agendaDays = 30, timelineDays = 1, fixedWeeks = true } = options;
+    const { firstDayOfWeek = 0, dayCount = 1, monthCount = 1, agendaDays = 30, timelineDays = 1, yearCount = 1, fixedWeeks = true } = options;
 
     switch (view) {
         case 'day':
@@ -249,8 +257,10 @@ export function viewRange(view: SchedulerViewType, date: Date, options: Schedule
                     return { start, end: endOfMonth(date) };
                 }
                 case 'year': {
+                    // `yearCount` whole years from the anchor's: one continuous axis to scroll
+                    // through, not one page per year.
                     const start = new Date(date.getFullYear(), 0, 1);
-                    return { start, end: new Date(date.getFullYear() + 1, 0, 1) };
+                    return { start, end: new Date(date.getFullYear() + wholeCount(yearCount), 0, 1) };
                 }
                 default: {
                     const start = startOfDay(date);
@@ -265,7 +275,7 @@ export function viewRange(view: SchedulerViewType, date: Date, options: Schedule
  * How far one press of the previous/next control moves the anchor date, per view.
  */
 export function navigate(view: SchedulerViewType, date: Date, direction: -1 | 1, options: SchedulerRangeOptions = {}): Date {
-    const { dayCount = 1, monthCount = 1, agendaDays = 30, timelineDays = 1 } = options;
+    const { dayCount = 1, monthCount = 1, agendaDays = 30, timelineDays = 1, yearCount = 1 } = options;
 
     switch (view) {
         case 'day':
@@ -293,7 +303,8 @@ export function navigate(view: SchedulerViewType, date: Date, direction: -1 | 1,
                 case 'month':
                     return addMonths(date, direction);
                 case 'year':
-                    return addMonths(date, direction * 12);
+                    // By what is on screen, as the month views do with `monthCount`.
+                    return addMonths(date, direction * 12 * wholeCount(yearCount));
                 default:
                     return addDays(date, direction * timelineDays);
             }
