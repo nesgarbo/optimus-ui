@@ -280,7 +280,7 @@ describe('Scheduler', () => {
         await fixture.whenStable();
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
 
-        const scroller = q('.p-scheduler-timeline-scroll')[0].nativeElement as HTMLElement;
+        const scroller = q('.p-scheduler-timeline')[0].nativeElement as HTMLElement;
         const column = (q('[data-slot="scheduler-timeline-header-cell"]')[0].nativeElement as HTMLElement).getBoundingClientRect().width;
         scroller.scrollLeft = 300 * column;
         scroller.dispatchEvent(new Event('scroll'));
@@ -401,6 +401,35 @@ describe('Scheduler', () => {
         expect(labels).toContain('Drum 1');
         expect(labels).toContain('Drum 2');
         expect(labels).toContain('Unassigned');
+    });
+
+    it('a resource timeline of fixed height scrolls its lanes with their names, under a header that stays', async () => {
+        host.resources = Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, name: `Drum ${i}` }));
+        host.view.set('resourceTimeline');
+        const root = q('p-scheduler-root')[0].nativeElement as HTMLElement;
+        root.style.height = '400px';
+        // The header's sticky offsets are this token times the band; the test loads no theme to give it.
+        root.style.setProperty('--p-scheduler-timeline-header-height', '36px');
+        await fixture.whenStable();
+
+        // Rail and axis scroll together in the timeline, not in the content around it.
+        const scroller = q('.p-scheduler-timeline')[0].nativeElement as HTMLElement;
+        const content = q('.p-scheduler-content')[0].nativeElement as HTMLElement;
+        expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+        expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight + 1);
+
+        const top = (selector: string) => Math.round((q(selector)[0].nativeElement as HTMLElement).getBoundingClientRect().top);
+        const name = '[data-slot="scheduler-resource"][data-resource-id="r3"]';
+        const lane = '[data-slot="scheduler-timeline-lane"][data-resource-id="r3"]';
+        const [nameBefore, laneBefore] = [top(name), top(lane)];
+        scroller.scrollTop = 100;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        // The name travels with its lane…
+        expect(nameBefore - top(name)).toBe(100);
+        expect(laneBefore - top(lane)).toBe(100);
+        // …and the header and the rail's corner where they were.
+        expect(top('.p-scheduler-timeline-tier, .p-scheduler-timeline-header')).toBe(Math.round(scroller.getBoundingClientRect().top));
+        expect(top('[data-slot="scheduler-resource-area-header"]')).toBe(Math.round(scroller.getBoundingClientRect().top));
     });
 
     it('a resource group collapses, and its lane keeps counting what is under it', async () => {
