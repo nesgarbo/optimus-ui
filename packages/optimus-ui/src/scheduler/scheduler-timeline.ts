@@ -512,6 +512,12 @@ export class SchedulerTimelineView extends SchedulerViewBase {
 
         this.observer = new ResizeObserver(() => this.measure(host));
         this.observer.observe(host);
+        // The header row too: it is as wide as the columns, so it changes whenever a column does
+        // for a reason the viewport never sees — a new `timelineSlotWidth` bound after the first
+        // measure. Without it the window kept the first width and, a few hundred columns along,
+        // mounted columns a whole screen behind the scroll: an empty header and cut-off bars.
+        const header = host.querySelector('.p-scheduler-timeline-header');
+        if (header) this.observer.observe(header);
         this.destroyRef.onDestroy(() => {
             this.observer?.disconnect();
             this.observer = null;

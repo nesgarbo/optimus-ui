@@ -48,6 +48,7 @@ const EVENTS: SchedulerEvent[] = [
             [maxEventsPerCell]="2"
             [monthCount]="monthCount()"
             [yearCount]="yearCount()"
+            [timelineSlotWidth]="slotWidth()"
             [views]="allViews"
             [showMorePopover]="showMorePopover()"
             (moreClick)="more.push($event)"
@@ -101,6 +102,7 @@ class TestHost {
 
     readonly monthCount = signal(1);
     readonly yearCount = signal(1);
+    readonly slotWidth = signal<number | undefined>(undefined);
     readonly showMorePopover = signal(true);
     readonly density = signal<'comfortable' | 'compact'>('comfortable');
     readonly nowIndicator = signal(true);
@@ -264,6 +266,29 @@ describe('Scheduler', () => {
         await fixture.whenStable();
 
         expect(text('[data-slot="scheduler-title"]')).toEqual(['2029 - 2031']);
+    });
+
+    it('a slot width bound after the first measure moves the virtual window with the scroll', async () => {
+        host.view.set('timelineYear');
+        host.yearCount.set(30); // 360 columns: virtualized
+        host.slotWidth.set(96);
+        await fixture.whenStable();
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+
+        // The page narrows the columns once it knows its width, as one that fits a year does.
+        host.slotWidth.set(60);
+        await fixture.whenStable();
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+
+        const scroller = q('.p-scheduler-timeline-scroll')[0].nativeElement as HTMLElement;
+        const column = (q('[data-slot="scheduler-timeline-header-cell"]')[0].nativeElement as HTMLElement).getBoundingClientRect().width;
+        scroller.scrollLeft = 300 * column;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+
+        // The columns mounted are the ones on screen, not those 96-px columns would have put there.
+        const mounted = q('[data-slot="scheduler-timeline-header-cell"]').map((cell) => Number((cell.nativeElement as HTMLElement).dataset['colIndex']));
+        expect(mounted).toContain(300);
     });
 
     it('a single year keeps the year timeline as it was', async () => {
