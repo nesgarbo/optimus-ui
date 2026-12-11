@@ -1294,7 +1294,9 @@ export const style = /*css*/ `
         color: dt('scheduler.event.color');
         font-size: dt('scheduler.event.font.size');
         cursor: pointer;
-        overflow: hidden;
+        /* clip and not hidden: it clips the same, but hidden makes the bar a scroll container, and a
+           sticky label inside one sticks to the bar instead of to the axis that actually scrolls. */
+        overflow: clip;
         white-space: nowrap;
     }
 
@@ -1512,7 +1514,7 @@ export const style = /*css*/ `
     .p-scheduler:not([data-row-auto-height]) .p-scheduler-timeline-lane {
         min-block-size: var(--p-scheduler-timeline-row-height, dt('scheduler.timeline.row.height'));
         block-size: var(--p-scheduler-timeline-row-height, dt('scheduler.timeline.row.height'));
-        overflow: hidden;
+        overflow: clip; /* clip, as the event: hidden would trap a sticky label in the lane */
     }
 
     .p-scheduler:not([data-row-auto-height]) .p-scheduler-resource {
