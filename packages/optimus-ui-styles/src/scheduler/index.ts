@@ -1228,6 +1228,12 @@ export const style = /*css*/ `
         text-overflow: ellipsis;
     }
 
+    /* In a resource timeline the rail is stuck to the start of the same scroller: a label stuck at 0
+       sat behind it, and a band that began off screen showed no name. It sticks past the rail. */
+    .p-scheduler-timeline-resource .p-scheduler-timeline-tier-label {
+        inset-inline-start: dt('scheduler.resource.area.width');
+    }
+
     .p-scheduler-timeline-tier-cell + .p-scheduler-timeline-tier-cell {
         border-inline-start: 1px solid dt('scheduler.border.color');
     }

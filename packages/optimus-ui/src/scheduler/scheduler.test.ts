@@ -268,6 +268,28 @@ describe('Scheduler', () => {
         expect(text('[data-slot="scheduler-title"]')).toEqual(['2029 - 2031']);
     });
 
+    it('a band that began off screen keeps its name in view, past the rail of a resource timeline', async () => {
+        host.resources = [{ id: 'r1', name: 'Drum 1' }];
+        host.view.set('resourceTimelineYear');
+        host.yearCount.set(3);
+        host.slotWidth.set(60);
+        const root = q('p-scheduler-root')[0].nativeElement as HTMLElement;
+        // The test loads no theme: the rail's width is this token.
+        root.style.setProperty('--p-scheduler-resource-area-width', '200px');
+        await fixture.whenStable();
+
+        // The rail is stuck to the start of the same scroller as the bands: a band's name stuck at 0 sat behind it,
+        // and a year that began off screen showed none. It sticks where the rail ends.
+        const label = q('.p-scheduler-timeline-tier-label')[0].nativeElement as HTMLElement;
+        expect(getComputedStyle(label).position).toBe('sticky');
+        expect(getComputedStyle(label).insetInlineStart).toBe('200px');
+
+        // Without a rail (a plain timeline) it sticks to the start.
+        host.view.set('timelineYear');
+        await fixture.whenStable();
+        expect(getComputedStyle(q('.p-scheduler-timeline-tier-label')[0].nativeElement as HTMLElement).insetInlineStart).toBe('0px');
+    });
+
     it('a slot width bound after the first measure moves the virtual window with the scroll', async () => {
         host.view.set('timelineYear');
         host.yearCount.set(30); // 360 columns: virtualized
