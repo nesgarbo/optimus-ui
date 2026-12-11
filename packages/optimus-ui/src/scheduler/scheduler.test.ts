@@ -410,6 +410,8 @@ describe('Scheduler', () => {
         root.style.height = '400px';
         // The header's sticky offsets are this token times the band; the test loads no theme to give it.
         root.style.setProperty('--p-scheduler-timeline-header-height', '36px');
+        // One row height for names and lanes, as resourceRowHeight gives them (the bare tokens differ).
+        root.style.setProperty('--p-scheduler-timeline-row-height', '48px');
         await fixture.whenStable();
 
         // Rail and axis scroll together in the timeline, not in the content around it.
@@ -427,7 +429,13 @@ describe('Scheduler', () => {
         // The name travels with its lane…
         expect(nameBefore - top(name)).toBe(100);
         expect(laneBefore - top(lane)).toBe(100);
-        // …and the header and the rail's corner where they were.
+        // …and the header and the rail's corner where they were, all the way down: the boxes they stick in are as tall
+        // as the lanes, not as the window, and the rail still covers the last lane.
+        scroller.scrollTop = scroller.scrollHeight;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const rail = (q('[data-slot="scheduler-resource-area"]')[0].nativeElement as HTMLElement).getBoundingClientRect();
+        const lastLane = (q('[data-slot="scheduler-timeline-lane"]').at(-1)!.nativeElement as HTMLElement).getBoundingClientRect();
+        expect(rail.bottom).toBeGreaterThanOrEqual(lastLane.bottom - 1);
         expect(top('.p-scheduler-timeline-tier, .p-scheduler-timeline-header')).toBe(Math.round(scroller.getBoundingClientRect().top));
         expect(top('[data-slot="scheduler-resource-area-header"]')).toBe(Math.round(scroller.getBoundingClientRect().top));
     });

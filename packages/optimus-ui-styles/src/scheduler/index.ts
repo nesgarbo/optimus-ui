@@ -1112,7 +1112,11 @@ export const style = /*css*/ `
 
     /* The resource rail is sticky and NOT in a scroller of its own: two parallel scrollers have to
        be synchronised by hand and drift apart as soon as anything else moves the page. */
+    /* As tall as its rows (at least the window), not stretched to the window: a stretched rail ended
+       where the window did, and the lanes below showed through it. */
     .p-scheduler-resource-area {
+        align-self: flex-start;
+        min-block-size: 100%;
         position: sticky;
         inset-inline-start: 0;
         z-index: 2;
@@ -1176,6 +1180,8 @@ export const style = /*css*/ `
     /* The axis no longer scrolls: it is as wide as its columns, and the timeline around it scrolls. */
     .p-scheduler-timeline-scroll {
         flex: 1 0 auto;
+        align-self: flex-start;
+        min-block-size: 100%;
         min-inline-size: 0;
     }
 
