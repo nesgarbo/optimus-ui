@@ -1,1 +1,1 @@
-export * from './gantt.types';
+export * from './gantt.generated';
