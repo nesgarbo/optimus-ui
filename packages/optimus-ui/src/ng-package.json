@@ -6,6 +6,9 @@
         "entryFile": "public_api.ts"
     },
     "allowedNonPeerDependencies": [
+        "@codemirror/(commands|lang-json|language|lint|search|state|view)",
+        "@lezer/highlight",
+        "jsonc-parser",
         "@openng/optimus-ui-styled",
         "@openng/optimus-ui-utils",
         "@openng/optimus-ui-styles",
