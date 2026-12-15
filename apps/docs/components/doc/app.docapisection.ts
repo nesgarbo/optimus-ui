@@ -51,7 +51,7 @@ export class AppDocApiSection {
     }
 
     isInterface(module) {
-        return module && module.components && !Object.keys(module.components).length && Object.keys(module.interfaces).indexOf('interfaces') === -1;
+        return module && module.components && !Object.keys(module.components).length && Object.keys(module.interfaces || {}).indexOf('interfaces') === -1;
     }
 
     createDocs() {
@@ -64,6 +64,12 @@ export class AppDocApiSection {
             // Special case for StyleClass which is nested under "class" -> "style" -> "components"
             if (docName === 'StyleClass' && !module) {
                 module = APIDoc['class']?.style?.components[docName];
+            }
+
+            // Hyphenated modules (effects/background-beams) collide with the style-only module of the lowercased name
+            if (module && !Object.keys(module.components || {}).length && !module.props && !module.interfaces) {
+                const owner = Object.values(APIDoc).find((m: any) => m?.components?.[docName]);
+                if (owner) module = owner;
             }
 
             let newDoc = {

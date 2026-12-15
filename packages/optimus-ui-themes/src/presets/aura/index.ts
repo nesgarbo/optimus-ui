@@ -3,6 +3,62 @@ import type { AuraBaseDesignTokens } from './base/index.d';
 
 import accordion from '@openng/optimus-ui-themes/aura/accordion';
 import aiassistview from '@openng/optimus-ui-themes/aura/aiassistview';
+import animatedtimeline from '@openng/optimus-ui-themes/aura/animatedtimeline';
+import backgroundbeams from '@openng/optimus-ui-themes/aura/backgroundbeams';
+import bentogrid from '@openng/optimus-ui-themes/aura/bentogrid';
+import borderBeam from '@openng/optimus-ui-themes/aura/borderbeam';
+import circularText from '@openng/optimus-ui-themes/aura/circulartext';
+import connectionBeam from '@openng/optimus-ui-themes/aura/connectionbeam';
+import crypticText from '@openng/optimus-ui-themes/aura/cryptictext';
+import darkVeil from '@openng/optimus-ui-themes/aura/darkveil';
+import dotpattern from '@openng/optimus-ui-themes/aura/dotpattern';
+import dottedMap from '@openng/optimus-ui-themes/aura/dottedmap';
+import electricBorder from '@openng/optimus-ui-themes/aura/electricborder';
+import fade from '@openng/optimus-ui-themes/aura/fade';
+import faultyTerminal from '@openng/optimus-ui-themes/aura/faultyterminal';
+import flickeringgrid from '@openng/optimus-ui-themes/aura/flickeringgrid';
+import floodlight from '@openng/optimus-ui-themes/aura/floodlight';
+import fuzzyText from '@openng/optimus-ui-themes/aura/fuzzytext';
+import galaxy from '@openng/optimus-ui-themes/aura/galaxy';
+import glitchText from '@openng/optimus-ui-themes/aura/glitchtext';
+import globe from '@openng/optimus-ui-themes/aura/globe';
+import gradientText from '@openng/optimus-ui-themes/aura/gradienttext';
+import gridpattern from '@openng/optimus-ui-themes/aura/gridpattern';
+import gridscan from '@openng/optimus-ui-themes/aura/gridscan';
+import halo from '@openng/optimus-ui-themes/aura/halo';
+import highlighter from '@openng/optimus-ui-themes/aura/highlighter';
+import lamp from '@openng/optimus-ui-themes/aura/lamp';
+import lavaLamp from '@openng/optimus-ui-themes/aura/lavalamp';
+import lightfall from '@openng/optimus-ui-themes/aura/lightfall';
+import lightning from '@openng/optimus-ui-themes/aura/lightning';
+import lightRays from '@openng/optimus-ui-themes/aura/lightrays';
+import marquee from '@openng/optimus-ui-themes/aura/marquee';
+import meteors from '@openng/optimus-ui-themes/aura/meteors';
+import neonUnderline from '@openng/optimus-ui-themes/aura/neonunderline';
+import noise from '@openng/optimus-ui-themes/aura/noise';
+import numberTicker from '@openng/optimus-ui-themes/aura/numberticker';
+import orb from '@openng/optimus-ui-themes/aura/orb';
+import particles from '@openng/optimus-ui-themes/aura/particles';
+import retrogrid from '@openng/optimus-ui-themes/aura/retrogrid';
+import rippleeffect from '@openng/optimus-ui-themes/aura/rippleeffect';
+import scrollbar from '@openng/optimus-ui-themes/aura/scrollbar';
+import shineBorder from '@openng/optimus-ui-themes/aura/shineborder';
+import shinyText from '@openng/optimus-ui-themes/aura/shinytext';
+import silk from '@openng/optimus-ui-themes/aura/silk';
+import splitText from '@openng/optimus-ui-themes/aura/splittext';
+import spotlight from '@openng/optimus-ui-themes/aura/spotlight';
+import starrysky from '@openng/optimus-ui-themes/aura/starrysky';
+import steelBeams from '@openng/optimus-ui-themes/aura/steelbeams';
+import swapgrid from '@openng/optimus-ui-themes/aura/swapgrid';
+import themetoggle from '@openng/optimus-ui-themes/aura/themetoggle';
+import threeGlobe from '@openng/optimus-ui-themes/aura/threeglobe';
+import tracingbeam from '@openng/optimus-ui-themes/aura/tracingbeam';
+import typewriter from '@openng/optimus-ui-themes/aura/typewriter';
+import vortex from '@openng/optimus-ui-themes/aura/vortex';
+import wordMorph from '@openng/optimus-ui-themes/aura/wordmorph';
+import wordPullup from '@openng/optimus-ui-themes/aura/wordpullup';
+import wordRotation from '@openng/optimus-ui-themes/aura/wordrotation';
+import aurora from '@openng/optimus-ui-themes/aura/aurora';
 import autocomplete from '@openng/optimus-ui-themes/aura/autocomplete';
 import avatar from '@openng/optimus-ui-themes/aura/avatar';
 import badge from '@openng/optimus-ui-themes/aura/badge';
@@ -113,8 +169,64 @@ import virtualscroller from '@openng/optimus-ui-themes/aura/virtualscroller';
 export default {
     ...base,
     components: {
+        animatedtimeline,
+        backgroundbeams,
+        bentogrid,
+        borderBeam,
+        circularText,
+        connectionBeam,
+        crypticText,
+        darkVeil,
+        dotpattern,
+        dottedMap,
+        electricBorder,
+        fade,
+        faultyTerminal,
+        flickeringgrid,
+        floodlight,
+        fuzzyText,
+        galaxy,
+        glitchText,
+        globe,
+        gradientText,
+        gridpattern,
+        gridscan,
+        halo,
+        highlighter,
+        lamp,
+        lavaLamp,
+        lightfall,
+        lightning,
+        lightRays,
+        marquee,
+        meteors,
+        neonUnderline,
+        noise,
+        numberTicker,
+        orb,
+        particles,
+        retrogrid,
+        rippleeffect,
+        scrollbar,
+        shineBorder,
+        shinyText,
+        silk,
+        splitText,
+        spotlight,
+        starrysky,
+        steelBeams,
+        swapgrid,
+        themetoggle,
+        threeGlobe,
+        tracingbeam,
+        typewriter,
+        vortex,
+        wordMorph,
+        wordPullup,
+        wordRotation,
         accordion,
         aiassistview,
+        aurora,
         autocomplete,
         avatar,
         badge,

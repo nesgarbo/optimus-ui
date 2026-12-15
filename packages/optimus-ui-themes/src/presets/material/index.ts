@@ -2,6 +2,62 @@ import type { Preset } from '@openng/optimus-ui-themes/types';
 import type { MaterialBaseDesignTokens } from './base/index.d';
 
 import accordion from '@openng/optimus-ui-themes/material/accordion';
+import animatedtimeline from '@openng/optimus-ui-themes/material/animatedtimeline';
+import backgroundbeams from '@openng/optimus-ui-themes/material/backgroundbeams';
+import bentogrid from '@openng/optimus-ui-themes/material/bentogrid';
+import borderBeam from '@openng/optimus-ui-themes/material/borderbeam';
+import circularText from '@openng/optimus-ui-themes/material/circulartext';
+import connectionBeam from '@openng/optimus-ui-themes/material/connectionbeam';
+import crypticText from '@openng/optimus-ui-themes/material/cryptictext';
+import darkVeil from '@openng/optimus-ui-themes/material/darkveil';
+import dotpattern from '@openng/optimus-ui-themes/material/dotpattern';
+import dottedMap from '@openng/optimus-ui-themes/material/dottedmap';
+import electricBorder from '@openng/optimus-ui-themes/material/electricborder';
+import fade from '@openng/optimus-ui-themes/material/fade';
+import faultyTerminal from '@openng/optimus-ui-themes/material/faultyterminal';
+import flickeringgrid from '@openng/optimus-ui-themes/material/flickeringgrid';
+import floodlight from '@openng/optimus-ui-themes/material/floodlight';
+import fuzzyText from '@openng/optimus-ui-themes/material/fuzzytext';
+import galaxy from '@openng/optimus-ui-themes/material/galaxy';
+import glitchText from '@openng/optimus-ui-themes/material/glitchtext';
+import globe from '@openng/optimus-ui-themes/material/globe';
+import gradientText from '@openng/optimus-ui-themes/material/gradienttext';
+import gridpattern from '@openng/optimus-ui-themes/material/gridpattern';
+import gridscan from '@openng/optimus-ui-themes/material/gridscan';
+import halo from '@openng/optimus-ui-themes/material/halo';
+import highlighter from '@openng/optimus-ui-themes/material/highlighter';
+import lamp from '@openng/optimus-ui-themes/material/lamp';
+import lavaLamp from '@openng/optimus-ui-themes/material/lavalamp';
+import lightfall from '@openng/optimus-ui-themes/material/lightfall';
+import lightning from '@openng/optimus-ui-themes/material/lightning';
+import lightRays from '@openng/optimus-ui-themes/material/lightrays';
+import marquee from '@openng/optimus-ui-themes/material/marquee';
+import meteors from '@openng/optimus-ui-themes/material/meteors';
+import neonUnderline from '@openng/optimus-ui-themes/material/neonunderline';
+import noise from '@openng/optimus-ui-themes/material/noise';
+import numberTicker from '@openng/optimus-ui-themes/material/numberticker';
+import orb from '@openng/optimus-ui-themes/material/orb';
+import particles from '@openng/optimus-ui-themes/material/particles';
+import retrogrid from '@openng/optimus-ui-themes/material/retrogrid';
+import rippleeffect from '@openng/optimus-ui-themes/material/rippleeffect';
+import scrollbar from '@openng/optimus-ui-themes/material/scrollbar';
+import shineBorder from '@openng/optimus-ui-themes/material/shineborder';
+import shinyText from '@openng/optimus-ui-themes/material/shinytext';
+import silk from '@openng/optimus-ui-themes/material/silk';
+import splitText from '@openng/optimus-ui-themes/material/splittext';
+import spotlight from '@openng/optimus-ui-themes/material/spotlight';
+import starrysky from '@openng/optimus-ui-themes/material/starrysky';
+import steelBeams from '@openng/optimus-ui-themes/material/steelbeams';
+import swapgrid from '@openng/optimus-ui-themes/material/swapgrid';
+import themetoggle from '@openng/optimus-ui-themes/material/themetoggle';
+import threeGlobe from '@openng/optimus-ui-themes/material/threeglobe';
+import tracingbeam from '@openng/optimus-ui-themes/material/tracingbeam';
+import typewriter from '@openng/optimus-ui-themes/material/typewriter';
+import vortex from '@openng/optimus-ui-themes/material/vortex';
+import wordMorph from '@openng/optimus-ui-themes/material/wordmorph';
+import wordPullup from '@openng/optimus-ui-themes/material/wordpullup';
+import wordRotation from '@openng/optimus-ui-themes/material/wordrotation';
+import aurora from '@openng/optimus-ui-themes/material/aurora';
 import autocomplete from '@openng/optimus-ui-themes/material/autocomplete';
 import avatar from '@openng/optimus-ui-themes/material/avatar';
 import badge from '@openng/optimus-ui-themes/material/badge';
@@ -112,6 +168,61 @@ import virtualscroller from '@openng/optimus-ui-themes/material/virtualscroller'
 export default {
     ...base,
     components: {
+        animatedtimeline,
+        backgroundbeams,
+        bentogrid,
+        borderBeam,
+        circularText,
+        connectionBeam,
+        crypticText,
+        darkVeil,
+        dotpattern,
+        dottedMap,
+        electricBorder,
+        fade,
+        faultyTerminal,
+        flickeringgrid,
+        floodlight,
+        fuzzyText,
+        galaxy,
+        glitchText,
+        globe,
+        gradientText,
+        gridpattern,
+        gridscan,
+        halo,
+        highlighter,
+        lamp,
+        lavaLamp,
+        lightfall,
+        lightning,
+        lightRays,
+        marquee,
+        meteors,
+        neonUnderline,
+        noise,
+        numberTicker,
+        orb,
+        particles,
+        retrogrid,
+        rippleeffect,
+        scrollbar,
+        shineBorder,
+        shinyText,
+        silk,
+        splitText,
+        spotlight,
+        starrysky,
+        steelBeams,
+        swapgrid,
+        themetoggle,
+        threeGlobe,
+        tracingbeam,
+        typewriter,
+        vortex,
+        wordMorph,
+        wordPullup,
+        wordRotation,
         aiassistview,
         barcode,
         blockeditor,
@@ -130,6 +241,7 @@ export default {
         taskboard,
         editor,
         accordion,
+        aurora,
         autocomplete,
         avatar,
         badge,

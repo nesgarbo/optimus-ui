@@ -3,6 +3,62 @@ import type { LaraBaseDesignTokens } from './base/index.d';
 
 import accordion from '@openng/optimus-ui-themes/lara/accordion';
 import aiassistview from '@openng/optimus-ui-themes/lara/aiassistview';
+import animatedtimeline from '@openng/optimus-ui-themes/lara/animatedtimeline';
+import backgroundbeams from '@openng/optimus-ui-themes/lara/backgroundbeams';
+import bentogrid from '@openng/optimus-ui-themes/lara/bentogrid';
+import borderBeam from '@openng/optimus-ui-themes/lara/borderbeam';
+import circularText from '@openng/optimus-ui-themes/lara/circulartext';
+import connectionBeam from '@openng/optimus-ui-themes/lara/connectionbeam';
+import crypticText from '@openng/optimus-ui-themes/lara/cryptictext';
+import darkVeil from '@openng/optimus-ui-themes/lara/darkveil';
+import dotpattern from '@openng/optimus-ui-themes/lara/dotpattern';
+import dottedMap from '@openng/optimus-ui-themes/lara/dottedmap';
+import electricBorder from '@openng/optimus-ui-themes/lara/electricborder';
+import fade from '@openng/optimus-ui-themes/lara/fade';
+import faultyTerminal from '@openng/optimus-ui-themes/lara/faultyterminal';
+import flickeringgrid from '@openng/optimus-ui-themes/lara/flickeringgrid';
+import floodlight from '@openng/optimus-ui-themes/lara/floodlight';
+import fuzzyText from '@openng/optimus-ui-themes/lara/fuzzytext';
+import galaxy from '@openng/optimus-ui-themes/lara/galaxy';
+import glitchText from '@openng/optimus-ui-themes/lara/glitchtext';
+import globe from '@openng/optimus-ui-themes/lara/globe';
+import gradientText from '@openng/optimus-ui-themes/lara/gradienttext';
+import gridpattern from '@openng/optimus-ui-themes/lara/gridpattern';
+import gridscan from '@openng/optimus-ui-themes/lara/gridscan';
+import halo from '@openng/optimus-ui-themes/lara/halo';
+import highlighter from '@openng/optimus-ui-themes/lara/highlighter';
+import lamp from '@openng/optimus-ui-themes/lara/lamp';
+import lavaLamp from '@openng/optimus-ui-themes/lara/lavalamp';
+import lightfall from '@openng/optimus-ui-themes/lara/lightfall';
+import lightning from '@openng/optimus-ui-themes/lara/lightning';
+import lightRays from '@openng/optimus-ui-themes/lara/lightrays';
+import marquee from '@openng/optimus-ui-themes/lara/marquee';
+import meteors from '@openng/optimus-ui-themes/lara/meteors';
+import neonUnderline from '@openng/optimus-ui-themes/lara/neonunderline';
+import noise from '@openng/optimus-ui-themes/lara/noise';
+import numberTicker from '@openng/optimus-ui-themes/lara/numberticker';
+import orb from '@openng/optimus-ui-themes/lara/orb';
+import particles from '@openng/optimus-ui-themes/lara/particles';
+import retrogrid from '@openng/optimus-ui-themes/lara/retrogrid';
+import rippleeffect from '@openng/optimus-ui-themes/lara/rippleeffect';
+import scrollbar from '@openng/optimus-ui-themes/lara/scrollbar';
+import shineBorder from '@openng/optimus-ui-themes/lara/shineborder';
+import shinyText from '@openng/optimus-ui-themes/lara/shinytext';
+import silk from '@openng/optimus-ui-themes/lara/silk';
+import splitText from '@openng/optimus-ui-themes/lara/splittext';
+import spotlight from '@openng/optimus-ui-themes/lara/spotlight';
+import starrysky from '@openng/optimus-ui-themes/lara/starrysky';
+import steelBeams from '@openng/optimus-ui-themes/lara/steelbeams';
+import swapgrid from '@openng/optimus-ui-themes/lara/swapgrid';
+import themetoggle from '@openng/optimus-ui-themes/lara/themetoggle';
+import threeGlobe from '@openng/optimus-ui-themes/lara/threeglobe';
+import tracingbeam from '@openng/optimus-ui-themes/lara/tracingbeam';
+import typewriter from '@openng/optimus-ui-themes/lara/typewriter';
+import vortex from '@openng/optimus-ui-themes/lara/vortex';
+import wordMorph from '@openng/optimus-ui-themes/lara/wordmorph';
+import wordPullup from '@openng/optimus-ui-themes/lara/wordpullup';
+import wordRotation from '@openng/optimus-ui-themes/lara/wordrotation';
+import aurora from '@openng/optimus-ui-themes/lara/aurora';
 import autocomplete from '@openng/optimus-ui-themes/lara/autocomplete';
 import avatar from '@openng/optimus-ui-themes/lara/avatar';
 import badge from '@openng/optimus-ui-themes/lara/badge';
@@ -112,8 +168,64 @@ import virtualscroller from '@openng/optimus-ui-themes/lara/virtualscroller';
 export default {
     ...base,
     components: {
+        animatedtimeline,
+        backgroundbeams,
+        bentogrid,
+        borderBeam,
+        circularText,
+        connectionBeam,
+        crypticText,
+        darkVeil,
+        dotpattern,
+        dottedMap,
+        electricBorder,
+        fade,
+        faultyTerminal,
+        flickeringgrid,
+        floodlight,
+        fuzzyText,
+        galaxy,
+        glitchText,
+        globe,
+        gradientText,
+        gridpattern,
+        gridscan,
+        halo,
+        highlighter,
+        lamp,
+        lavaLamp,
+        lightfall,
+        lightning,
+        lightRays,
+        marquee,
+        meteors,
+        neonUnderline,
+        noise,
+        numberTicker,
+        orb,
+        particles,
+        retrogrid,
+        rippleeffect,
+        scrollbar,
+        shineBorder,
+        shinyText,
+        silk,
+        splitText,
+        spotlight,
+        starrysky,
+        steelBeams,
+        swapgrid,
+        themetoggle,
+        threeGlobe,
+        tracingbeam,
+        typewriter,
+        vortex,
+        wordMorph,
+        wordPullup,
+        wordRotation,
         accordion,
         aiassistview,
+        aurora,
         autocomplete,
         avatar,
         badge,

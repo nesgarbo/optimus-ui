@@ -16,7 +16,7 @@ export function collectDocs({ docsDir, pagesDir, demosPath }) {
     const guideNames = new Set(guides.map((page) => page.route.split('/').pop()));
     const components = getAllComponents()
         .filter((comp) => !guideNames.has(comp.name))
-        .map((comp) => ({ ...comp, route: COMPONENT_ROUTE_MAP[comp.name] ?? comp.name }));
+        .map((comp) => ({ ...comp, route: comp.route ?? COMPONENT_ROUTE_MAP[comp.name] ?? comp.name }));
 
     return { components, guides };
 }
@@ -32,6 +32,10 @@ let demosData = null;
 const COMPONENT_ROUTE_MAP = {
     scroller: 'virtualscroller'
 };
+
+// Folders holding one sub folder per component (doc/effects/aurora, pages/effects/aurora, route effects/aurora).
+// Keep in sync with GROUP_DIRS in scripts/build-demo-code.mjs.
+const GROUP_DIRS = ['effects'];
 
 // Guide/documentation pages configuration
 // Maps route paths to their doc directories and metadata
@@ -226,7 +230,8 @@ function getCodeExamplesFromDemos(componentName, sectionId) {
 
     // Try different selector patterns
     const hyphenated = toHyphenatedName(componentName);
-    const selectors = [`${componentName}-${sectionId}-demo`, `${hyphenated}-${sectionId}-demo`];
+    // Grouped components (effects/animated-timeline) are keyed without hyphens, see build-demo-code.mjs
+    const selectors = [`${componentName}-${sectionId}-demo`, `${hyphenated}-${sectionId}-demo`, `${componentName.replace(/-/g, '')}-${sectionId}-demo`];
 
     for (const selector of selectors) {
         const demo = demosData.demos[selector];
@@ -333,8 +338,8 @@ function getCodeExamplesBySelector(selector) {
 /**
  * Get component metadata from page file
  */
-function getComponentMetadata(componentName) {
-    const pagePath = path.join(PAGES_DIR, componentName, 'index.ts');
+function getComponentMetadata(componentName, group) {
+    const pagePath = path.join(PAGES_DIR, ...(group ? [group] : []), componentName, 'index.ts');
 
     if (!fs.existsSync(pagePath)) {
         return null;
@@ -435,8 +440,8 @@ function readNestedSections(componentDir) {
 /**
  * Process a component directory
  */
-function processComponent(componentName, componentDir) {
-    const metadata = getComponentMetadata(componentName);
+function processComponent(componentName, componentDir, group) {
+    const metadata = getComponentMetadata(componentName, group);
 
     if (!metadata) {
         return null;
@@ -448,6 +453,7 @@ function processComponent(componentName, componentDir) {
         description: metadata.description,
         apiComponents: metadata.apiComponents,
         themeDocs: metadata.themeDocs,
+        ...(group ? { route: `${group}/${componentName}` } : {}),
         sections: []
     };
 
@@ -550,6 +556,19 @@ function getAllComponents() {
         const stat = fs.statSync(componentDir);
 
         if (!stat.isDirectory() || excludeDirs.includes(entry)) continue;
+
+        if (GROUP_DIRS.includes(entry)) {
+            for (const sub of fs.readdirSync(componentDir)) {
+                const subDir = path.join(componentDir, sub);
+                if (!fs.statSync(subDir).isDirectory()) continue;
+                const grouped = processComponent(sub.toLowerCase(), subDir, entry);
+                if (grouped && grouped.sections.length > 0) {
+                    if (components.some((c) => c.name === grouped.name)) console.warn(`   Warning: ${entry}/${sub} has the same name as another page, its llms file is overwritten`);
+                    components.push(grouped);
+                }
+            }
+            continue;
+        }
 
         // Folder names are not always lowercase (doc/Image), page folders and routes are
         const component = processComponent(entry.toLowerCase(), componentDir);

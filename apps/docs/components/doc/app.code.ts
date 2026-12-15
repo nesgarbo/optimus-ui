@@ -87,7 +87,10 @@ export class AppCode {
             while (el) {
                 const tagName = el.tagName?.toLowerCase();
                 if (tagName && (tagName.endsWith('-doc') || tagName.endsWith('-demo'))) {
-                    const component = this.route.snapshot.url[0]?.path || this.route.parent?.snapshot.url[0]?.path || '';
+                    // Grouped pages (effects/aurora) have the group as first segment: the component is the next one,
+                    // without hyphens, to match the keys build-demo-code.mjs writes.
+                    const segments = (this.route.snapshot.url.length ? this.route.snapshot.url : (this.route.parent?.snapshot.url ?? [])).map((u) => u.path);
+                    const component = segments[0] === 'effects' ? (segments[1] ?? '').replace(/-/g, '') : (segments[0] ?? '');
                     const section = tagName.replace('-doc', '').replace('-demo', '');
                     if (component && section) {
                         return `${component}-${section}-demo`;

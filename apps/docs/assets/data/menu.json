@@ -632,6 +632,316 @@
                             "routerLink": "/overlay"
                         }
                     ]
+                },
+                {
+                    "name": "Effects",
+                    "children": [
+                        {
+                            "name": "Backgrounds",
+                            "children": [
+                                {
+                                    "name": "Aurora",
+                                    "routerLink": "/effects/aurora",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Silk",
+                                    "routerLink": "/effects/silk",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Orb",
+                                    "routerLink": "/effects/orb",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Lightning",
+                                    "routerLink": "/effects/lightning",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Galaxy",
+                                    "routerLink": "/effects/galaxy",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Lava Lamp",
+                                    "routerLink": "/effects/lava-lamp",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Dark Veil",
+                                    "routerLink": "/effects/dark-veil",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Light Rays",
+                                    "routerLink": "/effects/light-rays",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Floodlight",
+                                    "routerLink": "/effects/floodlight",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Vortex",
+                                    "routerLink": "/effects/vortex",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Noise",
+                                    "routerLink": "/effects/noise",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Faulty Terminal",
+                                    "routerLink": "/effects/faulty-terminal",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Grid Scan",
+                                    "routerLink": "/effects/gridscan",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Lightfall",
+                                    "routerLink": "/effects/lightfall",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Halo",
+                                    "routerLink": "/effects/halo",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Starry Sky",
+                                    "routerLink": "/effects/starry-sky",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Particles",
+                                    "routerLink": "/effects/particles",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Meteors",
+                                    "routerLink": "/effects/meteors",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Dot Pattern",
+                                    "routerLink": "/effects/dotpattern",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Grid Pattern",
+                                    "routerLink": "/effects/gridpattern",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Flickering Grid",
+                                    "routerLink": "/effects/flickering-grid",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Ripple",
+                                    "routerLink": "/effects/ripple",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Retro Grid",
+                                    "routerLink": "/effects/retro-grid",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Background Beams",
+                                    "routerLink": "/effects/background-beams",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Spotlight",
+                                    "routerLink": "/effects/spotlight",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Lamp",
+                                    "routerLink": "/effects/lamp",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Steel Beams",
+                                    "routerLink": "/effects/steel-beams",
+                                    "badge": "New"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Text",
+                            "children": [
+                                {
+                                    "name": "Typewriter",
+                                    "routerLink": "/effects/typewriter",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Gradient Text",
+                                    "routerLink": "/effects/gradient-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Shiny Text",
+                                    "routerLink": "/effects/shiny-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Cryptic Text",
+                                    "routerLink": "/effects/cryptic-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Word Morph",
+                                    "routerLink": "/effects/word-morph",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Word Pullup",
+                                    "routerLink": "/effects/word-pullup",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Word Rotation",
+                                    "routerLink": "/effects/word-rotation",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Split Text",
+                                    "routerLink": "/effects/split-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Fuzzy Text",
+                                    "routerLink": "/effects/fuzzy-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Glitch Text",
+                                    "routerLink": "/effects/glitch-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Circular Text",
+                                    "routerLink": "/effects/circular-text",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Highlighter",
+                                    "routerLink": "/effects/highlighter",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Number Ticker",
+                                    "routerLink": "/effects/number-ticker",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Neon Underline",
+                                    "routerLink": "/effects/neon-underline",
+                                    "badge": "New"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Borders and Beams",
+                            "children": [
+                                {
+                                    "name": "Border Beam",
+                                    "routerLink": "/effects/border-beam",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Shine Border",
+                                    "routerLink": "/effects/shine-border",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Electric Border",
+                                    "routerLink": "/effects/electric-border",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Connection Beam",
+                                    "routerLink": "/effects/connection-beam",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Fade",
+                                    "routerLink": "/effects/fade",
+                                    "badge": "New"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Globe and Map",
+                            "children": [
+                                {
+                                    "name": "Globe",
+                                    "routerLink": "/effects/globe",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Three Globe",
+                                    "routerLink": "/effects/three-globe",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Dotted Map",
+                                    "routerLink": "/effects/dotted-map",
+                                    "badge": "New"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Layout and Interaction",
+                            "children": [
+                                {
+                                    "name": "Marquee",
+                                    "routerLink": "/effects/marquee",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Scrollbar",
+                                    "routerLink": "/effects/scrollbar",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Tracing Beam",
+                                    "routerLink": "/effects/tracing-beam",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Animated Timeline",
+                                    "routerLink": "/effects/animated-timeline",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Bento Grid",
+                                    "routerLink": "/effects/bento-grid",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Swap Grid",
+                                    "routerLink": "/effects/swap-grid",
+                                    "badge": "New"
+                                },
+                                {
+                                    "name": "Theme Toggle",
+                                    "routerLink": "/effects/theme-toggle",
+                                    "badge": "New"
+                                }
+                            ]
+                        }
+                    ]
                 }
             ]
         },

@@ -44,7 +44,10 @@ export const getPTOptions = (name) => {
 
     const lookupName = componentMapping[name.toLowerCase()] || name.toLowerCase();
 
-    const componentTypes = APIDoc[lookupName]?.types;
+    const ptTypeName = `${passthroughName}passthroughoptions`.toLowerCase();
+    const hasPtType = (m) => m?.types?.interfaces?.values?.some((t) => t.name.toLowerCase() === ptTypeName);
+    // Sub-components and hyphenated modules (effects/border-beam) keep their types under another module key
+    const componentTypes = (hasPtType(APIDoc[lookupName]) ? APIDoc[lookupName] : (Object.values(APIDoc).find(hasPtType) ?? APIDoc[lookupName]))?.types;
 
     const passThrough = componentTypes.interfaces.values.find((t) => t.name.toLowerCase() === `${passthroughName}passthroughoptions`.toLowerCase());
 

@@ -12,12 +12,17 @@ export interface TokenMetaData {
 export interface Tokens {
     accordion: TokenMetaData;
     aiassistview: TokenMetaData;
+    animatedtimeline: TokenMetaData;
+    aurora: TokenMetaData;
     autocomplete: TokenMetaData;
     avatar: TokenMetaData;
+    backgroundbeams: TokenMetaData;
     badge: TokenMetaData;
     barcode: TokenMetaData;
+    bentogrid: TokenMetaData;
     blockeditor: TokenMetaData;
     blockui: TokenMetaData;
+    borderbeam: TokenMetaData;
     breadcrumb: TokenMetaData;
     button: TokenMetaData;
     card: TokenMetaData;
@@ -26,11 +31,15 @@ export interface Tokens {
     charts: TokenMetaData;
     checkbox: TokenMetaData;
     chip: TokenMetaData;
+    circulartext: TokenMetaData;
     colorpicker: TokenMetaData;
     confirmdialog: TokenMetaData;
     confirmpopup: TokenMetaData;
+    connectionbeam: TokenMetaData;
     contextmenu: TokenMetaData;
     cropper: TokenMetaData;
+    cryptictext: TokenMetaData;
+    darkveil: TokenMetaData;
     dashboardlayout: TokenMetaData;
     datagrid: TokenMetaData;
     datatable: TokenMetaData;
@@ -40,14 +49,30 @@ export interface Tokens {
     dialog: TokenMetaData;
     divider: TokenMetaData;
     dock: TokenMetaData;
+    dotpattern: TokenMetaData;
+    dottedmap: TokenMetaData;
     drawer: TokenMetaData;
     editor: TokenMetaData;
+    electricborder: TokenMetaData;
+    fade: TokenMetaData;
+    faultyterminal: TokenMetaData;
     fieldset: TokenMetaData;
     fileupload: TokenMetaData;
+    flickeringgrid: TokenMetaData;
     floatlabel: TokenMetaData;
+    floodlight: TokenMetaData;
+    fuzzytext: TokenMetaData;
+    galaxy: TokenMetaData;
     galleria: TokenMetaData;
     gantt: TokenMetaData;
     gauge: TokenMetaData;
+    glitchtext: TokenMetaData;
+    globe: TokenMetaData;
+    gradienttext: TokenMetaData;
+    gridpattern: TokenMetaData;
+    gridscan: TokenMetaData;
+    halo: TokenMetaData;
+    highlighter: TokenMetaData;
     iconfield: TokenMetaData;
     iftalabel: TokenMetaData;
     image: TokenMetaData;
@@ -61,21 +86,33 @@ export interface Tokens {
     inputotp: TokenMetaData;
     inputtext: TokenMetaData;
     knob: TokenMetaData;
+    lamp: TokenMetaData;
+    lavalamp: TokenMetaData;
+    lightfall: TokenMetaData;
+    lightning: TokenMetaData;
+    lightrays: TokenMetaData;
     listbox: TokenMetaData;
     map: TokenMetaData;
+    marquee: TokenMetaData;
     megamenu: TokenMetaData;
     mention: TokenMetaData;
     menu: TokenMetaData;
     menubar: TokenMetaData;
     message: TokenMetaData;
+    meteors: TokenMetaData;
     metergroup: TokenMetaData;
     multiselect: TokenMetaData;
+    neonunderline: TokenMetaData;
+    noise: TokenMetaData;
+    numberticker: TokenMetaData;
+    orb: TokenMetaData;
     orderlist: TokenMetaData;
     organizationchart: TokenMetaData;
     overlaybadge: TokenMetaData;
     paginator: TokenMetaData;
     panel: TokenMetaData;
     panelmenu: TokenMetaData;
+    particles: TokenMetaData;
     password: TokenMetaData;
     pdfeditor: TokenMetaData;
     picklist: TokenMetaData;
@@ -85,20 +122,31 @@ export interface Tokens {
     querybuilder: TokenMetaData;
     radiobutton: TokenMetaData;
     rating: TokenMetaData;
+    retrogrid: TokenMetaData;
     ripple: TokenMetaData;
+    rippleeffect: TokenMetaData;
     scheduler: TokenMetaData;
+    scrollbar: TokenMetaData;
     scrollpanel: TokenMetaData;
     select: TokenMetaData;
     selectbutton: TokenMetaData;
+    shineborder: TokenMetaData;
+    shinytext: TokenMetaData;
     signature: TokenMetaData;
+    silk: TokenMetaData;
     skeleton: TokenMetaData;
     slider: TokenMetaData;
     speeddial: TokenMetaData;
     splitbutton: TokenMetaData;
     splitter: TokenMetaData;
+    splittext: TokenMetaData;
+    spotlight: TokenMetaData;
     spreadsheet: TokenMetaData;
+    starrysky: TokenMetaData;
+    steelbeams: TokenMetaData;
     stepper: TokenMetaData;
     steps: TokenMetaData;
+    swapgrid: TokenMetaData;
     tabmenu: TokenMetaData;
     tabs: TokenMetaData;
     tabview: TokenMetaData;
@@ -106,6 +154,8 @@ export interface Tokens {
     taskboard: TokenMetaData;
     terminal: TokenMetaData;
     textarea: TokenMetaData;
+    themetoggle: TokenMetaData;
+    threeglobe: TokenMetaData;
     tieredmenu: TokenMetaData;
     timeline: TokenMetaData;
     toast: TokenMetaData;
@@ -113,10 +163,16 @@ export interface Tokens {
     toggleswitch: TokenMetaData;
     toolbar: TokenMetaData;
     tooltip: TokenMetaData;
+    tracingbeam: TokenMetaData;
     tree: TokenMetaData;
     treeselect: TokenMetaData;
     treetable: TokenMetaData;
+    typewriter: TokenMetaData;
     virtualscroller: TokenMetaData;
+    vortex: TokenMetaData;
+    wordmorph: TokenMetaData;
+    wordpullup: TokenMetaData;
+    wordrotation: TokenMetaData;
 }
 
 export default {
@@ -784,6 +840,94 @@ export default {
             }
         ]
     },
+    animatedtimeline: {
+        description: 'AnimatedTimeline Design Tokens',
+        tokens: [
+            {
+                name: 'animatedtimeline.root.gap',
+                token: 'animatedtimeline.gap',
+                variable: '--p-animatedtimeline-gap',
+                description: 'Vertical gap between entries'
+            },
+            {
+                name: 'animatedtimeline.root.stickyTop',
+                token: 'animatedtimeline.stickyTop',
+                variable: '--p-animatedtimeline-sticky-top',
+                description: 'Offset from the top where entry titles stick'
+            },
+            {
+                name: 'animatedtimeline.gradient.start',
+                token: 'animatedtimeline.gradient.start',
+                variable: '--p-animatedtimeline-gradient-start',
+                description: 'Fill color at the head of the line'
+            },
+            {
+                name: 'animatedtimeline.gradient.end',
+                token: 'animatedtimeline.gradient.end',
+                variable: '--p-animatedtimeline-gradient-end',
+                description: 'Fill color at the tail of the line'
+            },
+            {
+                name: 'animatedtimeline.path.color',
+                token: 'animatedtimeline.path.color',
+                variable: '--p-animatedtimeline-path-color',
+                description: 'Color of the unfilled line'
+            },
+            {
+                name: 'animatedtimeline.circle.background',
+                token: 'animatedtimeline.circle.background',
+                variable: '--p-animatedtimeline-circle-background',
+                description: 'Background of the entry marker'
+            },
+            {
+                name: 'animatedtimeline.title.fontSize',
+                token: 'animatedtimeline.title.fontSize',
+                variable: '--p-animatedtimeline-title-font-size',
+                description: 'Font size of the entry title'
+            },
+            {
+                name: 'animatedtimeline.title.fontWeight',
+                token: 'animatedtimeline.title.fontWeight',
+                variable: '--p-animatedtimeline-title-font-weight',
+                description: 'Font weight of the entry title'
+            }
+        ]
+    },
+    aurora: {
+        description: 'Aurora Design Tokens',
+        tokens: [
+            {
+                name: 'aurora.root.background',
+                token: 'aurora.background',
+                variable: '--p-aurora-background',
+                description: 'Background of the element the aurora is drawn on'
+            },
+            {
+                name: 'aurora.root.color',
+                token: 'aurora.color',
+                variable: '--p-aurora-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'aurora.bands.first',
+                token: 'aurora.bands.first',
+                variable: '--p-aurora-bands-first',
+                description: 'First gradient color'
+            },
+            {
+                name: 'aurora.bands.second',
+                token: 'aurora.bands.second',
+                variable: '--p-aurora-bands-second',
+                description: 'Second gradient color'
+            },
+            {
+                name: 'aurora.bands.third',
+                token: 'aurora.bands.third',
+                variable: '--p-aurora-bands-third',
+                description: 'Third gradient color'
+            }
+        ]
+    },
     autocomplete: {
         description: 'AutoComplete Design Tokens',
         tokens: [
@@ -1298,6 +1442,41 @@ export default {
             }
         ]
     },
+    backgroundbeams: {
+        description: 'Background Beams Design Tokens',
+        tokens: [
+            {
+                name: 'backgroundbeams.root.background',
+                token: 'backgroundbeams.background',
+                variable: '--p-backgroundbeams-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'backgroundbeams.beam.color',
+                token: 'backgroundbeams.beam.color',
+                variable: '--p-backgroundbeams-beam-color',
+                description: 'Color of the base lines'
+            },
+            {
+                name: 'backgroundbeams.pulse.first',
+                token: 'backgroundbeams.pulse.first',
+                variable: '--p-backgroundbeams-pulse-first',
+                description: 'Transparent start color of the light pulses'
+            },
+            {
+                name: 'backgroundbeams.pulse.second',
+                token: 'backgroundbeams.pulse.second',
+                variable: '--p-backgroundbeams-pulse-second',
+                description: 'Middle color of the light pulses'
+            },
+            {
+                name: 'backgroundbeams.pulse.third',
+                token: 'backgroundbeams.pulse.third',
+                variable: '--p-backgroundbeams-pulse-third',
+                description: 'End color of the light pulses'
+            }
+        ]
+    },
     badge: {
         description: 'Badge Design Tokens',
         tokens: [
@@ -1497,6 +1676,47 @@ export default {
                 token: 'barcode.invalid.border.color',
                 variable: '--p-barcode-invalid-border-color',
                 description: 'Outline color of the box while the value cannot be written'
+            }
+        ]
+    },
+    bentogrid: {
+        description: 'BentoGrid Design Tokens',
+        tokens: [
+            {
+                name: 'bentogrid.root.gap',
+                token: 'bentogrid.gap',
+                variable: '--p-bentogrid-gap',
+                description: 'Gap between tiles'
+            },
+            {
+                name: 'bentogrid.root.rowHeight',
+                token: 'bentogrid.rowHeight',
+                variable: '--p-bentogrid-row-height',
+                description: 'Height of one grid row'
+            },
+            {
+                name: 'bentogrid.item.background',
+                token: 'bentogrid.item.background',
+                variable: '--p-bentogrid-item-background',
+                description: 'Background of a tile'
+            },
+            {
+                name: 'bentogrid.item.borderColor',
+                token: 'bentogrid.item.borderColor',
+                variable: '--p-bentogrid-item-border-color',
+                description: 'Border color of a tile'
+            },
+            {
+                name: 'bentogrid.item.borderRadius',
+                token: 'bentogrid.item.borderRadius',
+                variable: '--p-bentogrid-item-border-radius',
+                description: 'Corner radius of a tile'
+            },
+            {
+                name: 'bentogrid.item.shadowColor',
+                token: 'bentogrid.item.shadowColor',
+                variable: '--p-bentogrid-item-shadow-color',
+                description: 'Color of the inner shadow of a tile'
             }
         ]
     },
@@ -2107,6 +2327,47 @@ export default {
                 token: 'blockui.border.radius',
                 variable: '--p-blockui-border-radius',
                 description: 'Border radius of root'
+            }
+        ]
+    },
+    borderbeam: {
+        description: 'Border Beam Design Tokens',
+        tokens: [
+            {
+                name: 'borderbeam.root.borderRadius',
+                token: 'borderBeam.borderRadius',
+                variable: '--p-border-beam-border-radius',
+                description: 'Corner radius of the element'
+            },
+            {
+                name: 'borderbeam.root.borderColor',
+                token: 'borderBeam.borderColor',
+                variable: '--p-border-beam-border-color',
+                description: 'Static border color under the beam'
+            },
+            {
+                name: 'borderbeam.root.duration',
+                token: 'borderBeam.duration',
+                variable: '--p-border-beam-duration',
+                description: 'Duration of one lap'
+            },
+            {
+                name: 'borderbeam.root.size',
+                token: 'borderBeam.size',
+                variable: '--p-border-beam-size',
+                description: 'Size of the beam box'
+            },
+            {
+                name: 'borderbeam.gradient.from',
+                token: 'borderBeam.gradient.from',
+                variable: '--p-border-beam-gradient-from',
+                description: 'Beam gradient start color'
+            },
+            {
+                name: 'borderbeam.gradient.to',
+                token: 'borderBeam.gradient.to',
+                variable: '--p-border-beam-gradient-to',
+                description: 'Beam gradient end color'
             }
         ]
     },
@@ -4454,6 +4715,17 @@ export default {
             }
         ]
     },
+    circulartext: {
+        description: 'CircularText Design Tokens',
+        tokens: [
+            {
+                name: 'circulartext.root.color',
+                token: 'circularText.color',
+                variable: '--p-circular-text-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
     colorpicker: {
         description: 'ColorPicker Design Tokens',
         tokens: [
@@ -4646,6 +4918,35 @@ export default {
                 token: 'confirmpopup.footer.padding',
                 variable: '--p-confirmpopup-footer-padding',
                 description: 'Padding of footer'
+            }
+        ]
+    },
+    connectionbeam: {
+        description: 'Connection Beam Design Tokens',
+        tokens: [
+            {
+                name: 'connectionbeam.root.pathColor',
+                token: 'connectionBeam.pathColor',
+                variable: '--p-connection-beam-path-color',
+                description: 'Color of the static path'
+            },
+            {
+                name: 'connectionbeam.root.pathOpacity',
+                token: 'connectionBeam.pathOpacity',
+                variable: '--p-connection-beam-path-opacity',
+                description: 'Opacity of the static path'
+            },
+            {
+                name: 'connectionbeam.gradient.start',
+                token: 'connectionBeam.gradient.start',
+                variable: '--p-connection-beam-gradient-start',
+                description: 'Gradient start color'
+            },
+            {
+                name: 'connectionbeam.gradient.stop',
+                token: 'connectionBeam.gradient.stop',
+                variable: '--p-connection-beam-gradient-stop',
+                description: 'Gradient end color'
             }
         ]
     },
@@ -4848,6 +5149,34 @@ export default {
                 token: 'cropper.invalid.border.color',
                 variable: '--p-cropper-invalid-border-color',
                 description: 'Border color of root while invalid'
+            }
+        ]
+    },
+    cryptictext: {
+        description: 'CrypticText Design Tokens',
+        tokens: [
+            {
+                name: 'cryptictext.root.color',
+                token: 'crypticText.color',
+                variable: '--p-cryptic-text-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
+    darkveil: {
+        description: 'Dark Veil Design Tokens',
+        tokens: [
+            {
+                name: 'darkveil.root.background',
+                token: 'darkVeil.background',
+                variable: '--p-dark-veil-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'darkveil.root.color',
+                token: 'darkVeil.color',
+                variable: '--p-dark-veil-color',
+                description: 'Color of the projected content'
             }
         ]
     },
@@ -7087,6 +7416,64 @@ export default {
             }
         ]
     },
+    dotpattern: {
+        description: 'Dot Pattern Design Tokens',
+        tokens: [
+            {
+                name: 'dotpattern.root.background',
+                token: 'dotpattern.background',
+                variable: '--p-dotpattern-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'dotpattern.dot.color',
+                token: 'dotpattern.dot.color',
+                variable: '--p-dotpattern-dot-color',
+                description: 'Color of the dots'
+            },
+            {
+                name: 'dotpattern.dot.gap',
+                token: 'dotpattern.dot.gap',
+                variable: '--p-dotpattern-dot-gap',
+                description: 'Distance between dots'
+            },
+            {
+                name: 'dotpattern.dot.radius',
+                token: 'dotpattern.dot.radius',
+                variable: '--p-dotpattern-dot-radius',
+                description: 'Radius of a dot'
+            },
+            {
+                name: 'dotpattern.fade.radius',
+                token: 'dotpattern.fade.radius',
+                variable: '--p-dotpattern-fade-radius',
+                description: 'Radius of the central area where dots are visible'
+            }
+        ]
+    },
+    dottedmap: {
+        description: 'Dotted Map Design Tokens',
+        tokens: [
+            {
+                name: 'dottedmap.root.lineColor',
+                token: 'dottedMap.lineColor',
+                variable: '--p-dotted-map-line-color',
+                description: 'Color of the connection lines'
+            },
+            {
+                name: 'dottedmap.root.mapColor',
+                token: 'dottedMap.mapColor',
+                variable: '--p-dotted-map-map-color',
+                description: 'Color of the land dots'
+            },
+            {
+                name: 'dottedmap.root.background',
+                token: 'dottedMap.background',
+                variable: '--p-dotted-map-background',
+                description: 'Fill behind the map'
+            }
+        ]
+    },
     drawer: {
         description: 'Drawer Design Tokens',
         tokens: [
@@ -7304,6 +7691,63 @@ export default {
                 token: 'editor.focus.ring.offset',
                 variable: '--p-editor-focus-ring-offset',
                 description: 'Offset of the focus ring'
+            }
+        ]
+    },
+    electricborder: {
+        description: 'Electric Border Design Tokens',
+        tokens: [
+            {
+                name: 'electricborder.root.color',
+                token: 'electricBorder.color',
+                variable: '--p-electric-border-color',
+                description: 'Border and glow color'
+            },
+            {
+                name: 'electricborder.root.borderWidth',
+                token: 'electricBorder.borderWidth',
+                variable: '--p-electric-border-border-width',
+                description: 'Border width'
+            }
+        ]
+    },
+    fade: {
+        description: 'Fade Design Tokens',
+        tokens: [
+            {
+                name: 'fade.root.duration',
+                token: 'fade.duration',
+                variable: '--p-fade-duration',
+                description: 'Transition duration'
+            },
+            {
+                name: 'fade.root.easing',
+                token: 'fade.easing',
+                variable: '--p-fade-easing',
+                description: 'Transition timing function'
+            }
+        ]
+    },
+    faultyterminal: {
+        description: 'Faulty Terminal Design Tokens',
+        tokens: [
+            {
+                name: 'faultyterminal.root.background',
+                token: 'faultyTerminal.background',
+                variable: '--p-faulty-terminal-background',
+                description: 'Background of the screen'
+            },
+            {
+                name: 'faultyterminal.root.color',
+                token: 'faultyTerminal.color',
+                variable: '--p-faulty-terminal-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'faultyterminal.screen.tint',
+                token: 'faultyTerminal.screen.tint',
+                variable: '--p-faulty-terminal-screen-tint',
+                description: 'Color of the digits'
             }
         ]
     },
@@ -7593,6 +8037,23 @@ export default {
             }
         ]
     },
+    flickeringgrid: {
+        description: 'Flickering Grid Design Tokens',
+        tokens: [
+            {
+                name: 'flickeringgrid.root.background',
+                token: 'flickeringgrid.background',
+                variable: '--p-flickeringgrid-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'flickeringgrid.square.color',
+                token: 'flickeringgrid.square.color',
+                variable: '--p-flickeringgrid-square-color',
+                description: 'Color of the squares'
+            }
+        ]
+    },
     floatlabel: {
         description: 'FloatLabel Design Tokens',
         tokens: [
@@ -7697,6 +8158,81 @@ export default {
                 token: 'floatlabel.on.active.padding',
                 variable: '--p-floatlabel-on-active-padding',
                 description: 'Active padding of on'
+            }
+        ]
+    },
+    floodlight: {
+        description: 'Floodlight Design Tokens',
+        tokens: [
+            {
+                name: 'floodlight.root.background',
+                token: 'floodlight.background',
+                variable: '--p-floodlight-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'floodlight.root.color',
+                token: 'floodlight.color',
+                variable: '--p-floodlight-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'floodlight.beams.first',
+                token: 'floodlight.beams.first',
+                variable: '--p-floodlight-beams-first',
+                description: 'CSS background of the main beam'
+            },
+            {
+                name: 'floodlight.beams.second',
+                token: 'floodlight.beams.second',
+                variable: '--p-floodlight-beams-second',
+                description: 'CSS background of the first small beam'
+            },
+            {
+                name: 'floodlight.beams.third',
+                token: 'floodlight.beams.third',
+                variable: '--p-floodlight-beams-third',
+                description: 'CSS background of the second small beam'
+            },
+            {
+                name: 'floodlight.beams.width',
+                token: 'floodlight.beams.width',
+                variable: '--p-floodlight-beams-width',
+                description: 'Width of the main beam'
+            },
+            {
+                name: 'floodlight.beams.rotation',
+                token: 'floodlight.beams.rotation',
+                variable: '--p-floodlight-beams-rotation',
+                description: 'Rotation of the beams'
+            },
+            {
+                name: 'floodlight.animation.duration',
+                token: 'floodlight.animation.duration',
+                variable: '--p-floodlight-animation-duration',
+                description: 'Duration of the sweep'
+            }
+        ]
+    },
+    fuzzytext: {
+        description: 'FuzzyText Design Tokens',
+        tokens: [
+            {
+                name: 'fuzzytext.root.color',
+                token: 'fuzzyText.color',
+                variable: '--p-fuzzy-text-color',
+                description: 'Color of the drawn text. Defaults to the inherited color.'
+            }
+        ]
+    },
+    galaxy: {
+        description: 'Galaxy Design Tokens',
+        tokens: [
+            {
+                name: 'galaxy.root.background',
+                token: 'galaxy.background',
+                variable: '--p-galaxy-background',
+                description: 'Background of the stage the effect is drawn on'
             }
         ]
     },
@@ -8349,6 +8885,203 @@ export default {
                 token: 'gauge.annotation.font.weight',
                 variable: '--p-gauge-annotation-font-weight',
                 description: 'Font weight of an annotation'
+            }
+        ]
+    },
+    glitchtext: {
+        description: 'GlitchText Design Tokens',
+        tokens: [
+            {
+                name: 'glitchtext.layers.background',
+                token: 'glitchText.layers.background',
+                variable: '--p-glitch-text-layers-background',
+                description: 'Solid color behind the copies. Match the surface the text sits on.'
+            },
+            {
+                name: 'glitchtext.shadows.first',
+                token: 'glitchText.shadows.first',
+                variable: '--p-glitch-text-shadows-first',
+                description: 'Text shadow of the first copy'
+            },
+            {
+                name: 'glitchtext.shadows.second',
+                token: 'glitchText.shadows.second',
+                variable: '--p-glitch-text-shadows-second',
+                description: 'Text shadow of the second copy'
+            }
+        ]
+    },
+    globe: {
+        description: 'Globe Design Tokens',
+        tokens: [
+            {
+                name: 'globe.root.baseColor',
+                token: 'globe.baseColor',
+                variable: '--p-globe-base-color',
+                description: 'Color of the sphere'
+            },
+            {
+                name: 'globe.root.dotColor',
+                token: 'globe.dotColor',
+                variable: '--p-globe-dot-color',
+                description: 'Color of the land dots'
+            },
+            {
+                name: 'globe.root.markerColor',
+                token: 'globe.markerColor',
+                variable: '--p-globe-marker-color',
+                description: 'Color of the markers'
+            },
+            {
+                name: 'globe.root.glowColor',
+                token: 'globe.glowColor',
+                variable: '--p-globe-glow-color',
+                description: 'Color of the halo behind the sphere'
+            }
+        ]
+    },
+    gradienttext: {
+        description: 'GradientText Design Tokens',
+        tokens: [
+            {
+                name: 'gradienttext.colors.first',
+                token: 'gradientText.colors.first',
+                variable: '--p-gradient-text-colors-first',
+                description: 'First gradient color'
+            },
+            {
+                name: 'gradienttext.colors.second',
+                token: 'gradientText.colors.second',
+                variable: '--p-gradient-text-colors-second',
+                description: 'Second gradient color'
+            },
+            {
+                name: 'gradienttext.colors.third',
+                token: 'gradientText.colors.third',
+                variable: '--p-gradient-text-colors-third',
+                description: 'Third gradient color'
+            }
+        ]
+    },
+    gridpattern: {
+        description: 'Grid Pattern Design Tokens',
+        tokens: [
+            {
+                name: 'gridpattern.root.background',
+                token: 'gridpattern.background',
+                variable: '--p-gridpattern-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'gridpattern.grid.color',
+                token: 'gridpattern.grid.color',
+                variable: '--p-gridpattern-grid-color',
+                description: 'Color of the grid lines'
+            },
+            {
+                name: 'gridpattern.grid.size',
+                token: 'gridpattern.grid.size',
+                variable: '--p-gridpattern-grid-size',
+                description: 'Size of a cell'
+            },
+            {
+                name: 'gridpattern.fade.color',
+                token: 'gridpattern.fade.color',
+                variable: '--p-gridpattern-fade-color',
+                description: 'Color the grid fades into at the edges'
+            }
+        ]
+    },
+    gridscan: {
+        description: 'Grid Scan Design Tokens',
+        tokens: [
+            {
+                name: 'gridscan.root.background',
+                token: 'gridscan.background',
+                variable: '--p-gridscan-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'gridscan.root.color',
+                token: 'gridscan.color',
+                variable: '--p-gridscan-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'gridscan.grid.color',
+                token: 'gridscan.grid.color',
+                variable: '--p-gridscan-grid-color',
+                description: 'Color of the grid lines'
+            },
+            {
+                name: 'gridscan.scan.color',
+                token: 'gridscan.scan.color',
+                variable: '--p-gridscan-scan-color',
+                description: 'Color of the scan line'
+            }
+        ]
+    },
+    halo: {
+        description: 'Halo Design Tokens',
+        tokens: [
+            {
+                name: 'halo.root.background',
+                token: 'halo.background',
+                variable: '--p-halo-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'halo.root.color',
+                token: 'halo.color',
+                variable: '--p-halo-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'halo.glow.first',
+                token: 'halo.glow.first',
+                variable: '--p-halo-glow-first',
+                description: 'First color of the glow gradient'
+            },
+            {
+                name: 'halo.glow.second',
+                token: 'halo.glow.second',
+                variable: '--p-halo-glow-second',
+                description: 'Second color of the glow gradient'
+            },
+            {
+                name: 'halo.glow.third',
+                token: 'halo.glow.third',
+                variable: '--p-halo-glow-third',
+                description: 'Third color of the glow gradient'
+            },
+            {
+                name: 'halo.shadow.first',
+                token: 'halo.shadow.first',
+                variable: '--p-halo-shadow-first',
+                description: 'Color of the upper left glow shadow'
+            },
+            {
+                name: 'halo.shadow.second',
+                token: 'halo.shadow.second',
+                variable: '--p-halo-shadow-second',
+                description: 'Color of the centered glow shadow'
+            },
+            {
+                name: 'halo.shadow.third',
+                token: 'halo.shadow.third',
+                variable: '--p-halo-shadow-third',
+                description: 'Color of the lower right glow shadow'
+            }
+        ]
+    },
+    highlighter: {
+        description: 'Highlighter Design Tokens',
+        tokens: [
+            {
+                name: 'highlighter.root.color',
+                token: 'highlighter.color',
+                variable: '--p-highlighter-color',
+                description: 'Marker color'
             }
         ]
     },
@@ -9466,6 +10199,109 @@ export default {
             }
         ]
     },
+    lamp: {
+        description: 'Lamp Design Tokens',
+        tokens: [
+            {
+                name: 'lamp.root.background',
+                token: 'lamp.background',
+                variable: '--p-lamp-background',
+                description: 'Background of the element, the cone blends into it'
+            },
+            {
+                name: 'lamp.root.color',
+                token: 'lamp.color',
+                variable: '--p-lamp-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'lamp.light.color',
+                token: 'lamp.light.color',
+                variable: '--p-lamp-light-color',
+                description: 'Color of the light'
+            }
+        ]
+    },
+    lavalamp: {
+        description: 'Lava Lamp Design Tokens',
+        tokens: [
+            {
+                name: 'lavalamp.root.background',
+                token: 'lavaLamp.background',
+                variable: '--p-lava-lamp-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'lavalamp.balls.color',
+                token: 'lavaLamp.balls.color',
+                variable: '--p-lava-lamp-balls-color',
+                description: 'Color of the balls'
+            },
+            {
+                name: 'lavalamp.cursor.color',
+                token: 'lavaLamp.cursor.color',
+                variable: '--p-lava-lamp-cursor-color',
+                description: 'Color of the ball that follows the pointer'
+            }
+        ]
+    },
+    lightfall: {
+        description: 'Lightfall Design Tokens',
+        tokens: [
+            {
+                name: 'lightfall.root.background',
+                token: 'lightfall.background',
+                variable: '--p-lightfall-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'lightfall.root.color',
+                token: 'lightfall.color',
+                variable: '--p-lightfall-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'lightfall.beam.color',
+                token: 'lightfall.beam.color',
+                variable: '--p-lightfall-beam-color',
+                description: 'Color of the beam'
+            }
+        ]
+    },
+    lightning: {
+        description: 'Lightning Design Tokens',
+        tokens: [
+            {
+                name: 'lightning.root.background',
+                token: 'lightning.background',
+                variable: '--p-lightning-background',
+                description: 'Background of the element the effect is drawn on'
+            }
+        ]
+    },
+    lightrays: {
+        description: 'Light Rays Design Tokens',
+        tokens: [
+            {
+                name: 'lightrays.root.background',
+                token: 'lightRays.background',
+                variable: '--p-light-rays-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'lightrays.root.color',
+                token: 'lightRays.color',
+                variable: '--p-light-rays-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'lightrays.rays.color',
+                token: 'lightRays.rays.color',
+                variable: '--p-light-rays-rays-color',
+                description: 'Color of the rays'
+            }
+        ]
+    },
     listbox: {
         description: 'Listbox Design Tokens',
         tokens: [
@@ -9683,6 +10519,23 @@ export default {
                 token: 'map.height',
                 variable: '--p-map-height',
                 description: 'Height of root'
+            }
+        ]
+    },
+    marquee: {
+        description: 'Marquee Design Tokens',
+        tokens: [
+            {
+                name: 'marquee.root.gap',
+                token: 'marquee.gap',
+                variable: '--p-marquee-gap',
+                description: 'Gap between items'
+            },
+            {
+                name: 'marquee.fade.size',
+                token: 'marquee.fade.size',
+                variable: '--p-marquee-fade-size',
+                description: 'Length of the faded edges, along the scroll axis'
             }
         ]
     },
@@ -11031,6 +11884,23 @@ export default {
             }
         ]
     },
+    meteors: {
+        description: 'Meteors Design Tokens',
+        tokens: [
+            {
+                name: 'meteors.root.background',
+                token: 'meteors.background',
+                variable: '--p-meteors-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'meteors.meteor.color',
+                token: 'meteors.meteor.color',
+                variable: '--p-meteors-meteor-color',
+                description: 'Color of the meteors and their tails'
+            }
+        ]
+    },
     metergroup: {
         description: 'MeterGroup Design Tokens',
         tokens: [
@@ -11428,6 +12298,56 @@ export default {
                 token: 'multiselect.empty.message.padding',
                 variable: '--p-multiselect-empty-message-padding',
                 description: 'Padding of empty message'
+            }
+        ]
+    },
+    neonunderline: {
+        description: 'NeonUnderline Design Tokens',
+        tokens: [
+            {
+                name: 'neonunderline.line.middle',
+                token: 'neonUnderline.line.middle',
+                variable: '--p-neon-underline-line-middle',
+                description: 'Color at the center of the line'
+            },
+            {
+                name: 'neonunderline.line.side',
+                token: 'neonUnderline.line.side',
+                variable: '--p-neon-underline-line-side',
+                description: 'Color toward the ends of the line'
+            }
+        ]
+    },
+    noise: {
+        description: 'Noise Design Tokens',
+        tokens: [
+            {
+                name: 'noise.grain.color',
+                token: 'noise.grain.color',
+                variable: '--p-noise-grain-color',
+                description: 'Color of the grain'
+            }
+        ]
+    },
+    numberticker: {
+        description: 'NumberTicker Design Tokens',
+        tokens: [
+            {
+                name: 'numberticker.root.color',
+                token: 'numberTicker.color',
+                variable: '--p-number-ticker-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
+    orb: {
+        description: 'Orb Design Tokens',
+        tokens: [
+            {
+                name: 'orb.root.background',
+                token: 'orb.background',
+                variable: '--p-orb-background',
+                description: 'Background of the element the effect is drawn on'
             }
         ]
     },
@@ -11998,6 +12918,23 @@ export default {
                 token: 'panelmenu.submenu.icon.focus.color',
                 variable: '--p-panelmenu-submenu-icon-focus-color',
                 description: 'Focus color of submenu icon'
+            }
+        ]
+    },
+    particles: {
+        description: 'Particles Design Tokens',
+        tokens: [
+            {
+                name: 'particles.root.background',
+                token: 'particles.background',
+                variable: '--p-particles-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'particles.particle.color',
+                token: 'particles.particle.color',
+                variable: '--p-particles-particle-color',
+                description: 'Color of the particles'
             }
         ]
     },
@@ -12898,6 +13835,47 @@ export default {
             }
         ]
     },
+    retrogrid: {
+        description: 'Retro Grid Design Tokens',
+        tokens: [
+            {
+                name: 'retrogrid.root.background',
+                token: 'retrogrid.background',
+                variable: '--p-retrogrid-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'retrogrid.grid.color',
+                token: 'retrogrid.grid.color',
+                variable: '--p-retrogrid-grid-color',
+                description: 'Color of the grid lines'
+            },
+            {
+                name: 'retrogrid.grid.size',
+                token: 'retrogrid.grid.size',
+                variable: '--p-retrogrid-grid-size',
+                description: 'Size of a cell'
+            },
+            {
+                name: 'retrogrid.grid.angle',
+                token: 'retrogrid.grid.angle',
+                variable: '--p-retrogrid-grid-angle',
+                description: 'Tilt of the grid plane'
+            },
+            {
+                name: 'retrogrid.grid.duration',
+                token: 'retrogrid.grid.duration',
+                variable: '--p-retrogrid-grid-duration',
+                description: 'Duration of one scroll loop'
+            },
+            {
+                name: 'retrogrid.fade.color',
+                token: 'retrogrid.fade.color',
+                variable: '--p-retrogrid-fade-color',
+                description: 'Color at the top and bottom edges'
+            }
+        ]
+    },
     ripple: {
         description: 'Ripple Design Tokens',
         tokens: [
@@ -12906,6 +13884,35 @@ export default {
                 token: 'ripple.background',
                 variable: '--p-ripple-background',
                 description: 'Background of root'
+            }
+        ]
+    },
+    rippleeffect: {
+        description: 'Ripple Design Tokens',
+        tokens: [
+            {
+                name: 'rippleeffect.root.background',
+                token: 'rippleeffect.background',
+                variable: '--p-rippleeffect-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'rippleeffect.ring.background',
+                token: 'rippleeffect.ring.background',
+                variable: '--p-rippleeffect-ring-background',
+                description: 'Fill color of the rings'
+            },
+            {
+                name: 'rippleeffect.ring.border',
+                token: 'rippleeffect.ring.border',
+                variable: '--p-rippleeffect-ring-border',
+                description: 'Border color of the rings'
+            },
+            {
+                name: 'rippleeffect.ring.duration',
+                token: 'rippleeffect.ring.duration',
+                variable: '--p-rippleeffect-ring-duration',
+                description: 'Duration of one pulse'
             }
         ]
     },
@@ -13364,6 +14371,35 @@ export default {
             }
         ]
     },
+    scrollbar: {
+        description: 'Scrollbar Design Tokens',
+        tokens: [
+            {
+                name: 'scrollbar.thumb.background',
+                token: 'scrollbar.thumb.background',
+                variable: '--p-scrollbar-thumb-background',
+                description: 'Background of the thumb'
+            },
+            {
+                name: 'scrollbar.thumb.hoverBackground',
+                token: 'scrollbar.thumb.hoverBackground',
+                variable: '--p-scrollbar-thumb-hover-background',
+                description: 'Background of the thumb on hover and while dragging'
+            },
+            {
+                name: 'scrollbar.thumb.borderRadius',
+                token: 'scrollbar.thumb.borderRadius',
+                variable: '--p-scrollbar-thumb-border-radius',
+                description: 'Border radius of the thumb'
+            },
+            {
+                name: 'scrollbar.track.width',
+                token: 'scrollbar.track.width',
+                variable: '--p-scrollbar-track-width',
+                description: 'Thickness of the track and thumb'
+            }
+        ]
+    },
     scrollpanel: {
         description: 'ScrollPanel Design Tokens',
         tokens: [
@@ -13787,6 +14823,70 @@ export default {
             }
         ]
     },
+    shineborder: {
+        description: 'Shine Border Design Tokens',
+        tokens: [
+            {
+                name: 'shineborder.root.borderRadius',
+                token: 'shineBorder.borderRadius',
+                variable: '--p-shine-border-border-radius',
+                description: 'Corner radius of the element'
+            },
+            {
+                name: 'shineborder.root.borderColor',
+                token: 'shineBorder.borderColor',
+                variable: '--p-shine-border-border-color',
+                description: 'Static border color under the shine'
+            },
+            {
+                name: 'shineborder.root.borderWidth',
+                token: 'shineBorder.borderWidth',
+                variable: '--p-shine-border-border-width',
+                description: 'Border thickness'
+            },
+            {
+                name: 'shineborder.root.duration',
+                token: 'shineBorder.duration',
+                variable: '--p-shine-border-duration',
+                description: 'Duration of one turn'
+            },
+            {
+                name: 'shineborder.gradient.from',
+                token: 'shineBorder.gradient.from',
+                variable: '--p-shine-border-gradient-from',
+                description: 'First gradient color'
+            },
+            {
+                name: 'shineborder.gradient.middle',
+                token: 'shineBorder.gradient.middle',
+                variable: '--p-shine-border-gradient-middle',
+                description: 'Middle gradient color'
+            },
+            {
+                name: 'shineborder.gradient.to',
+                token: 'shineBorder.gradient.to',
+                variable: '--p-shine-border-gradient-to',
+                description: 'Last gradient color'
+            }
+        ]
+    },
+    shinytext: {
+        description: 'ShinyText Design Tokens',
+        tokens: [
+            {
+                name: 'shinytext.root.color',
+                token: 'shinyText.color',
+                variable: '--p-shiny-text-color',
+                description: 'Base color of the text'
+            },
+            {
+                name: 'shinytext.shimmer.color',
+                token: 'shinyText.shimmer.color',
+                variable: '--p-shiny-text-shimmer-color',
+                description: 'Color of the sweeping light'
+            }
+        ]
+    },
     signature: {
         description: 'Signature Design Tokens',
         tokens: [
@@ -13837,6 +14937,29 @@ export default {
                 token: 'signature.invalid.border.color',
                 variable: '--p-signature-invalid-border-color',
                 description: 'Border color of root while invalid'
+            }
+        ]
+    },
+    silk: {
+        description: 'Silk Design Tokens',
+        tokens: [
+            {
+                name: 'silk.root.background',
+                token: 'silk.background',
+                variable: '--p-silk-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'silk.root.color',
+                token: 'silk.color',
+                variable: '--p-silk-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'silk.fabric.color',
+                token: 'silk.fabric.color',
+                variable: '--p-silk-fabric-color',
+                description: 'Color of the fabric'
             }
         ]
     },
@@ -14117,6 +15240,46 @@ export default {
             }
         ]
     },
+    splittext: {
+        description: 'SplitText Design Tokens',
+        tokens: [
+            {
+                name: 'splittext.root.color',
+                token: 'splitText.color',
+                variable: '--p-split-text-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
+    spotlight: {
+        description: 'Spotlight Design Tokens',
+        tokens: [
+            {
+                name: 'spotlight.root.background',
+                token: 'spotlight.background',
+                variable: '--p-spotlight-background',
+                description: 'Background of the element'
+            },
+            {
+                name: 'spotlight.light.color',
+                token: 'spotlight.light.color',
+                variable: '--p-spotlight-light-color',
+                description: 'Color of the light'
+            },
+            {
+                name: 'spotlight.light.opacity',
+                token: 'spotlight.light.opacity',
+                variable: '--p-spotlight-light-opacity',
+                description: 'Peak opacity of the light, 0 to 1'
+            },
+            {
+                name: 'spotlight.light.duration',
+                token: 'spotlight.light.duration',
+                variable: '--p-spotlight-light-duration',
+                description: 'Duration of the entrance animation'
+            }
+        ]
+    },
     spreadsheet: {
         description: 'Spreadsheet Design Tokens',
         tokens: [
@@ -14281,6 +15444,70 @@ export default {
                 token: 'spreadsheet.panel.gap',
                 variable: '--p-spreadsheet-panel-gap',
                 description: 'Gap between the parts of the filter list'
+            }
+        ]
+    },
+    starrysky: {
+        description: 'Starry Sky Design Tokens',
+        tokens: [
+            {
+                name: 'starrysky.root.color',
+                token: 'starrysky.color',
+                variable: '--p-starrysky-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'starrysky.sky.top',
+                token: 'starrysky.sky.top',
+                variable: '--p-starrysky-sky-top',
+                description: 'Color of the sky gradient at the top'
+            },
+            {
+                name: 'starrysky.sky.bottom',
+                token: 'starrysky.sky.bottom',
+                variable: '--p-starrysky-sky-bottom',
+                description: 'Color of the sky gradient at the horizon'
+            },
+            {
+                name: 'starrysky.star.color',
+                token: 'starrysky.star.color',
+                variable: '--p-starrysky-star-color',
+                description: 'Color of the stars'
+            },
+            {
+                name: 'starrysky.shootingstar.head',
+                token: 'starrysky.shootingstar.head',
+                variable: '--p-starrysky-shootingstar-head',
+                description: 'Color of the head of a shooting star'
+            },
+            {
+                name: 'starrysky.shootingstar.trail',
+                token: 'starrysky.shootingstar.trail',
+                variable: '--p-starrysky-shootingstar-trail',
+                description: 'Color of the trail of a shooting star'
+            }
+        ]
+    },
+    steelbeams: {
+        description: 'Steel Beams Design Tokens',
+        tokens: [
+            {
+                name: 'steelbeams.root.background',
+                token: 'steelBeams.background',
+                variable: '--p-steel-beams-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'steelbeams.root.color',
+                token: 'steelBeams.color',
+                variable: '--p-steel-beams-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'steelbeams.light.color',
+                token: 'steelBeams.light.color',
+                variable: '--p-steel-beams-light-color',
+                description: 'Color of the highlight'
             }
         ]
     },
@@ -14633,6 +15860,35 @@ export default {
                 token: 'steps.item.number.shadow',
                 variable: '--p-steps-item-number-shadow',
                 description: 'Shadow of item number'
+            }
+        ]
+    },
+    swapgrid: {
+        description: 'SwapGrid Design Tokens',
+        tokens: [
+            {
+                name: 'swapgrid.root.gap',
+                token: 'swapgrid.gap',
+                variable: '--p-swapgrid-gap',
+                description: 'Gap between cells'
+            },
+            {
+                name: 'swapgrid.item.borderRadius',
+                token: 'swapgrid.item.borderRadius',
+                variable: '--p-swapgrid-item-border-radius',
+                description: 'Corner radius of a cell, used by its outline'
+            },
+            {
+                name: 'swapgrid.item.draggingShadow',
+                token: 'swapgrid.item.draggingShadow',
+                variable: '--p-swapgrid-item-dragging-shadow',
+                description: 'Shadow of the cell being dragged'
+            },
+            {
+                name: 'swapgrid.ring.color',
+                token: 'swapgrid.ring.color',
+                variable: '--p-swapgrid-ring-color',
+                description: 'Color of the focus, grabbed and drop target outlines'
             }
         ]
     },
@@ -15859,6 +17115,76 @@ export default {
             }
         ]
     },
+    themetoggle: {
+        description: 'ThemeToggle Design Tokens',
+        tokens: [
+            {
+                name: 'themetoggle.root.size',
+                token: 'themetoggle.size',
+                variable: '--p-themetoggle-size',
+                description: 'Width and height of the button'
+            },
+            {
+                name: 'themetoggle.root.hoverBackground',
+                token: 'themetoggle.hoverBackground',
+                variable: '--p-themetoggle-hover-background',
+                description: 'Background of the button on hover'
+            },
+            {
+                name: 'themetoggle.focusRing.color',
+                token: 'themetoggle.focusRing.color',
+                variable: '--p-themetoggle-focus-ring-color',
+                description: 'Color of the focus outline'
+            }
+        ]
+    },
+    threeglobe: {
+        description: 'Three Globe Design Tokens',
+        tokens: [
+            {
+                name: 'threeglobe.root.globeColor',
+                token: 'threeGlobe.globeColor',
+                variable: '--p-three-globe-globe-color',
+                description: 'Color of the sphere'
+            },
+            {
+                name: 'threeglobe.root.landColor',
+                token: 'threeGlobe.landColor',
+                variable: '--p-three-globe-land-color',
+                description: 'Color of the land dots'
+            },
+            {
+                name: 'threeglobe.root.atmosphereColor',
+                token: 'threeGlobe.atmosphereColor',
+                variable: '--p-three-globe-atmosphere-color',
+                description: 'Color of the atmosphere glow'
+            },
+            {
+                name: 'threeglobe.root.lightColor',
+                token: 'threeGlobe.lightColor',
+                variable: '--p-three-globe-light-color',
+                description: 'Tint added to the lit side of the sphere'
+            },
+            {
+                name: 'threeglobe.arcs.first',
+                token: 'threeGlobe.arcs.first',
+                variable: '--p-three-globe-arcs-first',
+                description: 'First arc and ring color'
+            },
+            {
+                name: 'threeglobe.arcs.second',
+                token: 'threeGlobe.arcs.second',
+                variable: '--p-three-globe-arcs-second',
+                description: 'Second arc and ring color'
+            },
+            {
+                name: 'threeglobe.arcs.third',
+                token: 'threeGlobe.arcs.third',
+                variable: '--p-three-globe-arcs-third',
+                description: 'Third arc and ring color'
+            }
+        ]
+    },
     tieredmenu: {
         description: 'TieredMenu Design Tokens',
         tokens: [
@@ -17034,6 +18360,53 @@ export default {
             }
         ]
     },
+    tracingbeam: {
+        description: 'TracingBeam Design Tokens',
+        tokens: [
+            {
+                name: 'tracingbeam.gradient.top',
+                token: 'tracingbeam.gradient.top',
+                variable: '--p-tracingbeam-gradient-top',
+                description: 'Beam color at the top'
+            },
+            {
+                name: 'tracingbeam.gradient.middle',
+                token: 'tracingbeam.gradient.middle',
+                variable: '--p-tracingbeam-gradient-middle',
+                description: 'Beam color in the middle'
+            },
+            {
+                name: 'tracingbeam.gradient.bottom',
+                token: 'tracingbeam.gradient.bottom',
+                variable: '--p-tracingbeam-gradient-bottom',
+                description: 'Beam color at the bottom'
+            },
+            {
+                name: 'tracingbeam.rail.color',
+                token: 'tracingbeam.rail.color',
+                variable: '--p-tracingbeam-rail-color',
+                description: 'Color of the unlit rail'
+            },
+            {
+                name: 'tracingbeam.dot.background',
+                token: 'tracingbeam.dot.background',
+                variable: '--p-tracingbeam-dot-background',
+                description: 'Background of the dot'
+            },
+            {
+                name: 'tracingbeam.dot.activeBackground',
+                token: 'tracingbeam.dot.activeBackground',
+                variable: '--p-tracingbeam-dot-active-background',
+                description: 'Color the dot core takes once the beam starts'
+            },
+            {
+                name: 'tracingbeam.dot.shadow',
+                token: 'tracingbeam.dot.shadow',
+                variable: '--p-tracingbeam-dot-shadow',
+                description: 'Shadow of the dot'
+            }
+        ]
+    },
     tree: {
         description: 'Tree Design Tokens',
         tokens: [
@@ -17925,6 +19298,23 @@ export default {
             }
         ]
     },
+    typewriter: {
+        description: 'Typewriter Design Tokens',
+        tokens: [
+            {
+                name: 'typewriter.cursor.color',
+                token: 'typewriter.cursor.color',
+                variable: '--p-typewriter-cursor-color',
+                description: 'Color of the cursor. Defaults to the text color.'
+            },
+            {
+                name: 'typewriter.cursor.width',
+                token: 'typewriter.cursor.width',
+                variable: '--p-typewriter-cursor-width',
+                description: 'Width of the cursor'
+            }
+        ]
+    },
     virtualscroller: {
         description: 'VirtualScroller Design Tokens',
         tokens: [
@@ -17945,6 +19335,98 @@ export default {
                 token: 'virtualscroller.loader.icon.size',
                 variable: '--p-virtualscroller-loader-icon-size',
                 description: 'Size of the loader icon'
+            }
+        ]
+    },
+    vortex: {
+        description: 'Vortex Design Tokens',
+        tokens: [
+            {
+                name: 'vortex.root.background',
+                token: 'vortex.background',
+                variable: '--p-vortex-background',
+                description: 'Background of the stage the effect is drawn on'
+            },
+            {
+                name: 'vortex.root.color',
+                token: 'vortex.color',
+                variable: '--p-vortex-color',
+                description: 'Color of the projected content'
+            },
+            {
+                name: 'vortex.waves.blur',
+                token: 'vortex.waves.blur',
+                variable: '--p-vortex-waves-blur',
+                description: 'Blur of the waves'
+            },
+            {
+                name: 'vortex.waves.stroke',
+                token: 'vortex.waves.stroke',
+                variable: '--p-vortex-waves-stroke',
+                description: 'Stroke width of the waves'
+            },
+            {
+                name: 'vortex.waves.firstStart',
+                token: 'vortex.waves.firstStart',
+                variable: '--p-vortex-waves-first-start',
+                description: 'Start color of the first gradient'
+            },
+            {
+                name: 'vortex.waves.firstEnd',
+                token: 'vortex.waves.firstEnd',
+                variable: '--p-vortex-waves-first-end',
+                description: 'End color of the first gradient'
+            },
+            {
+                name: 'vortex.waves.secondStart',
+                token: 'vortex.waves.secondStart',
+                variable: '--p-vortex-waves-second-start',
+                description: 'Start color of the second gradient'
+            },
+            {
+                name: 'vortex.waves.secondEnd',
+                token: 'vortex.waves.secondEnd',
+                variable: '--p-vortex-waves-second-end',
+                description: 'End color of the second gradient'
+            },
+            {
+                name: 'vortex.animation.duration',
+                token: 'vortex.animation.duration',
+                variable: '--p-vortex-animation-duration',
+                description: 'Duration of one wave rotation'
+            }
+        ]
+    },
+    wordmorph: {
+        description: 'WordMorph Design Tokens',
+        tokens: [
+            {
+                name: 'wordmorph.root.color',
+                token: 'wordMorph.color',
+                variable: '--p-word-morph-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
+    wordpullup: {
+        description: 'WordPullup Design Tokens',
+        tokens: [
+            {
+                name: 'wordpullup.root.color',
+                token: 'wordPullup.color',
+                variable: '--p-word-pullup-color',
+                description: 'Text color. Defaults to the inherited color.'
+            }
+        ]
+    },
+    wordrotation: {
+        description: 'WordRotation Design Tokens',
+        tokens: [
+            {
+                name: 'wordrotation.root.color',
+                token: 'wordRotation.color',
+                variable: '--p-word-rotation-color',
+                description: 'Text color. Defaults to the inherited color.'
             }
         ]
     }

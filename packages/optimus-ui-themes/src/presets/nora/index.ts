@@ -3,6 +3,62 @@ import type { NoraBaseDesignTokens } from './base/index.d';
 
 import accordion from '@openng/optimus-ui-themes/nora/accordion';
 import aiassistview from '@openng/optimus-ui-themes/nora/aiassistview';
+import animatedtimeline from '@openng/optimus-ui-themes/nora/animatedtimeline';
+import backgroundbeams from '@openng/optimus-ui-themes/nora/backgroundbeams';
+import bentogrid from '@openng/optimus-ui-themes/nora/bentogrid';
+import borderBeam from '@openng/optimus-ui-themes/nora/borderbeam';
+import circularText from '@openng/optimus-ui-themes/nora/circulartext';
+import connectionBeam from '@openng/optimus-ui-themes/nora/connectionbeam';
+import crypticText from '@openng/optimus-ui-themes/nora/cryptictext';
+import darkVeil from '@openng/optimus-ui-themes/nora/darkveil';
+import dotpattern from '@openng/optimus-ui-themes/nora/dotpattern';
+import dottedMap from '@openng/optimus-ui-themes/nora/dottedmap';
+import electricBorder from '@openng/optimus-ui-themes/nora/electricborder';
+import fade from '@openng/optimus-ui-themes/nora/fade';
+import faultyTerminal from '@openng/optimus-ui-themes/nora/faultyterminal';
+import flickeringgrid from '@openng/optimus-ui-themes/nora/flickeringgrid';
+import floodlight from '@openng/optimus-ui-themes/nora/floodlight';
+import fuzzyText from '@openng/optimus-ui-themes/nora/fuzzytext';
+import galaxy from '@openng/optimus-ui-themes/nora/galaxy';
+import glitchText from '@openng/optimus-ui-themes/nora/glitchtext';
+import globe from '@openng/optimus-ui-themes/nora/globe';
+import gradientText from '@openng/optimus-ui-themes/nora/gradienttext';
+import gridpattern from '@openng/optimus-ui-themes/nora/gridpattern';
+import gridscan from '@openng/optimus-ui-themes/nora/gridscan';
+import halo from '@openng/optimus-ui-themes/nora/halo';
+import highlighter from '@openng/optimus-ui-themes/nora/highlighter';
+import lamp from '@openng/optimus-ui-themes/nora/lamp';
+import lavaLamp from '@openng/optimus-ui-themes/nora/lavalamp';
+import lightfall from '@openng/optimus-ui-themes/nora/lightfall';
+import lightning from '@openng/optimus-ui-themes/nora/lightning';
+import lightRays from '@openng/optimus-ui-themes/nora/lightrays';
+import marquee from '@openng/optimus-ui-themes/nora/marquee';
+import meteors from '@openng/optimus-ui-themes/nora/meteors';
+import neonUnderline from '@openng/optimus-ui-themes/nora/neonunderline';
+import noise from '@openng/optimus-ui-themes/nora/noise';
+import numberTicker from '@openng/optimus-ui-themes/nora/numberticker';
+import orb from '@openng/optimus-ui-themes/nora/orb';
+import particles from '@openng/optimus-ui-themes/nora/particles';
+import retrogrid from '@openng/optimus-ui-themes/nora/retrogrid';
+import rippleeffect from '@openng/optimus-ui-themes/nora/rippleeffect';
+import scrollbar from '@openng/optimus-ui-themes/nora/scrollbar';
+import shineBorder from '@openng/optimus-ui-themes/nora/shineborder';
+import shinyText from '@openng/optimus-ui-themes/nora/shinytext';
+import silk from '@openng/optimus-ui-themes/nora/silk';
+import splitText from '@openng/optimus-ui-themes/nora/splittext';
+import spotlight from '@openng/optimus-ui-themes/nora/spotlight';
+import starrysky from '@openng/optimus-ui-themes/nora/starrysky';
+import steelBeams from '@openng/optimus-ui-themes/nora/steelbeams';
+import swapgrid from '@openng/optimus-ui-themes/nora/swapgrid';
+import themetoggle from '@openng/optimus-ui-themes/nora/themetoggle';
+import threeGlobe from '@openng/optimus-ui-themes/nora/threeglobe';
+import tracingbeam from '@openng/optimus-ui-themes/nora/tracingbeam';
+import typewriter from '@openng/optimus-ui-themes/nora/typewriter';
+import vortex from '@openng/optimus-ui-themes/nora/vortex';
+import wordMorph from '@openng/optimus-ui-themes/nora/wordmorph';
+import wordPullup from '@openng/optimus-ui-themes/nora/wordpullup';
+import wordRotation from '@openng/optimus-ui-themes/nora/wordrotation';
+import aurora from '@openng/optimus-ui-themes/nora/aurora';
 import autocomplete from '@openng/optimus-ui-themes/nora/autocomplete';
 import avatar from '@openng/optimus-ui-themes/nora/avatar';
 import badge from '@openng/optimus-ui-themes/nora/badge';
@@ -112,8 +168,64 @@ import virtualscroller from '@openng/optimus-ui-themes/nora/virtualscroller';
 export default {
     ...base,
     components: {
+        animatedtimeline,
+        backgroundbeams,
+        bentogrid,
+        borderBeam,
+        circularText,
+        connectionBeam,
+        crypticText,
+        darkVeil,
+        dotpattern,
+        dottedMap,
+        electricBorder,
+        fade,
+        faultyTerminal,
+        flickeringgrid,
+        floodlight,
+        fuzzyText,
+        galaxy,
+        glitchText,
+        globe,
+        gradientText,
+        gridpattern,
+        gridscan,
+        halo,
+        highlighter,
+        lamp,
+        lavaLamp,
+        lightfall,
+        lightning,
+        lightRays,
+        marquee,
+        meteors,
+        neonUnderline,
+        noise,
+        numberTicker,
+        orb,
+        particles,
+        retrogrid,
+        rippleeffect,
+        scrollbar,
+        shineBorder,
+        shinyText,
+        silk,
+        splitText,
+        spotlight,
+        starrysky,
+        steelBeams,
+        swapgrid,
+        themetoggle,
+        threeGlobe,
+        tracingbeam,
+        typewriter,
+        vortex,
+        wordMorph,
+        wordPullup,
+        wordRotation,
         accordion,
         aiassistview,
+        aurora,
         autocomplete,
         avatar,
         badge,

@@ -15,6 +15,34 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 // Directories to skip (not component demos)
 const SKIP_DIRS = ['apidoc', 'theming', 'icons', 'installation', 'configuration', 'customicons', 'playground', 'uikit', 'templates', 'primeflex', 'csslayer', 'migration', 'llms', 'datagrid', 'gantt'];
 
+// Folders that group several components, one sub folder each (doc/effects/aurora/...). Their demos are
+// keyed and split by the sub folder, so /demos/aurora.json exists instead of one huge /demos/effects.json.
+// The key drops hyphens ("animated-timeline" -> "animatedtimeline") because the runtime reads the component
+// from the first dash of the selector; app.code.ts applies the same rule to the route.
+const GROUP_DIRS = ['effects'];
+
+// Standalone effect components: selector -> { name, entry }, read from packages/optimus-ui/src/effects/<dir>/*.ts.
+// They have no NgModule, so the demo imports the class itself from '@openng/optimus-ui/effects/<dir>'.
+const EFFECTS_SRC = path.resolve(__dirname, '../../../packages/optimus-ui/src/effects');
+const EFFECT_COMPONENTS = (() => {
+    const found = [];
+    if (!fs.existsSync(EFFECTS_SRC)) return found;
+    for (const dir of fs.readdirSync(EFFECTS_SRC)) {
+        const dirPath = path.join(EFFECTS_SRC, dir);
+        if (dir === 'core' || !fs.statSync(dirPath).isDirectory()) continue;
+        for (const file of fs.readdirSync(dirPath)) {
+            if (!file.endsWith('.ts') || file.endsWith('.test.ts')) continue;
+            const source = fs.readFileSync(path.join(dirPath, file), 'utf-8');
+            const re = /@(?:Component|Directive)\(\{[\s\S]*?selector:\s*'([^']+)'[\s\S]*?\}\)\s*export class (\w+)/g;
+            let m;
+            while ((m = re.exec(source)) !== null) {
+                for (const selector of m[1].split(',').map((x) => x.trim())) found.push({ selector, name: m[2], entry: `effects/${dir}` });
+            }
+        }
+    }
+    return found;
+})();
+
 // Known services that exist in StackBlitz templates
 const KNOWN_SERVICES = ['CarService', 'CountryService', 'CustomerService', 'EventService', 'NodeService', 'PhotoService', 'ProductService', 'TicketService'];
 
@@ -1102,6 +1130,12 @@ function detectOptimusModules(template) {
         }
     }
 
+    // Standalone effects: `<p-aurora>` or an attribute directive `pFade`
+    for (const { selector, name, entry } of EFFECT_COMPONENTS) {
+        const found = selector.startsWith('[') ? new RegExp(`\\b${selector.slice(1, -1)}\\b`).test(template) : new RegExp(`<${selector}[\\s>]`, 'i').test(template);
+        if (found) modules.add(`${name}@${entry}`);
+    }
+
     // Check for pButton directive
     if (/pButton/.test(template)) {
         modules.add('ButtonModule');
@@ -1192,7 +1226,17 @@ function generateTypescript(componentName, template, services = [], fileContent 
     // Detect Optimus UI named exports early so we can combine them with module imports
     const optimusNamedExportsEarly = detectOptimusNamedExports(fileContent);
 
-    for (const module of optimusImports) {
+    // Effects come as `Class@effects/dir` and are grouped per entry point.
+    const effectEntries = {};
+    for (const module of optimusImports.filter((m) => m.includes('@'))) {
+        const [name, entry] = module.split('@');
+        (effectEntries[entry] ||= []).push(name);
+    }
+    for (const [entry, names] of Object.entries(effectEntries)) {
+        importStatements += `import { ${names.join(', ')} } from '@openng/optimus-ui/${entry}';\n`;
+    }
+
+    for (const module of optimusImports.filter((m) => !m.includes('@'))) {
         const moduleLower = module.replace('Module', '').toLowerCase();
         // Check if there are named exports for this module
         const namedExportsForModule = optimusNamedExportsEarly[moduleLower] || [];
@@ -1247,7 +1291,7 @@ function generateTypescript(componentName, template, services = [], fileContent 
     }
 
     // Build imports array for decorator (actual modules, not ImportsModule)
-    const decoratorImports = optimusModules.filter((m) => m !== 'CommonModule');
+    const decoratorImports = optimusModules.filter((m) => m !== 'CommonModule').map((m) => m.split('@')[0]);
 
     // Build providers if services exist (include both custom services and Optimus UI API services)
     const allProviders = [...services, ...optimusServices];
@@ -1419,13 +1463,21 @@ async function main() {
     let errorCount = 0;
 
     // Get all component directories
-    const componentDirs = fs.readdirSync(DOCS_DIR).filter((dir) => {
+    const componentDirs = [];
+    for (const dir of fs.readdirSync(DOCS_DIR)) {
         const fullPath = path.join(DOCS_DIR, dir);
-        return fs.statSync(fullPath).isDirectory() && !SKIP_DIRS.includes(dir.toLowerCase());
-    });
+        if (!fs.statSync(fullPath).isDirectory() || SKIP_DIRS.includes(dir.toLowerCase())) continue;
+        if (GROUP_DIRS.includes(dir)) {
+            for (const sub of fs.readdirSync(fullPath)) {
+                if (fs.statSync(path.join(fullPath, sub)).isDirectory()) componentDirs.push({ dir: `${dir}/${sub}`, name: sub.replace(/-/g, '') });
+            }
+        } else {
+            componentDirs.push({ dir, name: dir });
+        }
+    }
 
-    for (const componentDir of componentDirs) {
-        const componentPath = path.join(DOCS_DIR, componentDir);
+    for (const { dir: dirPath, name: componentDir } of componentDirs) {
+        const componentPath = path.join(DOCS_DIR, dirPath);
 
         // Get all *doc.ts files in this component directory
         const docFiles = glob.sync('**/*doc.ts', { cwd: componentPath });
