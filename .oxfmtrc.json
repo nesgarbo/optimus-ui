@@ -1,0 +1,28 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 250,
+    "tabWidth": 4,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "none",
+    "bracketSameLine": false,
+    "ignorePatterns": [
+        "build/**",
+        "coverage/**",
+        "dist/**",
+        "out/**",
+        "public/**",
+        "styles/**",
+        "node_modules/**",
+        ".vscode/**",
+        ".angular/**",
+        "**/*.md",
+        "**/*.yml",
+        "**/*.json",
+        "**/*.css",
+        "**/*.scss",
+        "packages/optimus-ui-themes/tokens/**",
+        "packages/optimus-ui-themes/umd/**"
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript"],
+    "categories": {
+        "correctness": "warn"
+    },
+    "env": {
+        "builtin": true,
+        "browser": true,
+        "node": true
+    },
+    "rules": {
+        "no-var": "warn",
+        "no-empty": "warn",
+        "no-useless-escape": "warn",
+        "no-regex-spaces": "warn",
+        "no-control-regex": "warn",
+        "no-case-declarations": "warn",
+        "no-prototype-builtins": "warn",
+        "no-fallthrough": "warn",
+        "no-extra-boolean-cast": "warn",
+        "no-constant-condition": "warn",
+        "no-irregular-whitespace": "warn",
+        "no-unused-vars": "warn",
+        "arrow-body-style": ["warn", "as-needed"],
+        "typescript/ban-ts-comment": "warn",
+        "typescript/no-require-imports": "warn",
+        "typescript/no-wrapper-object-types": "warn",
+        "typescript/no-this-alias": "warn",
+        "typescript/no-non-null-asserted-optional-chain": "warn",
+        "typescript/no-duplicate-enum-values": "warn",
+        "typescript/no-unused-expressions": "warn",
+        "typescript/no-explicit-any": "off",
+        "typescript/no-empty-object-type": "off",
+        "typescript/no-unsafe-function-type": "off",
+        "typescript/no-unsafe-declaration-merging": "off",
+        "typescript/no-inferrable-types": "off"
+    },
+    "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.angular/**", "**/.demos/**", "apps/docs/public/**", "**/umd/**", "**/*.d.mts", "**/*.d.cts"]
+}
