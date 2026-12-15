@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vortex } from './vortex';
 
 @Component({
@@ -38,5 +39,22 @@ describe('Vortex', () => {
         expect(root.querySelector('.p-vortex-svg')!.classList.contains('pt-svg')).toBe(true);
         expect(root.querySelector('.p-vortex-wave')!.classList.contains('pt-wave')).toBe(true);
         expect(root.querySelector('.p-vortex-content')!.classList.contains('pt-content')).toBe(true);
+    });
+
+    it('settles on a backend: the GPU canvas, or the SVG waves when WebGPU is not usable', async () => {
+        const fixture = TestBed.createComponent(Host);
+        await fixture.whenStable();
+        const vortex: Vortex = fixture.debugElement.query(By.directive(Vortex)).componentInstance;
+        await vi.waitFor(() => expect(['webgpu', 'svg']).toContain(vortex.backend()), { timeout: 4000 });
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement.querySelector('p-vortex');
+        const canvas = root.querySelector('canvas')!;
+        if (vortex.backend() === 'svg') {
+            expect(canvas.hidden).toBe(true);
+            expect(root.querySelector('svg .p-vortex-wave')).not.toBeNull();
+        } else {
+            expect(canvas.hidden).toBe(false);
+            expect(root.querySelector('svg')).toBeNull();
+        }
     });
 });

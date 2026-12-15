@@ -9,7 +9,7 @@ import { DottedMapHexagonDoc } from '@/doc/effects/dotted-map/hexagon-doc';
     template: `<app-doc
         docTitle="Angular Dotted Map Effect - Optimus UI"
         header="Dotted Map"
-        description="Dotted world map with animated connection lines rendered on a Canvas2D."
+        description="Dotted world map with animated connection lines rendered on the GPU (WebGPU, with WebGL2 and Canvas2D fallbacks)."
         [docs]="docs"
         [apiDocs]="['DottedMap']"
         [ptDocs]="ptComponent"

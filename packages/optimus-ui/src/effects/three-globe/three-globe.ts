@@ -1,8 +1,30 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, runInInjectionContext, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind, BindModule } from '@openng/optimus-ui/bind';
-import { useCanvasLoop } from '@openng/optimus-ui/effects/core';
-import { arcPoint, GlobeView, landDots, mixRgb, rgba, rotate, themeColor, themeRgb, toVec, useGlobeDrag, useThemeVersion, Vec3 } from '@openng/optimus-ui/effects/globe';
+import { CanvasLoop, useCanvasLoop } from '@openng/optimus-ui/effects/core';
+import {
+    arcPoint,
+    dotSpacing,
+    GlobeBackend,
+    GlobeView,
+    landDots,
+    mixRgb,
+    packArcs,
+    packHeader,
+    rgba,
+    RouteInput,
+    routePoints,
+    rotate,
+    SphereFrame,
+    themeColor,
+    themeRgb,
+    themeRgba,
+    toVec,
+    useGlobeDrag,
+    useGlobeRenderer,
+    useThemeVersion,
+    Vec3
+} from '@openng/optimus-ui/effects/globe';
 import type { ThreeGlobePassThrough } from '@openng/optimus-ui/types/three-globe';
 import { ThreeGlobeStyle } from './style/threeglobestyle';
 
@@ -57,16 +79,18 @@ const LIGHT = [-0.45, 0.55, 0.7];
 const SEGMENTS = 40;
 
 /**
- * Globe with animated arcs and pulse rings between locations, drawn on a Canvas2D
- * with an orthographic projection. Replaces the three.js original: no WebGL, no dependencies.
- * Drag to rotate.
+ * Globe with animated arcs and pulse rings between locations. One fragment shader draws a lit sphere with
+ * atmosphere, land dots from an embedded mask, arcs and rings: WebGPU first, WebGL2 as fallback, Canvas2D as the last resort.
+ * Replaces the three.js original: no dependencies. Drag to rotate.
  * @group Components
  */
 @Component({
     selector: 'p-three-globe',
     standalone: true,
-    template: `<canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()"></canvas>`,
-    host: { '[class]': "cx('root')" },
+    template: `<canvas #gpu [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'pending' && backend() !== 'webgpu'"></canvas
+        ><canvas #gl [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'webgl2'"></canvas
+        ><canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'canvas2d'"></canvas>`,
+    host: { '[class]': "cx('root')", '[attr.data-backend]': 'backend()' },
     hostDirectives: [Bind],
     imports: [BindModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -184,7 +208,12 @@ export class ThreeGlobe extends BaseComponent<ThreeGlobePassThrough> {
     readonly ariaLabel = input('Globe with animated connections');
 
     private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+    private readonly gpuCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gpu');
+    private readonly glCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gl');
+    /** Backend in use: `pending` until the first decision, then `webgpu`, `webgl2` or `canvas2d`. */
+    protected readonly backend = signal<GlobeBackend>('pending');
     private readonly view = new GlobeView();
+    /** Land dots for the Canvas2D fallback only. The GPU backends compute them in the shader. */
     private readonly dots = computed(() => landDots(Math.min(40000, Math.max(1000, this.samples()))));
     /** Bumped when the page theme changes, so token colors are read again. */
     private readonly themeVersion = useThemeVersion();
@@ -200,6 +229,7 @@ export class ThreeGlobe extends BaseComponent<ThreeGlobePassThrough> {
         return {
             globe: themeRgb(host, this.globeColor(), '--three-globe-globe', [0.02, 0.13, 0.34]),
             land: themeColor(host, this.landColor(), '--three-globe-land', 'rgba(255,255,255,0.7)'),
+            landRgba: themeRgba(host, this.landColor(), '--three-globe-land', [1, 1, 1, 0.7]),
             atmosphere: themeRgb(host, this.atmosphereColor(), '--three-globe-atmosphere', [1, 1, 1]),
             light: themeRgb(host, this.lightColor(), '--three-globe-light', [0.22, 0.74, 0.97]),
             arcs: custom?.length ? custom.map((c) => themeRgb(host, c, '--three-globe-arc-1', [1, 1, 1])) : [1, 2, 3].map((n, i) => themeRgb(host, undefined, `--three-globe-arc-${n}`, fallback[i]))
@@ -216,22 +246,29 @@ export class ThreeGlobe extends BaseComponent<ThreeGlobePassThrough> {
             color: a.color ? themeRgb(host, a.color, '--three-globe-arc-1', [1, 1, 1]) : (colors[i % Math.max(1, colors.length)] ?? [1, 1, 1])
         }));
     });
+    /** The same routes with their polyline in globe space, for the GPU backends. */
+    private readonly gpuRoutes = computed<RouteInput[]>(() => this.routes().map((r) => ({ ...r, points: routePoints(r.from, r.to, r.alt) })));
+    /** Inputs that change the picture without touching the colors or routes, so a paused or static frame follows them. */
+    private readonly look = computed(() => [this.samples(), this.dotSize(), this.showAtmosphere(), this.atmosphereAltitude(), this.arcTime(), this.arcLength(), this.rings(), this.ringRadius()].join('|'));
     private time = 0;
     private lastView = '';
+    private canvas2d: CanvasLoop | undefined;
 
-    private readonly loop = useCanvasLoop({
-        canvas: () => this.canvas()?.nativeElement,
-        maxPixelRatio: 2,
-        draw: ({ ctx, width, height, dt }) => this.draw(ctx, width, height, dt)
+    private readonly gpu = useGlobeRenderer({
+        gpuCanvas: () => this.gpuCanvas()?.nativeElement,
+        glCanvas: () => this.glCanvas()?.nativeElement,
+        backend: this.backend,
+        fill: (frame, data) => this.fill(frame, data),
+        fallback: () => runInInjectionContext(this.injector, () => this.startCanvas2d())
     });
 
     constructor() {
         super();
         useGlobeDrag(
-            () => this.canvas()?.nativeElement,
+            () => this.el.nativeElement as HTMLElement,
             this.view,
             () => this.draggable(),
-            () => this.loop.redraw()
+            () => this.redraw()
         );
         effect(() => {
             const key = `${this.longitude()}|${this.latitude()}`;
@@ -240,17 +277,74 @@ export class ThreeGlobe extends BaseComponent<ThreeGlobePassThrough> {
                 this.view.lng = this.longitude();
                 this.view.lat = this.latitude();
             }
-            this.routes();
-            this.dots();
+            this.gpuRoutes();
             this.colors();
-            this.loop.redraw();
+            this.look();
+            this.redraw();
+        });
+    }
+
+    private redraw(): void {
+        this.gpu.redraw();
+        this.canvas2d?.redraw();
+    }
+
+    /** Moves the view and the clock on by `dt`. One call per frame, on any backend. */
+    private advance(dt: number): void {
+        this.time += dt;
+        if (dt > 0 && this.autoRotate() && !this.view.dragging) this.view.lng += this.autoRotateSpeed() * dt;
+    }
+
+    /** Fills the data block of one GPU frame (WebGPU and WebGL2 share it). Returns the number of arcs. */
+    private fill(frame: SphereFrame, data: Float32Array): number {
+        this.advance(frame.dt);
+        const { globe, landRgba, atmosphere, light } = this.colors();
+        const alt = Math.max(0, this.atmosphereAltitude());
+        const radius = Math.min(frame.width, frame.height) / 2 / (1 + Math.max(alt, 0.35));
+        const rotation = this.view.rotation();
+        const atm = this.showAtmosphere();
+        const arcs = packArcs(data, this.gpuRoutes(), rotation, this.time, { travel: Math.max(100, this.arcTime()) / 1000, length: Math.min(1, Math.max(0.05, this.arcLength())), rings: Math.round(this.rings()) });
+        packHeader(data, frame, {
+            time: this.time,
+            radius,
+            rotation,
+            base: globe,
+            specular: 0.14,
+            land: landRgba,
+            halo: atmosphere,
+            haloStrength: atm ? 0.4 : 0,
+            haloExtent: alt * 1.6,
+            rim: atm ? 0.6 : 0,
+            tint: light,
+            tintAmount: 0.22,
+            marker: [1, 1, 1],
+            dotRadius: Math.max(0.5 * frame.dpr, this.dotSize() * (radius / 220)),
+            dotSpacing: dotSpacing(Math.min(40000, Math.max(1000, this.samples()))),
+            fill: 0.2,
+            dotLit: false,
+            limbDarken: 0.55,
+            diffuse: 1,
+            markers: 0,
+            arcs,
+            arcWidth: Math.max(1.2 * frame.dpr, radius * 0.008),
+            rings: Math.round(this.rings()),
+            ringRadius: (this.ringRadius() * Math.PI) / 180
+        });
+        return arcs;
+    }
+
+    /** Last resort backend. Needs the injection context for the loop. */
+    private startCanvas2d(): void {
+        this.canvas2d = useCanvasLoop({
+            canvas: () => this.canvas()?.nativeElement,
+            maxPixelRatio: 2,
+            draw: ({ ctx, width, height, dt }) => this.draw(ctx, width, height, dt)
         });
     }
 
     private draw(ctx: CanvasRenderingContext2D, w: number, h: number, dt: number): void {
         const view = this.view;
-        this.time += dt;
-        if (dt > 0 && this.autoRotate() && !view.dragging) view.lng += this.autoRotateSpeed() * dt;
+        this.advance(dt);
         const cx = w / 2;
         const cy = h / 2;
         const alt = Math.max(0, this.atmosphereAltitude());

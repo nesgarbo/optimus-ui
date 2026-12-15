@@ -41,3 +41,24 @@ export function themeColor(host: HTMLElement, explicit: string | undefined, toke
     probe.remove();
     return !computed || computed === 'rgba(0, 0, 0, 0)' ? fallback : computed;
 }
+
+/** RGB triple plus alpha, each channel in 0..1. */
+export type Rgba = [number, number, number, number];
+
+/** Alpha of a CSS color string as the browser reports it (`rgba()`, `rgb(... / a)`, `oklch(... / a)`). 1 when there is none. */
+export function cssAlpha(value: string): number {
+    const v = value.trim();
+    const m = /\/\s*([\d.]+)(%?)\s*\)$/.exec(v) ?? /^rgba\(\s*[^,]+,[^,]+,[^,]+,\s*([\d.]+)(%?)\s*\)$/i.exec(v);
+    if (!m) return 1;
+    const a = Number(m[1]) / (m[2] ? 100 : 1);
+    return Number.isFinite(a) ? Math.min(1, Math.max(0, a)) : 1;
+}
+
+/** Like `themeRgb`, but keeps the alpha of the color (a GPU shader has no `fillStyle` string to lean on). */
+export function themeRgba(host: HTMLElement, explicit: string | undefined, token: string, fallback: Rgba): Rgba {
+    const v = source(host, explicit, token);
+    if (!v) return fallback;
+    const rgb = resolveCssColor(host, v, [fallback[0], fallback[1], fallback[2]]);
+    const css = themeColor(host, explicit, token, '');
+    return [rgb[0], rgb[1], rgb[2], css ? cssAlpha(css) : fallback[3]];
+}

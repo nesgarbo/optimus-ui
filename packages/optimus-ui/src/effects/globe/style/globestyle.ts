@@ -32,12 +32,17 @@ export class GlobeStyle extends BaseStyle {
             height: 100%;
             touch-action: pan-y;
         }
+        .p-globe-canvas[hidden] {
+            display: block;
+            visibility: hidden;
+            pointer-events: none;
+        }
     `;
 }
 
 /**
  *
- * Globe is a dotted globe with markers drawn on a Canvas2D.
+ * Globe is a dotted globe with markers, drawn with WebGPU (WebGL2 and Canvas2D as fallbacks).
  *
  * [Live Demo](https://optimus.openng.org/effects/globe/)
  *
@@ -50,7 +55,7 @@ export enum GlobeClasses {
      */
     root = 'p-globe',
     /**
-     * Class name of the canvas the globe is drawn on
+     * Class name of the canvases the globe is drawn on (WebGPU, WebGL2 and Canvas2D, one of them visible)
      */
     canvas = 'p-globe-canvas'
 }

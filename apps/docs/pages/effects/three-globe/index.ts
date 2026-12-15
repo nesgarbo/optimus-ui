@@ -9,7 +9,7 @@ import { ThreeGlobeCustomDoc } from '@/doc/effects/three-globe/custom-doc';
     template: `<app-doc
         docTitle="Angular Three Globe Effect - Optimus UI"
         header="Three Globe"
-        description="Globe with animated arcs and pulse rings rendered on a Canvas2D."
+        description="Globe with animated arcs and pulse rings rendered on the GPU (WebGPU, with WebGL2 and Canvas2D fallbacks)."
         [docs]="docs"
         [apiDocs]="['ThreeGlobe']"
         [ptDocs]="ptComponent"

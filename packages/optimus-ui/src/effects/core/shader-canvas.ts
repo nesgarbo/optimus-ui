@@ -60,11 +60,14 @@ export class ShaderCanvas {
     private readonly observers: Array<() => void> = [];
     private readonly opts: Required<ShaderCanvasOptions>;
     private speed = 1;
+    private readonly reduced: boolean;
+    private tex?: { width: number; height: number; data: Uint8Array };
+    private texture: WebGLTexture | null = null;
 
     constructor(canvas: HTMLCanvasElement, options: ShaderCanvasOptions) {
         this.canvas = canvas;
-        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.opts = { maxPixelRatio: 2, scale: 1, alpha: true, autoPause: true, freeze: reduced, ...options };
+        this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.opts = { maxPixelRatio: 2, scale: 1, alpha: true, autoPause: true, freeze: this.reduced, ...options };
         this.init();
         this.observe();
     }
@@ -96,6 +99,30 @@ export class ShaderCanvas {
         gl.useProgram(program);
         gl.clearColor(0, 0, 0, 0);
         gl.bindVertexArray(gl.createVertexArray());
+        this.texture = null;
+        this.uploadTexture();
+    }
+
+    /** One single-channel (R8) data texture on unit 0, read in GLSL as `uniform sampler2D uData`. */
+    setTexture(width: number, height: number, data: Uint8Array): void {
+        this.tex = { width, height, data };
+        this.uploadTexture();
+        if (!this.running) this.draw(this.elapsed);
+    }
+
+    private uploadTexture(): void {
+        const gl = this.gl;
+        const t = this.tex;
+        if (!gl || !t) return;
+        this.texture ??= gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.texture);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, t.width, t.height, 0, gl.RED, gl.UNSIGNED_BYTE, t.data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
 
     private compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
@@ -209,6 +236,15 @@ export class ShaderCanvas {
         cancelAnimationFrame(this.raf);
     }
 
+    /** Switch between a static image and a running loop. Reduced motion always wins: it stays static. */
+    setFreeze(on: boolean): void {
+        this.opts.freeze = on || this.reduced;
+        if (this.disposed || !this.ready) return;
+        this.pause();
+        if (this.opts.freeze) this.draw(this.elapsed);
+        else if (this.visible && !document.hidden) this.play();
+    }
+
     private tick = (now: number): void => {
         if (!this.running) return;
         const dt = Math.min(0.1, (now - this.last) / 1000);
@@ -264,6 +300,7 @@ export class ShaderCanvas {
             if (this.program) gl.deleteProgram(this.program);
             gl.getExtension('WEBGL_lose_context')?.loseContext();
         }
+        this.texture = null;
         this.gl = null;
         this.program = null;
     }

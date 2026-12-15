@@ -47,3 +47,28 @@ describe('ThreeGlobe', () => {
         expect(root.querySelector('canvas')!.classList.contains('pt-canvas')).toBe(true);
     });
 });
+
+describe('ThreeGlobe backends', () => {
+    beforeEach(() => {
+        vi.stubGlobal('IntersectionObserver', FakeObserver);
+        vi.stubGlobal('ResizeObserver', FakeObserver);
+        TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    afterEach(() => delete (globalThis as { __optimusGlobeBackend?: unknown }).__optimusGlobeBackend);
+
+    it('keeps one canvas per backend and shows the Canvas2D one when it is forced', async () => {
+        (globalThis as { __optimusGlobeBackend?: unknown }).__optimusGlobeBackend = 'canvas2d';
+        const fixture = TestBed.createComponent(Host);
+        await fixture.whenStable();
+        await new Promise((r) => setTimeout(r));
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement.querySelector('p-three-globe');
+        const canvases = root.querySelectorAll('canvas');
+        expect(canvases.length).toBe(3);
+        expect(root.getAttribute('data-backend')).toBe('canvas2d');
+        expect(Array.from(canvases).map((c) => c.hasAttribute('hidden'))).toEqual([true, true, false]);
+    });
+});

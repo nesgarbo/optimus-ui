@@ -31,6 +31,9 @@ export class FlickeringGridStyle extends BaseStyle {
             height: 100%;
             pointer-events: none;
         }
+        .p-flickeringgrid-canvas[hidden] {
+            display: none;
+        }
     `;
 }
 

@@ -52,6 +52,11 @@ export class VortexStyle extends BaseStyle {
             margin-left: -5%;
             opacity: 0.9;
         }
+        .p-vortex-background > canvas.p-vortex-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
         .p-vortex-wave {
             fill: none;
             stroke-width: var(--vortex-waves-stroke);
@@ -104,7 +109,8 @@ export class VortexStyle extends BaseStyle {
 
 /**
  *
- * Vortex is a set of swirling gradient waves in an SVG, animated with CSS.
+ * Vortex is a set of swirling gradient waves. A WebGPU canvas draws them (compute shader plus one instanced draw);
+ * without WebGPU they are SVG paths animated with CSS.
  *
  * [Live Demo](https://optimus.openng.org/effects/vortex/)
  *
@@ -121,7 +127,7 @@ export enum VortexClasses {
      */
     background = 'p-vortex-background',
     /**
-     * Class name of the SVG the waves are drawn in
+     * Class name of the canvas or SVG the waves are drawn in
      */
     svg = 'p-vortex-svg',
     /**

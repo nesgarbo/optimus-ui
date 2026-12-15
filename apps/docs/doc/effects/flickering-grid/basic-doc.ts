@@ -9,7 +9,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     imports: [FlickeringGrid, AppCode, AppDocSectionText],
     template: `
         <app-docsectiontext>
-            <p>Canvas2D with a Float32Array of opacities. Only the flicker chance and the draw run per frame; the loop pauses off screen.</p>
+            <p>One shader pass (WebGPU, then WebGL2, then Canvas2D) computes each cell opacity from a hash of its id and the time, with no per-cell loop in JavaScript. The loop pauses off screen.</p>
         </app-docsectiontext>
         <div class="card">
             <p-flickering-grid class="block rounded-lg border border-surface" style="height:20rem">

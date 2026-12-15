@@ -41,7 +41,7 @@ export class StarrySkyStyle extends BaseStyle {
 
 /**
  *
- * Starry Sky effect, twinkling stars with occasional shooting stars on one Canvas2D.
+ * Starry Sky effect, twinkling stars with occasional shooting stars drawn by one fragment shader (WebGPU, WebGL2, then Canvas2D).
  *
  * [Live Demo](https://optimus.openng.org/effects/starry-sky/)
  *

@@ -10,8 +10,8 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                Why Canvas2D: arcs are great-circle interpolations lifted by an altitude and projected orthographically, which needs no scene graph. The three.js original is replaced by about 300 lines with no dependency. Drag to rotate; it pauses
-                off screen and shows the full arcs when the user prefers reduced motion.
+                One fragment shader (WebGPU, then WebGL2, then Canvas2D) draws the lit sphere, the atmosphere, animated great-circle arcs, markers and pulse rings; the CPU only packs the projected arcs once per frame. The three.js original is
+                replaced with no dependency (up to 64 arcs and 64 markers on the GPU). Drag to rotate; it pauses off screen and shows the full arcs when the user prefers reduced motion.
             </p>
         </app-docsectiontext>
         <div class="card p-0">

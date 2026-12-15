@@ -6,7 +6,15 @@ import { GlobeBasicDoc } from '@/doc/effects/globe/basic-doc';
 import { GlobeDarkDoc } from '@/doc/effects/globe/dark-doc';
 
 @Component({
-    template: `<app-doc docTitle="Angular Globe Effect - Optimus UI" header="Globe" description="Dotted globe with markers rendered on a Canvas2D." [docs]="docs" [apiDocs]="['Globe']" [ptDocs]="ptComponent" themeDocs="globe"></app-doc>`,
+    template: `<app-doc
+        docTitle="Angular Globe Effect - Optimus UI"
+        header="Globe"
+        description="Dotted globe with markers rendered on the GPU (WebGPU, with WebGL2 and Canvas2D fallbacks)."
+        [docs]="docs"
+        [apiDocs]="['Globe']"
+        [ptDocs]="ptComponent"
+        themeDocs="globe"
+    ></app-doc>`,
     standalone: true,
     imports: [AppDoc]
 })

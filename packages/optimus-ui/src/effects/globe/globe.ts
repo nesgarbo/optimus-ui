@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, runInInjectionContext, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind, BindModule } from '@openng/optimus-ui/bind';
-import { useCanvasLoop } from '@openng/optimus-ui/effects/core';
+import { CanvasLoop, useCanvasLoop } from '@openng/optimus-ui/effects/core';
 import type { GlobePassThrough } from '@openng/optimus-ui/types/globe';
+import { GlobeBackend, useGlobeRenderer } from './globe-engine';
 import { landDots, mixRgb, rgba, rotate, toVec } from './globe-math';
+import { dotSpacing, packHeader, packMarkers, SphereFrame } from './globe-pack';
 import { themeRgb, useThemeVersion } from './globe-theme';
 import { GlobeView, useGlobeDrag } from './globe-view';
 import { GlobeStyle } from './style/globestyle';
@@ -38,15 +40,18 @@ const DEFAULT_MARKERS: GlobeMarker[] = [
 const LIGHT = [-0.45, 0.55, 0.7];
 
 /**
- * Dotted globe with markers, drawn on a Canvas2D with an orthographic projection of a land mask.
- * Drag to rotate. No WebGL, no dependencies.
+ * Dotted globe with markers. One fragment shader draws a lit sphere with a halo, land dots from an embedded mask
+ * and pulsing markers: WebGPU first, WebGL2 as fallback, Canvas2D as the last resort.
+ * Drag to rotate. No dependencies.
  * @group Components
  */
 @Component({
     selector: 'p-globe',
     standalone: true,
-    template: `<canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()"></canvas>`,
-    host: { '[class]': "cx('root')" },
+    template: `<canvas #gpu [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'pending' && backend() !== 'webgpu'"></canvas
+        ><canvas #gl [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'webgl2'"></canvas
+        ><canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'canvas2d'"></canvas>`,
+    host: { '[class]': "cx('root')", '[attr.data-backend]': 'backend()' },
     hostDirectives: [Bind],
     imports: [BindModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,7 +144,12 @@ export class Globe extends BaseComponent<GlobePassThrough> {
     readonly ariaLabel = input('Globe');
 
     private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+    private readonly gpuCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gpu');
+    private readonly glCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gl');
+    /** Backend in use: `pending` until the first decision, then `webgpu`, `webgl2` or `canvas2d`. */
+    protected readonly backend = signal<GlobeBackend>('pending');
     private readonly view = new GlobeView();
+    /** Land dots for the Canvas2D fallback only. The GPU backends compute them in the shader. */
     private readonly dots = computed(() => landDots(Math.min(40000, Math.max(500, this.samples()))));
     /** Bumped when the page theme changes, so token colors are read again. */
     private readonly themeVersion = useThemeVersion();
@@ -151,22 +161,27 @@ export class Globe extends BaseComponent<GlobePassThrough> {
         const dot = mixRgb(themeRgb(host, this.dotColor(), '--globe-dot', [0.12, 0.16, 0.22]), [0.95, 0.96, 1], d);
         return { base, dot, marker: themeRgb(host, this.markerColor(), '--globe-marker', [0.98, 0.39, 0.08]), glow: themeRgb(host, this.glowColor(), '--globe-glow', [1, 1, 1]), dark: d };
     });
+    /** Markers as unit vectors, for the GPU backends. */
+    private readonly markerVecs = computed(() => this.markers().map((m) => ({ position: toVec(m.location[0], m.location[1]), size: m.size ?? 0.05 })));
     private pulse = 0;
     private lastView = '';
+    private canvas2d: CanvasLoop | undefined;
 
-    private readonly loop = useCanvasLoop({
-        canvas: () => this.canvas()?.nativeElement,
-        maxPixelRatio: 2,
-        draw: ({ ctx, width, height, dt }) => this.draw(ctx, width, height, dt)
+    private readonly gpu = useGlobeRenderer({
+        gpuCanvas: () => this.gpuCanvas()?.nativeElement,
+        glCanvas: () => this.glCanvas()?.nativeElement,
+        backend: this.backend,
+        fill: (frame, data) => this.fill(frame, data),
+        fallback: () => runInInjectionContext(this.injector, () => this.startCanvas2d())
     });
 
     constructor() {
         super();
         useGlobeDrag(
-            () => this.canvas()?.nativeElement,
+            () => this.el.nativeElement as HTMLElement,
             this.view,
             () => this.draggable(),
-            () => this.loop.redraw()
+            () => this.redraw()
         );
         effect(() => {
             // Reset the view only when the initial angles change, not on every redraw.
@@ -176,19 +191,75 @@ export class Globe extends BaseComponent<GlobePassThrough> {
                 this.view.lng = this.longitude();
                 this.view.lat = this.latitude();
             }
-            this.markers();
-            this.dots();
+            this.markerVecs();
+            this.samples();
             this.palette();
             this.scale();
             this.diffuse();
-            this.loop.redraw();
+            this.redraw();
+        });
+    }
+
+    private redraw(): void {
+        this.gpu.redraw();
+        this.canvas2d?.redraw();
+    }
+
+    /** Moves the view and the clock on by `dt`. One call per frame, on any backend. */
+    private advance(dt: number): void {
+        if (dt > 0 && this.autoRotate() && !this.view.dragging) this.view.lng += this.rotationSpeed() * dt;
+        this.pulse += dt;
+    }
+
+    /** Fills the data block of one GPU frame (WebGPU and WebGL2 share it). Returns the number of arcs (always 0). */
+    private fill(frame: SphereFrame, data: Float32Array): number {
+        this.advance(frame.dt);
+        const { base, dot, marker, glow, dark } = this.palette();
+        const radius = (Math.min(frame.width, frame.height) / 2) * Math.min(1, Math.max(0.2, this.scale())) * 0.9;
+        const diffuse = Math.min(1, Math.max(0, this.diffuse()));
+        const rotation = this.view.rotation();
+        const markers = packMarkers(data, this.markerVecs(), rotation, radius, frame.dpr);
+        packHeader(data, frame, {
+            time: this.pulse,
+            radius,
+            rotation,
+            base,
+            specular: 0.06 * diffuse,
+            land: [dot[0], dot[1], dot[2], 1],
+            halo: glow,
+            haloStrength: 0.28 * (0.6 + 0.4 * dark),
+            haloExtent: 0.18,
+            rim: 0.25,
+            tint: [1, 1, 1],
+            tintAmount: 0.15 * diffuse,
+            marker,
+            dotRadius: Math.max(0.7 * frame.dpr, radius * 0.0105),
+            dotSpacing: dotSpacing(Math.min(40000, Math.max(500, this.samples()))),
+            fill: 0.1,
+            dotLit: true,
+            limbDarken: 0.45 * diffuse * (1 - dark * 0.5),
+            diffuse,
+            markers,
+            arcs: 0,
+            arcWidth: 0,
+            rings: 0,
+            ringRadius: 0
+        });
+        return 0;
+    }
+
+    /** Last resort backend. Needs the injection context for the loop. */
+    private startCanvas2d(): void {
+        this.canvas2d = useCanvasLoop({
+            canvas: () => this.canvas()?.nativeElement,
+            maxPixelRatio: 2,
+            draw: ({ ctx, width, height, dt }) => this.draw(ctx, width, height, dt)
         });
     }
 
     private draw(ctx: CanvasRenderingContext2D, w: number, h: number, dt: number): void {
         const view = this.view;
-        if (dt > 0 && this.autoRotate() && !view.dragging) view.lng += this.rotationSpeed() * dt;
-        this.pulse += dt;
+        this.advance(dt);
         const { base, dot, marker, glow, dark } = this.palette();
         const r = (Math.min(w, h) / 2) * Math.min(1, Math.max(0.2, this.scale())) * 0.9;
         const cx = w / 2;

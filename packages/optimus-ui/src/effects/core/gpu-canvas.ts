@@ -44,6 +44,8 @@ export class GpuCanvas {
     private running = false;
     private visible = true;
     private disposed = false;
+    private pending = false;
+    private readonly reduced: boolean;
     private speed = 1;
     private readonly cleanups: Array<() => void> = [];
     private readonly opts: Required<GpuCanvasOptions>;
@@ -52,8 +54,8 @@ export class GpuCanvas {
         readonly canvas: HTMLCanvasElement,
         options: GpuCanvasOptions = {}
     ) {
-        const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.opts = { maxPixelRatio: 2, scale: 1, autoPause: true, freeze: reduced, ...options };
+        this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.opts = { maxPixelRatio: 2, scale: 1, autoPause: true, freeze: this.reduced, ...options };
     }
 
     async init(): Promise<boolean> {
@@ -123,6 +125,28 @@ export class GpuCanvas {
     pause(): void {
         this.running = false;
         cancelAnimationFrame(this.raf);
+    }
+
+    /**
+     * Switch between a static image and a running loop. Reduced motion always wins: it stays static.
+     * A static image is redrawn once now.
+     */
+    setFreeze(on: boolean): void {
+        this.opts.freeze = on || this.reduced;
+        if (this.disposed || !this.device) return;
+        this.pause();
+        if (this.opts.freeze) this.frame(0);
+        else if (this.visible && !document.hidden) this.play();
+    }
+
+    /** Draw one frame soon when the loop is not running (a static image must follow input changes). Coalesces calls. */
+    invalidate(): void {
+        if (this.running || this.pending || this.disposed || !this.device) return;
+        this.pending = true;
+        queueMicrotask(() => {
+            this.pending = false;
+            if (!this.running) this.frame(0);
+        });
     }
 
     private tick = (now: number): void => {

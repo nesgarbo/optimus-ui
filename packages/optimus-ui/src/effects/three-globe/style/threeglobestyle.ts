@@ -36,12 +36,17 @@ export class ThreeGlobeStyle extends BaseStyle {
             height: 100%;
             touch-action: pan-y;
         }
+        .p-three-globe-canvas[hidden] {
+            display: block;
+            visibility: hidden;
+            pointer-events: none;
+        }
     `;
 }
 
 /**
  *
- * Three Globe is a globe with animated arcs and pulse rings between locations, drawn on a Canvas2D.
+ * Three Globe is a globe with animated arcs and pulse rings between locations, drawn with WebGPU (WebGL2 and Canvas2D as fallbacks).
  *
  * [Live Demo](https://optimus.openng.org/effects/three-globe/)
  *
@@ -54,7 +59,7 @@ export enum ThreeGlobeClasses {
      */
     root = 'p-three-globe',
     /**
-     * Class name of the canvas the globe is drawn on
+     * Class name of the canvases the globe is drawn on (WebGPU, WebGL2 and Canvas2D, one of them visible)
      */
     canvas = 'p-three-globe-canvas'
 }

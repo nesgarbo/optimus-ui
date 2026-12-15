@@ -9,7 +9,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     imports: [StarrySky, AppCode, AppDocSectionText],
     template: `
         <app-docsectiontext>
-            <p>Stars and shooting stars share one canvas and one loop. Configure the field with <i>stars</i> and the shooting stars with <i>shootingStars</i>.</p>
+            <p>Stars and shooting stars are drawn by one shader pass on one canvas (WebGPU, then WebGL2, then Canvas2D). Configure the field with <i>stars</i> and the shooting stars with <i>shootingStars</i>.</p>
         </app-docsectiontext>
         <div class="card">
             <p-starry-sky class="block rounded-lg" style="height:22rem">

@@ -1,15 +1,17 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, InjectionToken, input, NgZone, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind, BindModule } from '@openng/optimus-ui/bind';
-import { resolveCssColor, Rgb } from '@openng/optimus-ui/effects/core';
+import { FxCanvas, FxChainBackend, resolveCssColor, Rgb, useFxChain } from '@openng/optimus-ui/effects/core';
+import { NOISE_SHADER } from './noise.shader';
 import type { NoisePassThrough } from '@openng/optimus-ui/types/noise';
 import { NoiseStyle } from './style/noisestyle';
 
 const NOISE_INSTANCE = new InjectionToken<Noise>('NOISE_INSTANCE');
 
 /**
- * Animated film grain on a 2D canvas. A random tile is regenerated every few frames and
- * repeated over the area. Pauses off screen, draws a single frame for reduced motion.
+ * Animated film grain. WebGPU first: one fragment shader hashes every pixel of a repeating tile
+ * (WebGL2 fallback, then a Canvas2D tile as the last resort). The tile is regenerated every few frames.
+ * Pauses off screen, draws a single frame for reduced motion.
  * Put it over other content; it never takes pointer events.
  * @group Components
  */
@@ -17,7 +19,7 @@ const NOISE_INSTANCE = new InjectionToken<Noise>('NOISE_INSTANCE');
     selector: 'p-noise',
     standalone: true,
     imports: [BindModule],
-    template: `<canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" aria-hidden="true"></canvas>`,
+    template: `<canvas #gpu [class]="cx('canvas')" [pBind]="ptm('canvas')" aria-hidden="true"></canvas><canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" aria-hidden="true" [hidden]="backend() !== 'canvas2d'"></canvas>`,
     host: { '[class]': "cx('root')" },
     hostDirectives: [Bind],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,7 +69,14 @@ export class Noise extends BaseComponent<NoisePassThrough> {
      */
     readonly color = input<string | undefined>(undefined);
 
+    /**
+     * Active backend: `pending` until the first decision, then `webgpu`, `webgl2` or `canvas2d`.
+     * @group Props
+     */
+    readonly backend = signal<FxChainBackend>('pending');
+
     private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+    private readonly gpuCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gpu');
     private readonly zone = inject(NgZone);
     private readonly destroyRef = inject(DestroyRef);
     private readonly ready = signal(false);
@@ -82,7 +91,20 @@ export class Noise extends BaseComponent<NoisePassThrough> {
             observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-p-theme'] });
             destroyRef.onDestroy(() => observer.disconnect());
         });
-        afterNextRender(() => this.zone.runOutsideAngular(() => this.start()));
+        let frame = 0;
+        const fx = useFxChain({
+            canvas: () => this.gpuCanvas().nativeElement,
+            shader: NOISE_SHADER,
+            options: () => ({ maxPixelRatio: 2 }),
+            setup: (f) => {
+                this.rgb = this.resolveRgb();
+                this.push(f);
+                // The grain steps every `patternRefreshInterval` frames, like the Canvas2D tile.
+                f.onFrame = () => f.set('uSeed', Math.floor(frame++ / Math.max(1, this.patternRefreshInterval())) % 65536);
+            },
+            backend: this.backend,
+            fallback: () => afterNextRender(() => this.zone.runOutsideAngular(() => this.start()))
+        });
         effect(() => {
             this.themeVersion();
             this.rgb = this.resolveRgb();
@@ -90,8 +112,17 @@ export class Noise extends BaseComponent<NoisePassThrough> {
             this.patternScaleX();
             this.patternScaleY();
             this.patternAlpha();
+            const f = fx();
+            if (f) this.push(f);
             if (this.ready()) this.redraw();
         });
+    }
+
+    private push(fx: FxCanvas): void {
+        fx.set('uColor', this.rgb);
+        fx.set('uAlpha', Math.min(1, Math.max(0, this.patternAlpha() / 255)));
+        fx.set('uSize', Math.max(1, Math.round(this.patternSize())));
+        fx.set('uScale', [this.patternScaleX() || 1, this.patternScaleY() || 1]);
     }
 
     private resolveRgb(): Rgb {

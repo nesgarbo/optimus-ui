@@ -10,8 +10,8 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                Why Canvas2D: the dotted land is rasterized once into a cached layer from the same 2 KB bitmask as the globe (Natural Earth 110m, public domain), then only the lines are redrawn per frame. No SVG, no worker and no dotted-map
-                dependency. Set <i>animated</i> to draw the lines in turn; it pauses off screen.
+                The dotted land, the curved routes and the markers are drawn by one shader pass (WebGPU, then WebGL2, then Canvas2D) from the same 2 KB bitmask as the globe (Natural Earth 110m, public domain). No SVG, no worker and no dotted-map
+                dependency. The GPU draws up to 32 routes; the Canvas2D fallback has no limit. Set <i>animated</i> to draw the lines in turn; it pauses off screen.
             </p>
         </app-docsectiontext>
         <div class="card p-0">

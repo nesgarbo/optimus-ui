@@ -10,8 +10,8 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     template: `
         <app-docsectiontext>
             <p>
-                Why Canvas2D: an orthographic projection of a 2 KB land bitmask (Natural Earth 110m, public domain) is the cheapest way to draw a dotted globe, so there is no WebGL and no dependency. Drag to rotate. It pauses off screen and stays
-                still when the user prefers reduced motion.
+                A single fragment shader (WebGPU, then WebGL2, then Canvas2D) ray-traces the sphere with lighting and an atmosphere rim, and draws the land as dots from a 1° Natural Earth mask (public domain). There is no three.js and no dependency.
+                Drag to rotate. It pauses off screen and stays still when the user prefers reduced motion.
             </p>
         </app-docsectiontext>
         <div class="card p-0">

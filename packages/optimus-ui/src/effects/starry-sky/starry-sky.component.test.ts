@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StarrySky } from './starry-sky';
 
 @Component({
@@ -35,5 +36,18 @@ describe('StarrySky component', () => {
         const root: HTMLElement = fixture.nativeElement.querySelector('p-starry-sky');
         expect(root.classList.contains('pt-root')).toBe(true);
         expect(root.querySelector('.p-starrysky-canvas')!.classList.contains('pt-canvas')).toBe(true);
+    });
+
+    it('settles on a backend and shows only the matching canvas', async () => {
+        const fixture = TestBed.createComponent(Host);
+        await fixture.whenStable();
+        const sky: StarrySky = fixture.debugElement.query(By.directive(StarrySky)).componentInstance;
+        await vi.waitFor(() => expect(['webgpu', 'webgl2', 'canvas2d']).toContain(sky.backend()), { timeout: 4000 });
+        fixture.detectChanges();
+        const canvases = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLCanvasElement>('.p-starrysky-canvas');
+        expect(canvases).toHaveLength(2);
+        const [gpu, flat] = Array.from(canvases);
+        expect(gpu.hidden).toBe(sky.backend() === 'canvas2d');
+        expect(flat.hidden).toBe(sky.backend() !== 'canvas2d');
     });
 });

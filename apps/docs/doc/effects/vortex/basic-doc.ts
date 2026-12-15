@@ -9,7 +9,7 @@ import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
     imports: [Vortex, AppCode, AppDocSectionText],
     template: `
         <app-docsectiontext>
-            <p>Waves are SVG paths rotated by CSS. The animation pauses while the element is off screen.</p>
+            <p>Waves are built on the GPU (WebGPU compute plus one instanced draw). Without WebGPU they are SVG paths rotated by CSS. The animation pauses while the element is off screen.</p>
         </app-docsectiontext>
         <div class="card p-0 overflow-hidden">
             <p-vortex style="height: 22rem">

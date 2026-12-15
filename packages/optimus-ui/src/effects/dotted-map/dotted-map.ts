@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, InjectionToken, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent';
 import { Bind, BindModule } from '@openng/optimus-ui/bind';
-import { useCanvasLoop } from '@openng/optimus-ui/effects/core';
+import { CanvasLoop, FxCanvas, FxChainBackend, useCanvasLoop, useFxChain } from '@openng/optimus-ui/effects/core';
 import { landGrid, quadHead, rgba, themeColor, themeRgb, useThemeVersion } from '@openng/optimus-ui/effects/globe';
 import type { DottedMapPassThrough } from '@openng/optimus-ui/types/dotted-map';
+import { DOTTED_MAP_SHADER } from './dotted-map.shader';
+import { cssToRgba, landFlags, MAX_ROUTES, packRoutes } from './dotted-map.logic';
 import { DottedMapStyle } from './style/dottedmapstyle';
 
 const DOTTED_MAP_INSTANCE = new InjectionToken<DottedMap>('DOTTED_MAP_INSTANCE');
@@ -27,7 +29,9 @@ const DEFAULT_ROUTES: DottedMapRoute[] = [
 ];
 
 /**
- * Dotted world map with animated connection lines, drawn on a Canvas2D.
+ * Dotted world map with animated connection lines. WebGPU first: one fragment shader draws the land
+ * dots (read from a data texture baked from the embedded bitmask), the curved lines, the end markers
+ * and the pulse (WebGL2 fallback, then Canvas2D as the last resort). The GPU draws up to 32 lines.
  * The land comes from a 2 KB embedded bitmask, so there is no dependency and no worker.
  * The host keeps a 2:1 aspect ratio.
  * @group Components
@@ -35,7 +39,8 @@ const DEFAULT_ROUTES: DottedMapRoute[] = [
 @Component({
     selector: 'p-dotted-map',
     standalone: true,
-    template: `<canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()"></canvas>`,
+    template: `<canvas #gpu [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()"></canvas
+        ><canvas #canvas [class]="cx('canvas')" [pBind]="ptm('canvas')" role="img" [attr.aria-label]="ariaLabel()" [hidden]="backend() !== 'canvas2d'"></canvas>`,
     host: { '[class]': "cx('root')" },
     hostDirectives: [Bind],
     imports: [BindModule],
@@ -109,25 +114,35 @@ export class DottedMap extends BaseComponent<DottedMapPassThrough> {
             background: themeColor(host, this.backgroundColor(), '--dotted-map-background', '')
         };
     });
+    /**
+     * Active backend: `pending` until the first decision, then `webgpu`, `webgl2` or `canvas2d`.
+     * @group Props
+     */
+    readonly backend = signal<FxChainBackend>('pending');
+
     private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+    private readonly gpuCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('gpu');
     private readonly grid = computed(() => landGrid(this.rows()));
     private layer?: HTMLCanvasElement;
     private layerKey = '';
     private time = 0;
 
-    private readonly loop = useCanvasLoop({
-        canvas: () => this.canvas()?.nativeElement,
-        maxPixelRatio: 2,
-        draw: ({ ctx, width, height, dt }) => {
-            this.time += dt;
-            // Nothing moves when not animated: the single static frame comes from redraw().
-            if (dt > 0 && !this.animated()) return;
-            this.draw(ctx, width, height);
-        }
-    });
+    /** Land flags of the dot grid, baked for the GPU. Depends on `rows` only. */
+    private readonly flags = computed(() => landFlags(this.rows()));
+    private uploaded?: ReturnType<typeof landFlags>;
+    private loop?: CanvasLoop;
 
     constructor() {
         super();
+        const fx = useFxChain({
+            canvas: () => this.gpuCanvas().nativeElement,
+            shader: DOTTED_MAP_SHADER,
+            // Not animated: one static image (the lines are drawn complete), no running loop.
+            options: () => ({ maxPixelRatio: 2, ...(this.animated() ? {} : { freeze: true }) }),
+            setup: (f) => this.push(f),
+            backend: this.backend,
+            fallback: () => this.startCanvas2d()
+        });
         effect(() => {
             this.grid();
             this.routes();
@@ -135,7 +150,39 @@ export class DottedMap extends BaseComponent<DottedMapPassThrough> {
             this.dotShape();
             this.dotRadius();
             this.animated();
-            this.loop.redraw();
+            const f = fx();
+            if (f) this.push(f);
+            this.loop?.redraw();
+        });
+    }
+
+    private push(fx: FxCanvas): void {
+        const flags = this.flags();
+        const colors = this.colors();
+        const routes = packRoutes(this.routes());
+        if (this.uploaded !== flags || !this.uploaded) {
+            fx.setTexture(flags.cols, flags.rows, flags.data);
+            this.uploaded = flags;
+        }
+        fx.set('uLand', cssToRgba(colors.land, [0, 0, 0, 0.4]));
+        fx.set('uBg', cssToRgba(colors.background));
+        fx.set('uLine', colors.line);
+        fx.set('uGeom', [flags.step, flags.rows, flags.cols, this.dotRadius()]);
+        fx.set('uOpts', [this.dotShape() === 'hexagon' ? 1 : 0, this.animated() ? 1 : 0, Math.min(2, window.devicePixelRatio || 1), routes.length]);
+        for (let i = 0; i < MAX_ROUTES; i++) fx.set(`uRoute${i}`, routes[i] ?? [0, 0, 0, 0]);
+        fx.setFreeze(!this.animated());
+    }
+
+    private startCanvas2d(): void {
+        this.loop = useCanvasLoop({
+            canvas: () => this.canvas()?.nativeElement,
+            maxPixelRatio: 2,
+            draw: ({ ctx, width, height, dt }) => {
+                this.time += dt;
+                // Nothing moves when not animated: the single static frame comes from redraw().
+                if (dt > 0 && !this.animated()) return;
+                this.draw(ctx, width, height);
+            }
         });
     }
 

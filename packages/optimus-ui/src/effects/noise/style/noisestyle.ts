@@ -29,12 +29,15 @@ export class NoiseStyle extends BaseStyle {
             width: 100%;
             height: 100%;
         }
+        .p-noise-canvas[hidden] {
+            display: none;
+        }
     `;
 }
 
 /**
  *
- * Noise is an animated film grain drawn on a canvas.
+ * Noise is an animated film grain drawn on a canvas (WebGPU, WebGL2 or Canvas2D).
  *
  * [Live Demo](https://optimus.openng.org/effects/noise/)
  *
