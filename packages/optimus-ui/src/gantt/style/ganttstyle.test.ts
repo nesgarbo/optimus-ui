@@ -99,7 +99,7 @@ describe('GanttStyle', () => {
         for (const [, className] of css.matchAll(/\.(p-gantt-[\w-]+)/g)) expect(enumClasses.has(className), className).toBe(true);
     });
 
-    it('does not name a class of the old Syncfusion style', () => {
+    it('does not use legacy Gantt class names', () => {
         for (const old of ['p-gantt-scroll', 'p-gantt-head', 'p-gantt-chart', 'p-gantt-row', 'p-gantt-tier', 'p-gantt-handle', 'p-gantt-label-start', 'p-gantt-taskbar-parent']) expect(css, old).not.toMatch(new RegExp(`\\.${old}(?![\\w-])`));
     });
 });

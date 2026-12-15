@@ -317,7 +317,7 @@ Auditado el 2026-10-08: 4 hechos, 3 parciales y 2 sin hacer de 9 ítems. Queda, 
 - [x] `routes.txt` obsoleto. Faltan 12 rutas nuevas y `/guides/signalforms`. Haz que `ng build` falle si está obsoleto, o documenta `pnpm build`.
 - [~] `router/app.routes.ts`. Quita el `theming` duplicado. `virtualscroller` carga `pages/scroller`. El wildcard da soft-404. (`theming` duplicado y soft-404 resueltos; el nombre `virtualscroller` se dejó con un comentario.)
 - [x] `index.html`. Comilla suelta en la URL de Roboto, `preconnect`, y el script de kapa fuera del `<body>`.
-- [x] Quita las referencias a "Syncfusion" en `doc/querybuilder/basic-doc.ts`, `doc/gauges/axes-doc.ts` y los comentarios de `packages/optimus-ui/src`.
+- [x] Quita las referencias a la biblioteca anterior en `doc/querybuilder/basic-doc.ts`, `doc/gauges/axes-doc.ts` y los comentarios de `packages/optimus-ui/src`.
 - [x] Sustituye las URLs de avatares de `primefaces.org` (`doc/texteditor/demo-data.ts`) por assets propios.
 - [ ] Saca `test:stackblitz --all` de `build:docs` a un workflow nocturno. (Pendiente: hay que quitar `&& npm run test:stackblitz` de `build:docs` en `apps/docs/package.json` y crear un workflow nocturno.)
 - [~] Verifica que `build:apidoc` genera las claves de los componentes nuevos. Excluye `*.test.ts`. `name: 'PrimeNG'` en `scripts/build-apidoc.mjs`. (Hecho; quedan dos páginas que piden un nombre inexistente: `TextEditor` es `TextEditorRoot` y `Chart` es `UIChart`.)
