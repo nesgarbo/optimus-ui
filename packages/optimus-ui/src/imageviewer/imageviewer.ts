@@ -4,7 +4,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@openng/optimus-ui/basecomponent
 import { Bind } from '@openng/optimus-ui/bind';
 import { blockBodyScroll, unblockBodyScroll } from '@openng/optimus-ui/dom';
 import type { ImageViewerItem, ImageViewerLabels, ImageViewerPassThrough } from '@openng/optimus-ui/types/imageviewer';
-import { ImageViewerStyle } from './style';
+import { ImageViewerStyle } from './style/imageviewerstyle';
 
 const english: ImageViewerLabels = {
     toolbar: 'Image tools',

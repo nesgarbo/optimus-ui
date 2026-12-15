@@ -30,6 +30,7 @@ import { MarkdownDoc } from '@/doc/editor/markdown-doc';
 import { MentionDoc } from '@/doc/editor/mention-doc';
 import { MigrationDoc } from '@/doc/editor/migration-doc';
 import { NavigatorDoc } from '@/doc/editor/navigator-doc';
+import { PTComponent } from '@/doc/editor/pt/PTComponent';
 import { PluginCharacterCountDoc } from '@/doc/editor/plugin-character-count-doc';
 import { PluginDetailsDoc } from '@/doc/editor/plugin-details-doc';
 import { PluginEmojiDoc } from '@/doc/editor/plugin-emoji-doc';
@@ -58,6 +59,7 @@ import { UnderlineDoc } from '@/doc/editor/underline-doc';
         description="Editor is a rich text editor on its own document engine with a classic toolbar, Notion-style blocks, markdown input rules and a fully template-driven UI."
         [docs]="docs"
         [apiDocs]="['Editor']"
+        [ptDocs]="ptComponent"
         themeDocs="editor"
     ></app-doc>`,
     standalone: true,
@@ -116,4 +118,6 @@ export class EditorDemo {
         { id: 'security', label: 'Security', component: SecurityDoc },
         { id: 'accessibility', label: 'Accessibility', component: AccessibilityDoc }
     ];
+
+    ptComponent = PTComponent;
 }

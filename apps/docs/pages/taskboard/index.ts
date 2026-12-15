@@ -23,6 +23,7 @@ import { HistoryDoc } from '@/doc/taskboard/history-doc';
 import { ImportDoc } from '@/doc/taskboard/import-doc';
 import { IndicatorsDoc } from '@/doc/taskboard/indicators-doc';
 import { KeyboardDoc } from '@/doc/taskboard/keyboard-doc';
+import { PTComponent } from '@/doc/taskboard/pt/PTComponent';
 import { PerformanceDoc } from '@/doc/taskboard/performance-doc';
 import { PermissionsDoc } from '@/doc/taskboard/permissions-doc';
 import { PredicatesDoc } from '@/doc/taskboard/predicates-doc';
@@ -40,6 +41,7 @@ import { WorkflowDoc } from '@/doc/taskboard/workflow-doc';
         description="TaskBoard is a compound kanban surface with columns, swimlanes, phase groups, workflow rules and a fully template-driven UI."
         [docs]="docs"
         [apiDocs]="['TaskBoard']"
+        [ptDocs]="ptComponent"
         themeDocs="taskboard"
     ></app-doc>`,
     standalone: true,
@@ -77,7 +79,9 @@ export class TaskBoardDemo {
         { id: 'events', label: 'Events', component: EventsDoc },
         { id: 'data-attributes', label: 'Data Attributes', component: DataAttributesDoc },
         { id: 'treeshaking', label: 'Tree Shaking', component: TreeShakingDoc },
-        { id: 'accessibility', label: 'Accessibility', component: AccessibilityDoc },
-        { id: 'performance', label: 'Performance', component: PerformanceDoc }
+        { id: 'performance', label: 'Performance', component: PerformanceDoc },
+        { id: 'accessibility', label: 'Accessibility', component: AccessibilityDoc }
     ];
+
+    ptComponent = PTComponent;
 }

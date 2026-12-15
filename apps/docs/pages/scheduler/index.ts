@@ -25,6 +25,7 @@ import { LocaleDoc } from '@/doc/scheduler/locale-doc';
 import { MonthDoc } from '@/doc/scheduler/month-doc';
 import { MultiMonthDoc } from '@/doc/scheduler/multi-month-doc';
 import { OverlaysDoc } from '@/doc/scheduler/overlays-doc';
+import { PTComponent } from '@/doc/scheduler/pt/PTComponent';
 import { PerformanceDoc } from '@/doc/scheduler/performance-doc';
 import { RecurrenceDoc } from '@/doc/scheduler/recurrence-doc';
 import { RecurrenceEditingDoc } from '@/doc/scheduler/recurrence-editing-doc';
@@ -51,6 +52,7 @@ import { YearDoc } from '@/doc/scheduler/year-doc';
         description="Scheduler is a compound scheduling surface with day, week, month, agenda, year and timeline views."
         [docs]="docs"
         [apiDocs]="['Scheduler']"
+        [ptDocs]="ptComponent"
         themeDocs="scheduler"
     ></app-doc>`,
     standalone: true,
@@ -274,4 +276,6 @@ export class SchedulerDemo {
             component: AccessibilityDoc
         }
     ];
+
+    ptComponent = PTComponent;
 }

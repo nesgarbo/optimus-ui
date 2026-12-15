@@ -92,3 +92,43 @@ export class JsonEditorStyle extends BaseStyle {
 }
 `;
 }
+
+/**
+ *
+ * JsonEditor edits JSON as code, plain text, a tree or a form, sharing one document and one undo history between the views.
+ *
+ * [Live Demo](https://optimus.openng.org/jsoneditor/)
+ *
+ * @module jsoneditorstyle
+ *
+ */
+export enum JsonEditorClasses {
+    /** Class name of the root element */
+    root = 'p-jsoneditor',
+    /** Class name of the toolbar element */
+    toolbar = 'p-jsoneditor-toolbar',
+    /** Class name of the view mode switch */
+    modes = 'p-jsoneditor-modes',
+    /** Class name of the action buttons element */
+    actions = 'p-jsoneditor-actions',
+    /** Class name of the element that holds the active view */
+    body = 'p-jsoneditor-body',
+    /** Class name of the code and text view */
+    source = 'p-jsoneditor-source',
+    /** Class name of the tree and form view */
+    tree = 'p-jsoneditor-tree',
+    /** Class name of a row of the tree view */
+    row = 'p-jsoneditor-row',
+    /** Class name of the key of a row */
+    key = 'p-jsoneditor-key',
+    /** Class name of the value of a row */
+    value = 'p-jsoneditor-value',
+    /** Class name of the status bar */
+    status = 'p-jsoneditor-status',
+    /** Class name of the path shown in the status bar */
+    path = 'p-jsoneditor-path',
+    /** Class name added to the root while in full screen */
+    fullscreen = 'p-jsoneditor-fullscreen'
+}
+
+export interface JsonEditorStyle extends BaseStyle {}

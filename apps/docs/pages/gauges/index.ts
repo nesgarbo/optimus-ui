@@ -6,6 +6,7 @@ import { CircularDoc } from '@/doc/gauges/circular-doc';
 import { ImportDoc } from '@/doc/gauges/import-doc';
 import { InteractiveDoc } from '@/doc/gauges/interactive-doc';
 import { LinearDoc } from '@/doc/gauges/linear-doc';
+import { PTComponent } from '@/doc/gauges/pt/PTComponent';
 
 @Component({
     template: `<app-doc
@@ -14,6 +15,7 @@ import { LinearDoc } from '@/doc/gauges/linear-doc';
         description="CircularGauge and LinearGauge show a value on a dial or a scale, with colored ranges, needles, markers and bars, animation, dragging and keyboard control."
         [docs]="docs"
         [apiDocs]="['CircularGauge', 'LinearGauge']"
+        [ptDocs]="ptComponent"
         themeDocs="gauge"
     ></app-doc>`,
     standalone: true,
@@ -28,4 +30,6 @@ export class GaugesDemo {
         { id: 'interactive', label: 'Dragging and Forms', component: InteractiveDoc },
         { id: 'accessibility', label: 'Accessibility', component: AccessibilityDoc }
     ];
+
+    ptComponent = PTComponent;
 }

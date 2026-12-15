@@ -30,7 +30,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import type { JsonEditorMode, JsonEditorOptions, JsonEditorLabels, JsonEditorIssue, JsonEditorPassThrough, JsonValue } from '@openng/optimus-ui/types/jsoneditor';
 import { appendNode, parseDocument, removeNode, renderDocument, rowsFor, type Draft, type JsonRow } from './document';
 import type { JsonCode, CodeSettings, Cursor } from './code';
-import { JsonEditorStyle } from './style';
+import { JsonEditorStyle } from './style/jsoneditorstyle';
 
 const modes: JsonEditorMode[] = ['code', 'tree', 'form', 'text', 'view'];
 const english: JsonEditorLabels = {

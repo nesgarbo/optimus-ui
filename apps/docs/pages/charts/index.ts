@@ -2528,58 +2528,8 @@ export class ChartsDemo {
         {
             id: 'reference',
             label: 'Reference',
-            description: 'Configure screen reader support, ARIA labels, keyboard navigation, and focus indicators for chart data.',
+            description: 'Performance limits, responsive behavior, theming and tree-shaking for charts.',
             children: [
-                {
-                    id: 'reference-accessibility-import',
-                    label: 'Import',
-                    component: AccessibilityImportDoc
-                },
-                {
-                    id: 'reference-accessibility-basic',
-                    label: 'Basic',
-                    component: AccessibilityBasicDoc
-                },
-                {
-                    id: 'reference-accessibility-color-vision',
-                    label: 'Color Vision',
-                    component: AccessibilityColorVisionDoc
-                },
-                {
-                    id: 'reference-accessibility-custom-description',
-                    label: 'Custom Description',
-                    component: AccessibilityCustomDescriptionDoc
-                },
-                {
-                    id: 'reference-accessibility-point-descriptions',
-                    label: 'Point Descriptions',
-                    component: AccessibilityPointDescriptionsDoc
-                },
-                {
-                    id: 'reference-accessibility-screen-reader-data-table',
-                    label: 'Screen Reader Data Table',
-                    component: AccessibilityScreenReaderDataTableDoc
-                },
-                {
-                    id: 'reference-accessibility-keyboard-navigation',
-                    label: 'Keyboard Navigation',
-                    component: AccessibilityKeyboardNavigationDoc
-                },
-                {
-                    id: 'reference-accessibility-focus-indicator',
-                    label: 'Focus Indicator',
-                    component: AccessibilityFocusIndicatorDoc
-                },
-                {
-                    id: 'reference-accessibility-landmark-verbosity',
-                    label: 'Landmark Verbosity',
-                    component: AccessibilityLandmarkVerbosityDoc
-                },
-                {
-                    id: 'reference-accessibility-disabling-accessibility',
-                    label: 'Disabling Accessibility',
-                    component: AccessibilityDisablingAccessibilityDoc
-                },
                 {
                     id: 'reference-performance-performance',
                     label: 'Performance',
@@ -2699,6 +2649,63 @@ export class ChartsDemo {
                     id: 'reference-tree-shaking-choosing-an-import-style',
                     label: 'Choosing an Import Style',
                     component: TreeShakingChoosingAnImportStyleDoc
+                }
+            ]
+        },
+        {
+            id: 'accessibility',
+            label: 'Accessibility',
+            description: 'Configure screen reader support, ARIA labels, keyboard navigation, and focus indicators for chart data.',
+            children: [
+                {
+                    id: 'reference-accessibility-import',
+                    label: 'Import',
+                    component: AccessibilityImportDoc
+                },
+                {
+                    id: 'reference-accessibility-basic',
+                    label: 'Basic',
+                    component: AccessibilityBasicDoc
+                },
+                {
+                    id: 'reference-accessibility-color-vision',
+                    label: 'Color Vision',
+                    component: AccessibilityColorVisionDoc
+                },
+                {
+                    id: 'reference-accessibility-custom-description',
+                    label: 'Custom Description',
+                    component: AccessibilityCustomDescriptionDoc
+                },
+                {
+                    id: 'reference-accessibility-point-descriptions',
+                    label: 'Point Descriptions',
+                    component: AccessibilityPointDescriptionsDoc
+                },
+                {
+                    id: 'reference-accessibility-screen-reader-data-table',
+                    label: 'Screen Reader Data Table',
+                    component: AccessibilityScreenReaderDataTableDoc
+                },
+                {
+                    id: 'reference-accessibility-keyboard-navigation',
+                    label: 'Keyboard Navigation',
+                    component: AccessibilityKeyboardNavigationDoc
+                },
+                {
+                    id: 'reference-accessibility-focus-indicator',
+                    label: 'Focus Indicator',
+                    component: AccessibilityFocusIndicatorDoc
+                },
+                {
+                    id: 'reference-accessibility-landmark-verbosity',
+                    label: 'Landmark Verbosity',
+                    component: AccessibilityLandmarkVerbosityDoc
+                },
+                {
+                    id: 'reference-accessibility-disabling-accessibility',
+                    label: 'Disabling Accessibility',
+                    component: AccessibilityDisablingAccessibilityDoc
                 }
             ]
         }

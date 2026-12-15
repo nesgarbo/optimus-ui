@@ -61,3 +61,45 @@ export class ImageViewerStyle extends BaseStyle {
 }
 `;
 }
+
+/**
+ *
+ * ImageViewer is a full screen viewer to browse images with zoom, pan, rotate, flip, thumbnails, captions and download.
+ *
+ * [Live Demo](https://optimus.openng.org/imageviewer/)
+ *
+ * @module imageviewerstyle
+ *
+ */
+export enum ImageViewerClasses {
+    /** Class name of the root element */
+    root = 'p-imageviewer',
+    /** Class name of the dialog element */
+    dialog = 'p-imageviewer-dialog',
+    /** Class name of the toolbar element */
+    toolbar = 'p-imageviewer-toolbar',
+    /** Class name of the image counter element */
+    counter = 'p-imageviewer-counter',
+    /** Class name of the element that groups the tool buttons */
+    tools = 'p-imageviewer-tools',
+    /** Class name of a toolbar or navigation button */
+    button = 'p-imageviewer-button',
+    /** Class name of the element that holds the image */
+    stage = 'p-imageviewer-stage',
+    /** Class name of the image element */
+    image = 'p-imageviewer-image',
+    /** Class name of the loading and error state element */
+    state = 'p-imageviewer-state',
+    /** Class name of the previous and next buttons */
+    nav = 'p-imageviewer-nav',
+    /** Class name of the footer element */
+    footer = 'p-imageviewer-footer',
+    /** Class name of the caption element */
+    caption = 'p-imageviewer-caption',
+    /** Class name of the thumbnail list element */
+    thumbnails = 'p-imageviewer-thumbnails',
+    /** Class name of a thumbnail button */
+    thumbnail = 'p-imageviewer-thumbnail'
+}
+
+export interface ImageViewerStyle extends BaseStyle {}

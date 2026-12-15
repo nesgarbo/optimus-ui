@@ -98,8 +98,11 @@ import { TREE_SHAKING_PAGE } from '@/doc/diagram/pages/tree-shaking';
 import { TROUBLESHOOTING_PAGE } from '@/doc/diagram/pages/troubleshooting';
 import { COPIED_UI_PARTS_PAGE } from '@/doc/diagram/pages/copied-ui-parts';
 
-/** Every page of the Diagram docs, in navigation order. */
+/** Every page of the Diagram docs, in navigation order: the setup pages first and Accessibility last. */
 export const DIAGRAM_PAGES = [
+    SETUP_PAGE,
+    ARCHITECTURE_PAGE,
+    LLMS_PAGE,
     EDITOR_COMPOSITION_PAGE,
     GEOMETRY_AND_MEASUREMENT_PAGE,
     INSPECTOR_COMPOSITION_PAGE,
@@ -155,9 +158,6 @@ export const DIAGRAM_PAGES = [
     PAGES_AND_LAYERS_PAGE,
     SEARCH_AND_REVEAL_PAGE,
     SWIMLANES_PAGE,
-    ARCHITECTURE_PAGE,
-    LLMS_PAGE,
-    SETUP_PAGE,
     BPMN_XML_PAGE,
     EXPORT_PAGE,
     PRINT_PAGE,
@@ -184,7 +184,6 @@ export const DIAGRAM_PAGES = [
     SEQUENCE_BASICS_PAGE,
     SEQUENCE_FRAGMENTS_PAGE,
     UML_CLASS_PAGE,
-    ACCESSIBILITY_PAGE,
     API_PAGE,
     DATA_ATTRIBUTES_PAGE,
     MODEL_PAGE,
@@ -198,5 +197,6 @@ export const DIAGRAM_PAGES = [
     THEMING_PAGE,
     TREE_SHAKING_PAGE,
     TROUBLESHOOTING_PAGE,
-    COPIED_UI_PARTS_PAGE
+    COPIED_UI_PARTS_PAGE,
+    ACCESSIBILITY_PAGE
 ];

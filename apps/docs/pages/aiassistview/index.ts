@@ -9,6 +9,7 @@ import { CompositionDoc } from '@/doc/aiassistview/composition-doc';
 import { EventsDoc } from '@/doc/aiassistview/events-doc';
 import { ExternalDoc } from '@/doc/aiassistview/external-doc';
 import { ImportDoc } from '@/doc/aiassistview/import-doc';
+import { PTComponent } from '@/doc/aiassistview/pt/PTComponent';
 import { SpeechDoc } from '@/doc/aiassistview/speech-doc';
 import { StreamingDoc } from '@/doc/aiassistview/streaming-doc';
 import { SuggestionsDoc } from '@/doc/aiassistview/suggestions-doc';
@@ -25,6 +26,7 @@ import { ViewsDoc } from '@/doc/aiassistview/views-doc';
         description="AIAssistView is a conversational assistant surface: a streaming transcript, a composer with attachments and dictation, reasoning timelines, tool cards and a template for every part of it."
         [docs]="docs"
         [apiDocs]="['AIAssistView']"
+        [ptDocs]="ptComponent"
         themeDocs="aiassistview"
     ></app-doc>`,
     standalone: true,
@@ -50,4 +52,6 @@ export class AIAssistViewDemo {
         { id: 'events', label: 'Events', component: EventsDoc },
         { id: 'accessibility', label: 'Accessibility', component: AccessibilityDoc }
     ];
+
+    ptComponent = PTComponent;
 }
