@@ -27,7 +27,7 @@ import { BaseEditableHolder } from '@openng/optimus-ui/baseeditableholder';
 import { Bind } from '@openng/optimus-ui/bind';
 import { dropCursor, EditorState, EditorView, gapCursor, history, redo, Selection, TextSelection, undo } from '@openng/optimus-ui/editorengine';
 import type { Command } from '@openng/optimus-ui/editorengine';
-import { isSafeImageSrc } from '@openng/optimus-ui/texteditor';
+import { isSafeImageSrc } from '@openng/optimus-ui/editor';
 import type { BlockChangeEvent, BlockCommand, BlockContent, BlockEditorMessages, BlockEditorPassThrough, BlockFormat, BlockImageRequest } from '@openng/optimus-ui/types/blockeditor';
 import { DEFAULT_BLOCK_COMMANDS, filterCommands, normalizeUrl, stepIndex } from './block-commands';
 import { BlockEditorBubble } from './blockeditor-bubble';

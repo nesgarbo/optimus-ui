@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, sig
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { SharedModule } from '@openng/optimus-ui/api';
 import { CascadeSelectBeforeHideEvent, CascadeSelectBeforeShowEvent, CascadeSelectChangeEvent, CascadeSelectHideEvent, CascadeSelectShowEvent } from '@openng/optimus-ui/types/cascadeselect';
 import { BehaviorSubject } from 'rxjs';
@@ -395,7 +394,7 @@ describe('CascadeSelect', () => {
         await TestBed.configureTestingModule({
             imports: [CascadeSelectModule, SharedModule, FormsModule, ReactiveFormsModule],
             declarations: [TestCascadeSelectComponent, TestPTemplateCascadeSelectComponent],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(CascadeSelect);

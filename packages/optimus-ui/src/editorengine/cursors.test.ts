@@ -118,7 +118,7 @@ describe('engine gap cursor plugin', () => {
         const dom = (widget.widget as HTMLElement).className;
 
         expect(dom).toContain('ProseMirror-gapcursor');
-        expect(dom).toContain('p-text-editor-gapcursor');
+        expect(dom).toContain('p-editor-gapcursor');
     });
 
     it('creates a gap cursor for a collapsed selection between blocks', () => {

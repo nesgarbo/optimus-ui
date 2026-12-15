@@ -1,4 +1,3 @@
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -1767,7 +1766,7 @@ describe('MegaMenu submenus repaint items mutated in place (OnPush + ngDoCheck)'
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection(), provideNoopAnimations()] });
+        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection()] });
         fixture = TestBed.createComponent(MutationHostComponent);
         await fixture.whenStable();
         top = fixture.debugElement.query(By.directive(MegaMenu)).componentInstance;

@@ -21,7 +21,7 @@ import {
     textblockTypeInputRule
 } from '@openng/optimus-ui/editorengine';
 import type { Command, EditorView, MarkType, Node as EditorNode, NodeView, Schema } from '@openng/optimus-ui/editorengine';
-import { isSafeLinkHref } from '@openng/optimus-ui/texteditor';
+import { isSafeLinkHref } from '@openng/optimus-ui/editor';
 import { blockKindCommand, chain, insertBlock, moveBlockBy, toggleMarkNamed } from './blockeditor-commands';
 
 /* ---- slash typeahead ----------------------------------------------------------------------- */

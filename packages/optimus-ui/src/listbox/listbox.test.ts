@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, sig
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideOptimus } from '@openng/optimus-ui/config';
 import { ListboxChangeEvent } from '@openng/optimus-ui/types/listbox';
 import { BehaviorSubject, Observable, delay, of } from 'rxjs';
@@ -142,7 +141,7 @@ describe('Listbox', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [Listbox, FormsModule, ReactiveFormsModule, CommonModule],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [TestListboxComponent]
         }).compileComponents();
 
@@ -1284,7 +1283,7 @@ describe('Listbox pTemplate Tests', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [Listbox, FormsModule, CommonModule],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [TestListboxPTemplateComponent]
         }).compileComponents();
 
@@ -1464,7 +1463,7 @@ describe('Listbox #template Reference Tests', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [Listbox, FormsModule, CommonModule],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [TestListboxRefTemplateComponent]
         }).compileComponents();
 
@@ -1745,7 +1744,7 @@ describe('Listbox ViewChild and Advanced Scenarios', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [Listbox, FormsModule, CommonModule],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [TestListboxViewChildComponent]
         }).compileComponents();
 
@@ -2027,7 +2026,7 @@ describe('Listbox ViewChild and Advanced Scenarios', () => {
             await TestBed.resetTestingModule();
             await TestBed.configureTestingModule({
                 imports: [Listbox, FormsModule, CommonModule],
-                providers: [provideZonelessChangeDetection(), provideNoopAnimations()]
+                providers: [provideZonelessChangeDetection()]
             }).compileComponents();
 
             ptFixture = TestBed.createComponent(Listbox);
@@ -2395,7 +2394,6 @@ describe('Listbox ViewChild and Advanced Scenarios', () => {
                     imports: [Listbox, FormsModule],
                     providers: [
                         provideZonelessChangeDetection(),
-                        provideNoopAnimations(),
                         provideOptimus({
                             pt: {
                                 listbox: {
@@ -2423,7 +2421,6 @@ describe('Listbox ViewChild and Advanced Scenarios', () => {
                     imports: [Listbox, FormsModule],
                     providers: [
                         provideZonelessChangeDetection(),
-                        provideNoopAnimations(),
                         provideOptimus({
                             pt: {
                                 listbox: {
@@ -2847,7 +2844,7 @@ describe('Listbox regressions', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [Listbox, FormsModule],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
     });
 
@@ -2878,5 +2875,175 @@ describe('Listbox regressions', () => {
 
         expect(spy).toHaveBeenCalledTimes(1);
         expect(listbox.value).toEqual(['a', 'b']);
+    });
+});
+
+describe('Listbox select all with disabled options', () => {
+    @Component({
+        changeDetection: ChangeDetectionStrategy.Eager,
+        standalone: true,
+        imports: [Listbox, FormsModule],
+        template: `
+            <p-listbox [(ngModel)]="selected" [options]="options" optionLabel="label" optionValue="value" optionDisabled="disabled" [group]="group" [multiple]="true" [checkbox]="true" [filter]="true" (onChange)="changes.push($event.value)" />
+        `
+    })
+    class DisabledOptionsListboxComponent {
+        options: any[] = [
+            { label: 'New York', value: 'NY' },
+            { label: 'Rome', value: 'RM', disabled: true },
+            { label: 'London', value: 'LDN' },
+            { label: 'Istanbul', value: 'IST', disabled: true },
+            { label: 'Paris', value: 'PRS' }
+        ];
+
+        group = false;
+
+        selected: string[] = ['RM'];
+
+        changes: string[][] = [];
+    }
+
+    let fixture: ComponentFixture<DisabledOptionsListboxComponent>;
+    let component: DisabledOptionsListboxComponent;
+
+    async function render(setup?: (component: DisabledOptionsListboxComponent) => void) {
+        await TestBed.configureTestingModule({
+            imports: [DisabledOptionsListboxComponent],
+            providers: [provideZonelessChangeDetection()]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(DisabledOptionsListboxComponent);
+        component = fixture.componentInstance;
+        setup?.(component);
+        await settle();
+    }
+
+    async function settle() {
+        fixture.changeDetectorRef.markForCheck();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    }
+
+    async function clickHeaderCheckbox() {
+        fixture.nativeElement.querySelector('.p-listbox-header p-checkbox input').click();
+        await settle();
+    }
+
+    async function filter(value: string) {
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('.p-listbox-filter');
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+        await settle();
+    }
+
+    it('should keep a selected disabled option when selecting all', async () => {
+        await render();
+
+        await clickHeaderCheckbox();
+
+        expect(component.selected).toEqual(['NY', 'RM', 'LDN', 'PRS']);
+    });
+
+    it('should keep a selected disabled option when unselecting all', async () => {
+        await render((c) => (c.selected = ['NY', 'RM', 'LDN', 'PRS']));
+
+        await clickHeaderCheckbox();
+
+        expect(component.selected).toEqual(['RM']);
+    });
+
+    it('should keep a selected disabled option that the filter hides', async () => {
+        await render();
+        await filter('n');
+
+        expect(fixture.nativeElement.textContent).not.toContain('Rome');
+
+        await clickHeaderCheckbox();
+
+        expect(component.selected).toEqual(['NY', 'RM', 'LDN']);
+    });
+
+    it('should keep a selected disabled option of a group', async () => {
+        await render((c) => {
+            c.group = true;
+            c.options = [
+                { label: 'USA', items: [{ label: 'New York', value: 'NY' }] },
+                {
+                    label: 'Italy',
+                    items: [
+                        { label: 'Rome', value: 'RM', disabled: true },
+                        { label: 'Milan', value: 'MIL' }
+                    ]
+                }
+            ];
+        });
+
+        await clickHeaderCheckbox();
+
+        expect(component.selected).toEqual(['NY', 'RM', 'MIL']);
+    });
+
+    it('should keep a selected disabled option on Ctrl+A', async () => {
+        await render();
+
+        const list: HTMLElement = fixture.nativeElement.querySelector('[role="listbox"]');
+        list.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', ctrlKey: true, bubbles: true, cancelable: true }));
+        await settle();
+
+        expect(component.selected).toEqual(['NY', 'RM', 'LDN', 'PRS']);
+    });
+
+    it('should emit onChange once per toggle', async () => {
+        await render();
+
+        await clickHeaderCheckbox();
+
+        expect(component.changes).toEqual([['NY', 'RM', 'LDN', 'PRS']]);
+    });
+
+    it('should keep the model value of a selected disabled option matched by dataKey', async () => {
+        @Component({
+            changeDetection: ChangeDetectionStrategy.Eager,
+            standalone: true,
+            imports: [Listbox, FormsModule],
+            template: `<p-listbox [(ngModel)]="selected" [options]="options" optionLabel="label" dataKey="id" optionDisabled="disabled" [multiple]="true" [checkbox]="true" />`
+        })
+        class DataKeyListboxComponent {
+            options = [
+                { id: 1, label: 'New York' },
+                { id: 2, label: 'Rome', disabled: true }
+            ];
+
+            selected: any[] = [{ id: 2, label: 'Rome', persisted: true }];
+        }
+
+        await TestBed.configureTestingModule({
+            imports: [DataKeyListboxComponent],
+            providers: [provideZonelessChangeDetection()]
+        }).compileComponents();
+
+        const dataKeyFixture = TestBed.createComponent(DataKeyListboxComponent);
+        const persisted = dataKeyFixture.componentInstance.selected[0];
+        dataKeyFixture.changeDetectorRef.markForCheck();
+        await dataKeyFixture.whenStable();
+        dataKeyFixture.detectChanges();
+
+        const headerCheckbox: HTMLInputElement = dataKeyFixture.nativeElement.querySelector('.p-listbox-header p-checkbox input');
+
+        headerCheckbox.click();
+        dataKeyFixture.changeDetectorRef.markForCheck();
+        await dataKeyFixture.whenStable();
+        dataKeyFixture.detectChanges();
+
+        expect(dataKeyFixture.componentInstance.selected).toEqual([dataKeyFixture.componentInstance.options[0], persisted]);
+        expect(dataKeyFixture.componentInstance.selected[1]).toBe(persisted);
+
+        headerCheckbox.click();
+        dataKeyFixture.changeDetectorRef.markForCheck();
+        await dataKeyFixture.whenStable();
+        dataKeyFixture.detectChanges();
+
+        expect(dataKeyFixture.componentInstance.selected).toEqual([persisted]);
+        expect(dataKeyFixture.componentInstance.selected[0]).toBe(persisted);
     });
 });

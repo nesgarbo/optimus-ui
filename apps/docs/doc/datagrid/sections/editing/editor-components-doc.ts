@@ -34,8 +34,8 @@ import { Code } from '@/domain/code';
                 <li><strong>Dependent lists.</strong> The city editor reads the row's country from <i>item</i> and offers only that country's cities. When the country changes, <i>(cellEdit)</i> also moves the city to one of the new country.</li>
                 <li><strong>Options from a server.</strong> Each keystroke in the assignee filter asks the server for matches, and Load more asks for the next page.</li>
                 <li>
-                    <strong>Rich text.</strong> The PrimeUI TextEditor edits the notes as HTML. Enter makes a new line there, so the template stops Enter from reaching the grid; Tab or a click outside commits. The display template shows the text
-                    without its tags.
+                    <strong>Rich text.</strong> The PrimeUI Editor edits the notes as HTML. Enter makes a new line there, so the template stops Enter from reaching the grid; Tab or a click outside commits. The display template shows the text without
+                    its tags.
                 </li>
             </ul>
             <p>Scroll the grid sideways to reach the later columns.</p>

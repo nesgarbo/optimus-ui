@@ -1,0 +1,46 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { EDITOR_CONTEXT, EditorModule } from '@openng/optimus-ui/editor';
+import type { EditorPluginRegistration } from '@openng/optimus-ui/types/editor';
+import { AppCode } from '@/components/doc/app.code';
+import { AppDocSectionText } from '@/components/doc/app.docsectiontext';
+import { typographyPlugin } from '@/plugins/editor';
+
+/** The toolbar half: a widget calling into the plugin's namespace. */
+@Component({
+    selector: 'plugin-typography-doc-buttons',
+    standalone: true,
+    template: `
+        <div class="p-editor-ui-toolbar">
+            <span class="p-editor-ui-menu-shortcut">No commands: the plugin reacts to typing.</span>
+        </div>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class PluginTypographyDocButtons {
+    readonly ctx = inject(EDITOR_CONTEXT);
+}
+
+@Component({
+    selector: 'plugin-typography-doc',
+    standalone: true,
+    imports: [EditorModule, PluginTypographyDocButtons, AppCode, AppDocSectionText],
+    template: `
+        <app-docsectiontext>
+            <p>Smart replacements while typing, through input rules the plugin registers with <i>registerEditorPlugin()</i> and removes again from <i>onUnmounted()</i>. Nothing here is a command the user calls; the plugin reacts to what is typed.</p>
+        </app-docsectiontext>
+        <div class="card">
+            <p-editor-root [(value)]="value" [plugins]="plugins" ariaLabel="Typography plugin">
+                <p-editor-toolbar>
+                    <plugin-typography-doc-buttons />
+                </p-editor-toolbar>
+                <p-editor-content height="14rem" />
+            </p-editor-root>
+        </div>
+        <app-code></app-code>
+    `
+})
+export class PluginTypographyDoc {
+    readonly value = signal<string | undefined>('<p>Type -- for an en dash, ... for an ellipsis, -&gt; for an arrow, (c) for copyright, or 1/2 for a fraction.</p>');
+
+    readonly plugins: EditorPluginRegistration[] = [typographyPlugin];
+}

@@ -3,26 +3,24 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { ColorPicker, ColorPickerModule } from '@openng/optimus-ui/colorpicker';
-import { Editor, EditorModule } from '@openng/optimus-ui/editor';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 import { describe, expect, it } from 'vitest';
 
 @Component({
     standalone: true,
-    imports: [FormField, ColorPickerModule, EditorModule, InputMaskModule],
+    imports: [FormField, ColorPickerModule, InputMaskModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <p-colorpicker id="color" [inline]="true" [formField]="f.color" />
-        <p-editor id="editor" [style]="{ height: '80px' }" [formField]="f.html" />
         <input id="directive" pInputMask="99-99" [formField]="f.masked" />
     `
 })
 class Host {
-    readonly model = signal({ color: '#1976d2', html: '<p>Hello</p>', masked: '' });
+    readonly model = signal({ color: '#1976d2', masked: '' });
     readonly f = form(this.model);
 }
 
-describe('forms interop: colorpicker, editor and the mask directive with [formField]', () => {
+describe('forms interop: colorpicker and the mask directive with [formField]', () => {
     let fixture: ComponentFixture<Host>;
     let host: Host;
 
@@ -30,11 +28,6 @@ describe('forms interop: colorpicker, editor and the mask directive with [formFi
     const settle = async () => {
         fixture.detectChanges();
         await fixture.whenStable();
-    };
-    const until = async (condition: () => boolean) => {
-        for (let i = 0; i < 100 && !condition(); i++) {
-            await new Promise((resolve) => setTimeout(resolve, 20));
-        }
     };
     const setup = async () => {
         TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
@@ -59,38 +52,6 @@ describe('forms interop: colorpicker, editor and the mask directive with [formFi
             host.f.color().value.set('#00ff00');
             await settle();
             expect(instance<ColorPicker>('color').value).toEqual({ h: 120, s: 100, b: 100 });
-        });
-    });
-
-    describe('editor', () => {
-        const quill = () => instance<Editor>('editor').quill;
-
-        it('shows the field value in the editor and writes edits to the field', async () => {
-            await setup();
-            await until(() => !!quill());
-            expect(quill()).toBeTruthy();
-            expect(quill().root.innerHTML).toContain('Hello');
-
-            host.f.html().value.set('<p>Changed</p>');
-            await settle();
-            await until(() => quill().root.innerHTML.includes('Changed'));
-            expect(quill().root.innerHTML).toContain('Changed');
-
-            quill().insertText(0, 'Typed ', 'user');
-            await settle();
-            expect(host.f.html().value()).toContain('Typed');
-        });
-
-        it('marks the field touched on blur, not on each edit', async () => {
-            await setup();
-            await until(() => !!quill());
-            quill().insertText(0, 'x', 'user');
-            await settle();
-            expect(host.f.html().touched()).toBe(false);
-
-            quill().root.dispatchEvent(new Event('blur'));
-            await settle();
-            expect(host.f.html().touched()).toBe(true);
         });
     });
 

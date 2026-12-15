@@ -100,9 +100,6 @@ export * as DockStyle from '@openng/optimus-ui-styles/dock';
 // Drawer
 export * as DrawerStyle from '@openng/optimus-ui-styles/drawer';
 
-// Editor
-export * as EditorStyle from '@openng/optimus-ui-styles/editor';
-
 // Fieldset
 export * as FieldsetStyle from '@openng/optimus-ui-styles/fieldset';
 
@@ -293,8 +290,8 @@ export * as TerminalStyle from '@openng/optimus-ui-styles/terminal';
 // Textarea
 export * as TextareaStyle from '@openng/optimus-ui-styles/textarea';
 
-// TextEditor
-export * as TextEditorStyle from '@openng/optimus-ui-styles/texteditor';
+// Editor
+export * as EditorStyle from '@openng/optimus-ui-styles/editor';
 
 // TieredMenu
 export * as TieredMenuStyle from '@openng/optimus-ui-styles/tieredmenu';

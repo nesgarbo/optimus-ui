@@ -72,8 +72,6 @@
                         ],
                         "allowedCommonJsDependencies": [
                             "chart.js",
-                            "quill",
-                            "quill-delta",
                             "react",
                             "react/jsx-runtime",
                             "react-dom",

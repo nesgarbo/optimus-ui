@@ -108,7 +108,6 @@ export const routes: Routes = [
                 path: 'iftalabel',
                 loadChildren: () => import('@/pages/iftalabel/routes')
             },
-            { path: 'editor', loadChildren: () => import('@/pages/editor/routes') },
             { path: 'jsoneditor', loadChildren: () => import('@/pages/jsoneditor/routes') },
             {
                 path: 'floatlabel',
@@ -285,8 +284,8 @@ export const routes: Routes = [
                 loadChildren: () => import('@/pages/taskboard/routes')
             },
             {
-                path: 'texteditor',
-                loadChildren: () => import('@/pages/texteditor/routes')
+                path: 'editor',
+                loadChildren: () => import('@/pages/editor/routes')
             },
             {
                 path: 'scheduler',

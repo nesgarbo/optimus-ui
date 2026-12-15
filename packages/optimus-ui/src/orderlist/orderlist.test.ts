@@ -4,7 +4,6 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } fr
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { SharedModule } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { ListboxModule } from '@openng/optimus-ui/listbox';
@@ -390,7 +389,7 @@ describe('OrderList', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, ListboxModule, RippleModule, DragDropModule, SharedModule, OrderList],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [
                 TestBasicOrderListComponent,
                 TestTemplatesOrderListComponent,

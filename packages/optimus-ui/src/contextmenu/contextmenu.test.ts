@@ -1,4 +1,3 @@
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -1732,7 +1731,7 @@ describe('ContextMenu submenus repaint items mutated in place (OnPush + ngDoChec
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection(), provideNoopAnimations()] });
+        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection()] });
         fixture = TestBed.createComponent(MutationHostComponent);
         await fixture.whenStable();
         top = fixture.debugElement.query(By.directive(ContextMenu)).componentInstance;

@@ -18,14 +18,14 @@ const API_NAME_ALIASES = {
     Chart: ['UIChart'],
     Diagram: ['DiagramModule'],
     DragDrop: ['Draggable', 'Droppable'],
-    TextEditor: ['TextEditorRoot'],
+    Editor: ['EditorRoot'],
     ToastMessage: ['ToastMessageOptions']
 };
 
 // Entry points that are engines behind a component, not an API to use: they get no docs page and the manifest flags them as internal
 const INTERNAL_ENTRY_POINTS = {
     pdfengine: 'Internal PDF parsing, rendering and editing engine behind PdfEditor. Not documented as a public API: use the pdfeditor entry point.',
-    editorengine: 'Internal document model, view, commands and tables engine behind TextEditor and BlockEditor. Not documented as a public API: use the texteditor and blockeditor entry points.'
+    editorengine: 'Internal document model, view, commands and tables engine behind Editor and BlockEditor. Not documented as a public API: use the editor and blockeditor entry points.'
 };
 
 // Entry points whose design tokens are documented under a different key

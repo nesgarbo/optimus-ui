@@ -5,21 +5,21 @@ import { disabled, form, FormField, readonly } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { ColorPickerModule } from '@openng/optimus-ui/colorpicker';
 import { DatePicker, DatePickerModule } from '@openng/optimus-ui/datepicker';
-import { TextEditorModule, TextEditorRoot } from '@openng/optimus-ui/texteditor';
+import { EditorModule, EditorRoot } from '@openng/optimus-ui/editor';
 import { describe, expect, it } from 'vitest';
 
 @Component({
     standalone: true,
-    imports: [FormField, DatePickerModule, ColorPickerModule, TextEditorModule],
+    imports: [FormField, DatePickerModule, ColorPickerModule, EditorModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <p-datepicker id="date" [formField]="f.date" />
         <p-datepicker id="multi" selectionMode="multiple" [formField]="f.dates" />
         <p-datepicker id="range" selectionMode="range" [formField]="f.range" />
         <p-colorpicker id="color" [formField]="f.color" />
-        <p-text-editor-root id="editor" [formField]="f.html">
-            <p-text-editor-content />
-        </p-text-editor-root>
+        <p-editor-root id="editor" [formField]="f.html">
+            <p-editor-content />
+        </p-editor-root>
     `
 })
 class Host {
@@ -140,13 +140,13 @@ describe('forms interop: date, color and editor controls with [formField]', () =
         });
     });
 
-    describe('texteditor', () => {
+    describe('editor', () => {
         it('shows the field value', async () => {
             await setup();
-            expect(instance<TextEditorRoot>('editor').value()).toBe('<p>Hello</p>');
+            expect(instance<EditorRoot>('editor').value()).toBe('<p>Hello</p>');
             host.f.html().value.set('<p>Changed</p>');
             await settle();
-            expect(instance<TextEditorRoot>('editor').value()).toBe('<p>Changed</p>');
+            expect(instance<EditorRoot>('editor').value()).toBe('<p>Changed</p>');
             expect(el('editor').textContent).toContain('Changed');
         });
 
@@ -168,7 +168,7 @@ describe('forms interop: date, color and editor controls with [formField]', () =
             await setup();
             host.lock.set(true);
             await settle();
-            expect(instance<TextEditorRoot>('editor').$disabled()).toBe(true);
+            expect(instance<EditorRoot>('editor').$disabled()).toBe(true);
         });
     });
 });

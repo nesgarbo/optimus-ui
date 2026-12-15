@@ -303,7 +303,7 @@ function drawGapCursor(state: EditorState): DecorationSet | null {
 
     const node = document.createElement('div');
 
-    node.className = 'ProseMirror-gapcursor p-text-editor-gapcursor';
+    node.className = 'ProseMirror-gapcursor p-editor-gapcursor';
 
     return DecorationSet.create(state.doc, [Decoration.widget(state.selection.head, node, { key: 'gapcursor' })]);
 }
@@ -311,7 +311,7 @@ function drawGapCursor(state: EditorState): DecorationSet | null {
 /**
  * Creates the gap cursor plugin. It captures clicks near, and arrow key motion past, places that
  * have no ordinary cursor position, and makes a gap cursor selection for them. The cursor is drawn
- * as an element with the classes `ProseMirror-gapcursor` and `p-text-editor-gapcursor`.
+ * as an element with the classes `ProseMirror-gapcursor` and `p-editor-gapcursor`.
  *
  * @group Function
  */

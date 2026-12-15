@@ -34,7 +34,6 @@ import dialog from '@openng/optimus-ui-themes/aura/dialog';
 import divider from '@openng/optimus-ui-themes/aura/divider';
 import dock from '@openng/optimus-ui-themes/aura/dock';
 import drawer from '@openng/optimus-ui-themes/aura/drawer';
-import editor from '@openng/optimus-ui-themes/aura/editor';
 import fieldset from '@openng/optimus-ui-themes/aura/fieldset';
 import fileupload from '@openng/optimus-ui-themes/aura/fileupload';
 import floatlabel from '@openng/optimus-ui-themes/aura/floatlabel';
@@ -97,7 +96,7 @@ import tag from '@openng/optimus-ui-themes/aura/tag';
 import taskboard from '@openng/optimus-ui-themes/aura/taskboard';
 import terminal from '@openng/optimus-ui-themes/aura/terminal';
 import textarea from '@openng/optimus-ui-themes/aura/textarea';
-import texteditor from '@openng/optimus-ui-themes/aura/texteditor';
+import editor from '@openng/optimus-ui-themes/aura/editor';
 import tieredmenu from '@openng/optimus-ui-themes/aura/tieredmenu';
 import scheduler from '@openng/optimus-ui-themes/aura/scheduler';
 import timeline from '@openng/optimus-ui-themes/aura/timeline';
@@ -145,7 +144,6 @@ export default {
         divider,
         dock,
         drawer,
-        editor,
         fieldset,
         fileupload,
         floatlabel,
@@ -208,7 +206,7 @@ export default {
         taskboard,
         terminal,
         textarea,
-        texteditor,
+        editor,
         tieredmenu,
         scheduler,
         timeline,

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MinusIcon, PlusIcon } from '@openng/optimus-ui/icons';
 import { PanelAfterToggleEvent, PanelBeforeToggleEvent } from '@openng/optimus-ui/types/panel';
@@ -128,7 +127,7 @@ describe('Panel', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [Panel, ButtonModule, PlusIcon, MinusIcon],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()],
+            providers: [provideZonelessChangeDetection()],
             declarations: [TestBasicPanelComponent, TestTemplatesPanelComponent, TestFacetsPanelComponent, TestKeyboardNavigationComponent]
         });
 

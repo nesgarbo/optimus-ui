@@ -1,6 +1,6 @@
 import { Schema } from '@openng/optimus-ui/editorengine';
 import type { MarkSpec, NodeSpec } from '@openng/optimus-ui/editorengine';
-import { isSafeImageSrc, isSafeLinkHref } from '@openng/optimus-ui/texteditor';
+import { isSafeImageSrc, isSafeLinkHref } from '@openng/optimus-ui/editor';
 
 /**
  * The names of the nodes and marks are the ones Tiptap and ProseMirror use (`taskList`, `taskItem`, `horizontalRule`, `strike`),

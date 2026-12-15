@@ -64,7 +64,8 @@ const hosts: HTMLElement[] = [];
 function mount(content: Node, extra: Partial<Omit<DirectEditorProps, 'plugins' | 'state'>> & { plugins?: Plugin[]; selection?: TextSelection } = {}): EditorView {
     const host = document.createElement('div');
 
-    host.style.cssText = 'width: 400px; font: 16px/24px sans-serif';
+    // Hit testing uses viewport coordinates even if an earlier fixture left the document scrolled.
+    host.style.cssText = 'position: fixed; top: 0; left: 0; z-index: 10000; width: 400px; font: 16px/24px sans-serif';
     document.body.appendChild(host);
     hosts.push(host);
 
@@ -120,9 +121,9 @@ describe('EditorView rendering', () => {
         const view = mount(doc(p(), p('a', br()), p('b')));
         const paragraphs = view.dom.querySelectorAll('p');
 
-        expect(paragraphs[0].querySelectorAll('br.p-text-editor-trailing-break')).toHaveLength(1);
+        expect(paragraphs[0].querySelectorAll('br.p-editor-trailing-break')).toHaveLength(1);
         expect(paragraphs[1].querySelectorAll('br')).toHaveLength(2);
-        expect(paragraphs[1].lastElementChild!.classList.contains('p-text-editor-trailing-break')).toBe(true);
+        expect(paragraphs[1].lastElementChild!.classList.contains('p-editor-trailing-break')).toBe(true);
         expect(paragraphs[2].querySelector('br')).toBeNull();
     });
 

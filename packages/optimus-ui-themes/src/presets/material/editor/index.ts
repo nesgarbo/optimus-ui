@@ -1,52 +1,98 @@
 import type { EditorDesignTokens, EditorTokenSections } from '@openng/optimus-ui-themes/types/editor';
 
-export const toolbar: EditorTokenSections.Toolbar = {
+export const root: EditorTokenSections.Root = {
     background: '{content.background}',
+    color: '{text.color}',
     borderColor: '{content.border.color}',
-    borderRadius: '{content.border.radius}'
+    borderRadius: '{form.field.border.radius}',
+    transitionDuration: '{transition.duration}',
+    disabledOpacity: '0.6'
 };
 
-export const toolbarItem: EditorTokenSections.ToolbarItem = {
-    color: '{text.muted.color}',
-    hoverColor: '{text.color}',
-    activeColor: '{primary.color}'
-};
-
-export const overlay: EditorTokenSections.Overlay = {
-    background: '{overlay.select.background}',
-    borderColor: '{overlay.select.border.color}',
-    borderRadius: '{overlay.select.border.radius}',
-    color: '{overlay.select.color}',
-    shadow: '{overlay.select.shadow}',
-    padding: '{list.padding}'
-};
-
-export const overlayOption: EditorTokenSections.OverlayOption = {
-    focusBackground: '{list.option.focus.background}',
-    color: '{list.option.color}',
-    focusColor: '{list.option.focus.color}',
-    padding: '{list.option.padding}',
-    borderRadius: '{list.option.border.radius}'
+export const toolbar: EditorTokenSections.Toolbar = {
+    background: '{content.background}'
 };
 
 export const content: EditorTokenSections.Content = {
-    background: '{content.background}',
-    borderColor: '{content.border.color}',
-    color: '{content.color}',
-    borderRadius: '{content.border.radius}'
+    padding: '1rem'
 };
 
-export const css: EditorTokenSections.CSS = /*css*/ `
-.p-editor .p-editor-toolbar {
-    padding: 0.75rem
-}
-`;
+export const heading: EditorTokenSections.Heading = {
+    color: '{text.color}'
+};
+
+export const muted: EditorTokenSections.Muted = {
+    color: '{text.muted.color}'
+};
+
+export const emphasis: EditorTokenSections.Emphasis = {
+    background: '{content.hover.background}',
+    color: '{text.hover.color}'
+};
+
+export const highlight: EditorTokenSections.Highlight = {
+    background: '{highlight.background}',
+    color: '{highlight.color}'
+};
+
+export const accent: EditorTokenSections.Accent = {
+    color: '{primary.color}',
+    contrastColor: '{primary.contrast.color}'
+};
+
+export const danger: EditorTokenSections.Danger = {
+    color: '{red.500}'
+};
+
+export const selection: EditorTokenSections.Selection = {
+    // Colour-mixed rather than a flat tint: the selection has to read over a heading, a code block
+    // and a table cell, and only a translucent wash keeps the text underneath legible in all three.
+    background: 'color-mix(in srgb, {primary.color} 25%, transparent)',
+    color: 'inherit'
+};
+
+export const overlay: EditorTokenSections.Overlay = {
+    background: '{overlay.popover.background}',
+    shadow: '{overlay.popover.shadow}'
+};
+
+export const code: EditorTokenSections.Code = {
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+};
+
+export const focus: EditorTokenSections.Focus = {
+    ringWidth: '2px',
+    ringStyle: 'solid',
+    ringColor: '{primary.color}',
+    ringOffset: '2px'
+};
+
+export const colorScheme: EditorDesignTokens['colorScheme'] = {
+    light: {
+        danger: {
+            color: '{red.500}'
+        }
+    },
+    dark: {
+        danger: {
+            color: '{red.400}'
+        }
+    }
+};
 
 export default {
+    root,
     toolbar,
-    toolbarItem,
-    overlay,
-    overlayOption,
     content,
-    css
+    heading,
+    muted,
+    emphasis,
+    highlight,
+    accent,
+    danger,
+    selection,
+    overlay,
+    code,
+    focus,
+    colorScheme
 } satisfies EditorDesignTokens;

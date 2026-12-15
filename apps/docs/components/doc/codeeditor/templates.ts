@@ -19,13 +19,11 @@ const dependencies = {
     '@angular/core': '^22.0.0',
     '@angular/forms': '^22.0.0',
     '@angular/platform-browser': '^22.0.0',
-    '@angular/platform-browser-dynamic': '^22.0.0',
     '@angular/router': '^22.0.0',
     '@openng/optimus-ui-themes': `${version}`,
     'chart.js': '4.4.2',
     '@openng/icons': '^1.0.0',
     '@openng/optimus-ui': `${version}`,
-    quill: '2.0.2',
     rxjs: '~7.8.0',
     tailwindcss: '^3.4.10',
     '@openng/optimus-ui-tailwindcss': `${version}`,
@@ -969,7 +967,6 @@ const getAngularApp = (props: Props = {}) => {
 
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link href="https://unpkg.com/@openng/icons/openng-icons.css" rel="stylesheet" />
-        <link href="https://unpkg.com/quill@1.3.7/dist/quill.snow.css" rel="stylesheet" />
 ${extraStyles}        <link rel="icon" type="image/svg+xml" href="https://optimus.openng.org/logo-icon.svg">
     </head>
     <body>

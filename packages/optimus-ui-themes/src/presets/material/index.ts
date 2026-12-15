@@ -21,7 +21,7 @@ import scheduler from '@openng/optimus-ui-themes/material/scheduler';
 import signature from '@openng/optimus-ui-themes/material/signature';
 import spreadsheet from '@openng/optimus-ui-themes/material/spreadsheet';
 import taskboard from '@openng/optimus-ui-themes/material/taskboard';
-import texteditor from '@openng/optimus-ui-themes/material/texteditor';
+import editor from '@openng/optimus-ui-themes/material/editor';
 import base from '@openng/optimus-ui-themes/material/base';
 import blockui from '@openng/optimus-ui-themes/material/blockui';
 import breadcrumb from '@openng/optimus-ui-themes/material/breadcrumb';
@@ -44,7 +44,6 @@ import dialog from '@openng/optimus-ui-themes/material/dialog';
 import divider from '@openng/optimus-ui-themes/material/divider';
 import dock from '@openng/optimus-ui-themes/material/dock';
 import drawer from '@openng/optimus-ui-themes/material/drawer';
-import editor from '@openng/optimus-ui-themes/material/editor';
 import fieldset from '@openng/optimus-ui-themes/material/fieldset';
 import fileupload from '@openng/optimus-ui-themes/material/fileupload';
 import floatlabel from '@openng/optimus-ui-themes/material/floatlabel';
@@ -129,7 +128,7 @@ export default {
         signature,
         spreadsheet,
         taskboard,
-        texteditor,
+        editor,
         accordion,
         autocomplete,
         avatar,
@@ -155,7 +154,6 @@ export default {
         divider,
         dock,
         drawer,
-        editor,
         fieldset,
         fileupload,
         iftalabel,

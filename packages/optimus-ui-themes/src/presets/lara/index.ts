@@ -33,7 +33,6 @@ import dialog from '@openng/optimus-ui-themes/lara/dialog';
 import divider from '@openng/optimus-ui-themes/lara/divider';
 import dock from '@openng/optimus-ui-themes/lara/dock';
 import drawer from '@openng/optimus-ui-themes/lara/drawer';
-import editor from '@openng/optimus-ui-themes/lara/editor';
 import fieldset from '@openng/optimus-ui-themes/lara/fieldset';
 import fileupload from '@openng/optimus-ui-themes/lara/fileupload';
 import floatlabel from '@openng/optimus-ui-themes/lara/floatlabel';
@@ -96,7 +95,7 @@ import tag from '@openng/optimus-ui-themes/lara/tag';
 import taskboard from '@openng/optimus-ui-themes/lara/taskboard';
 import terminal from '@openng/optimus-ui-themes/lara/terminal';
 import textarea from '@openng/optimus-ui-themes/lara/textarea';
-import texteditor from '@openng/optimus-ui-themes/lara/texteditor';
+import editor from '@openng/optimus-ui-themes/lara/editor';
 import tieredmenu from '@openng/optimus-ui-themes/lara/tieredmenu';
 import scheduler from '@openng/optimus-ui-themes/lara/scheduler';
 import timeline from '@openng/optimus-ui-themes/lara/timeline';
@@ -144,7 +143,6 @@ export default {
         divider,
         dock,
         drawer,
-        editor,
         fieldset,
         fileupload,
         gantt,
@@ -204,7 +202,7 @@ export default {
         tabs,
         tabview,
         textarea,
-        texteditor,
+        editor,
         tieredmenu,
         tag,
         taskboard,

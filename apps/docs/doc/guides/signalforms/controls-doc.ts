@@ -59,7 +59,7 @@ import { Component } from '@angular/core';
                         <td>string</td>
                     </tr>
                     <tr>
-                        <td>p-text-editor-root</td>
+                        <td>p-editor-root</td>
                         <td>string</td>
                     </tr>
                 </tbody>

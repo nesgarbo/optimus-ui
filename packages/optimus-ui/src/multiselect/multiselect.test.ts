@@ -3,12 +3,11 @@ import { ChangeDetectionStrategy, Component, computed, provideZonelessChangeDete
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, NgForm, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideOptimus } from '@openng/optimus-ui/config';
+import type { MultiSelectBlurEvent, MultiSelectChangeEvent, MultiSelectFilterEvent, MultiSelectFocusEvent } from '@openng/optimus-ui/types/multiselect';
 import { BehaviorSubject, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { MultiSelect, MultiSelectModule } from './multiselect';
-import type { MultiSelectBlurEvent, MultiSelectChangeEvent, MultiSelectFilterEvent, MultiSelectFocusEvent } from '@openng/optimus-ui/types/multiselect';
 import { provideZonelessChangeDetection as regZoneless } from '@angular/core';
 import { TestBed as RegTestBed } from '@angular/core/testing';
 import { MultiSelect as RegMultiSelect } from './multiselect';
@@ -409,7 +408,7 @@ describe('MultiSelect', () => {
                 TestComplexEdgeCasesMultiSelectComponent
             ],
             imports: [CommonModule, FormsModule, ReactiveFormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestBasicMultiSelectComponent);
@@ -1407,7 +1406,7 @@ describe('MultiSelect Form Integration', () => {
         await TestBed.configureTestingModule({
             declarations: [TestFormMultiSelectComponent],
             imports: [CommonModule, FormsModule, ReactiveFormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestFormMultiSelectComponent);
@@ -1515,7 +1514,7 @@ describe('MultiSelect Templates', () => {
         await TestBed.configureTestingModule({
             declarations: [TestTemplateMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestTemplateMultiSelectComponent);
@@ -1641,7 +1640,7 @@ describe('MultiSelect Content Child Templates', () => {
         await TestBed.configureTestingModule({
             declarations: [TestContentChildMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestContentChildMultiSelectComponent);
@@ -1766,7 +1765,7 @@ describe('MultiSelect Grouped Options', () => {
         await TestBed.configureTestingModule({
             declarations: [TestGroupedMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestGroupedMultiSelectComponent);
@@ -1850,7 +1849,7 @@ describe('MultiSelect Virtual Scrolling', () => {
         await TestBed.configureTestingModule({
             declarations: [TestVirtualScrollMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestVirtualScrollMultiSelectComponent);
@@ -1859,11 +1858,108 @@ describe('MultiSelect Virtual Scrolling', () => {
         fixture.detectChanges();
     });
 
+    describe('overlay realignment when the panel resizes', () => {
+        // The virtual scroller sizes the panel after the overlay was aligned; options or scrollHeight changing
+        // while it is open resize it again. See issue #1841.
+        const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        const open = async () => {
+            // ResizeObserver only reports elements that are attached and laid out
+            document.body.appendChild(fixture.nativeElement);
+            multiSelect.show();
+            multiSelect.cd.markForCheck();
+            await wait(100);
+            await fixture.whenStable();
+            fixture.detectChanges();
+            await wait(100);
+            await fixture.whenStable();
+        };
+
+        afterEach(() => {
+            fixture.nativeElement.remove();
+        });
+
+        it('should realign the overlay when the panel height changes while it is open', async () => {
+            await open();
+            const panel: HTMLElement = multiSelect.overlayViewChild()!.overlayEl!;
+            expect(multiSelect.virtualScrollResizeObserver).toBeTruthy();
+
+            const alignSpy = vi.spyOn(multiSelect.overlayViewChild()!, 'alignOverlay');
+            panel.style.height = `${panel.offsetHeight + 120}px`;
+            await wait(100);
+
+            expect(alignSpy).toHaveBeenCalled();
+        });
+
+        it('should realign the overlay when the options are replaced while it is open', async () => {
+            await open();
+            const panel: HTMLElement = multiSelect.overlayViewChild()!.overlayEl!;
+            const heightBefore = panel.offsetHeight;
+            const alignSpy = vi.spyOn(multiSelect.overlayViewChild()!, 'alignOverlay');
+
+            // 2 options are shorter than scrollHeight, so the auto-sized scroller shrinks the panel
+            component.options = component.options.slice(0, 2);
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            await wait(200);
+
+            expect(panel.offsetHeight).toBeLessThan(heightBefore);
+            expect(alignSpy).toHaveBeenCalled();
+        });
+
+        it('should not realign the overlay when the panel height stays the same', async () => {
+            await open();
+            const panel: HTMLElement = multiSelect.overlayViewChild()!.overlayEl!;
+            await wait(100);
+
+            const alignSpy = vi.spyOn(multiSelect.overlayViewChild()!, 'alignOverlay');
+            panel.style.width = `${panel.offsetWidth + 50}px`;
+            await wait(100);
+
+            expect(alignSpy).not.toHaveBeenCalled();
+        });
+
+        it('should stop observing the panel once the overlay has left', async () => {
+            await open();
+            const observer = multiSelect.virtualScrollResizeObserver!;
+            const disconnectSpy = vi.spyOn(observer, 'disconnect');
+
+            multiSelect.onOverlayAfterLeave({});
+
+            expect(disconnectSpy).toHaveBeenCalled();
+            expect(multiSelect.virtualScrollResizeObserver).toBeNull();
+        });
+
+        it('should stop observing the panel when the component is destroyed', async () => {
+            await open();
+            const disconnectSpy = vi.spyOn(multiSelect.virtualScrollResizeObserver!, 'disconnect');
+
+            fixture.destroy();
+
+            expect(disconnectSpy).toHaveBeenCalled();
+        });
+    });
+
     it('should initialize virtual scrolling', () => {
         expect(multiSelect.virtualScroll()).toBe(true);
         expect(multiSelect.virtualScrollItemSize()).toBe(40);
         expect(multiSelect.scrollHeight()).toBe('200px');
         expect(multiSelect.virtualScrollerDisabled).toBe(false);
+    });
+
+    it('should initialize the scroller on overlay enter with no value selected', async () => {
+        multiSelect.show();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(multiSelect.scroller).toBeTruthy();
+        expect(multiSelect.modelValue()?.length).toBeFalsy();
+
+        multiSelect.scroller()!.initialized = false;
+        multiSelect.onOverlayBeforeEnter({});
+
+        expect(multiSelect.scroller()!.initialized).toBe(true);
     });
 
     it('should handle large datasets', async () => {
@@ -2678,7 +2774,7 @@ describe('MultiSelect Dynamic Data Sources', () => {
         await TestBed.configureTestingModule({
             declarations: [TestDynamicDataSourcesMultiSelectComponent],
             imports: [CommonModule, FormsModule, ReactiveFormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestDynamicDataSourcesMultiSelectComponent);
@@ -2909,7 +3005,7 @@ describe('MultiSelect Comprehensive Form Integration', () => {
         await TestBed.configureTestingModule({
             declarations: [TestComprehensiveFormMultiSelectComponent],
             imports: [CommonModule, FormsModule, ReactiveFormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestComprehensiveFormMultiSelectComponent);
@@ -3147,7 +3243,7 @@ describe('MultiSelect ViewChild Properties', () => {
         await TestBed.configureTestingModule({
             declarations: [TestViewChildMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestViewChildMultiSelectComponent);
@@ -3299,7 +3395,7 @@ describe('MultiSelect Complex Edge Cases', () => {
         await TestBed.configureTestingModule({
             declarations: [TestComplexEdgeCasesMultiSelectComponent],
             imports: [CommonModule, FormsModule, MultiSelectModule],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestComplexEdgeCasesMultiSelectComponent);
@@ -3548,7 +3644,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3580,7 +3675,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3620,7 +3714,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3651,7 +3744,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3685,7 +3777,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3717,7 +3808,7 @@ describe('MultiSelect Complex Edge Cases', () => {
         it('PT Case 6: should work inline with component instance', async () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
-                providers: [provideNoopAnimations(), provideZonelessChangeDetection()]
+                providers: [provideZonelessChangeDetection()]
             }).compileComponents();
 
             const fixture = TestBed.createComponent(MultiSelect);
@@ -3738,7 +3829,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3775,7 +3865,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3805,7 +3894,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3838,7 +3926,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3878,7 +3965,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {
@@ -3914,7 +4000,6 @@ describe('MultiSelect Complex Edge Cases', () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
                 providers: [
-                    provideNoopAnimations(),
                     provideZonelessChangeDetection(),
                     provideOptimus({
                         pt: {

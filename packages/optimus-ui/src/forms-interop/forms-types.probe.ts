@@ -5,7 +5,6 @@ import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { CascadeSelectModule } from '@openng/optimus-ui/cascadeselect';
 import { ColorPickerModule } from '@openng/optimus-ui/colorpicker';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
-import { EditorModule } from '@openng/optimus-ui/editor';
 import { FieldErrorModule } from '@openng/optimus-ui/fielderror';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
@@ -21,7 +20,7 @@ import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { SliderModule } from '@openng/optimus-ui/slider';
 import { ToggleButtonModule } from '@openng/optimus-ui/togglebutton';
 import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
-import { TextEditorModule } from '@openng/optimus-ui/texteditor';
+import { EditorModule } from '@openng/optimus-ui/editor';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
@@ -53,10 +52,9 @@ import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
         CascadeSelectModule,
         TreeSelectModule,
         ColorPickerModule,
-        EditorModule,
         FieldErrorModule,
         InputMaskModule,
-        TextEditorModule
+        EditorModule
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
@@ -80,13 +78,12 @@ import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
         <p-datepicker selectionMode="multiple" [formField]="f.dates" />
         <p-datepicker selectionMode="range" [formField]="f.range" />
         <p-colorpicker [formField]="f.text" />
-        <p-editor [formField]="f.text" />
         <input pInputText [formField]="f.text" pFieldError />
         <p-select [options]="cities" optionLabel="name" [formField]="f.city" pFieldError />
         <p-fielderror [field]="f.num" />
         <input pInputMask="99-99" [formField]="f.text" />
         <p-inputmask mask="99-99" [formField]="f.text" />
-        <p-text-editor-root [formField]="f.text"><p-text-editor-content /></p-text-editor-root>
+        <p-editor-root [formField]="f.text"><p-editor-content /></p-editor-root>
         <p-checkbox [binary]="true" [formField]="f.flag" />
         <p-checkbox value="a" [formField]="f.list" />
         <p-toggleswitch [formField]="f.flag" />

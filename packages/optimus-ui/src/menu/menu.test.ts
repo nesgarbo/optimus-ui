@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DebugElement, NgZone, provideZonelessChangeDetection, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MenuItem, OverlayService, SharedModule } from '@openng/optimus-ui/api';
 import { provideOptimus } from '@openng/optimus-ui/config';
@@ -310,7 +309,7 @@ describe('Menu', () => {
                     { path: 'services', component: TestTargetComponent }
                 ])
             ],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations(), OverlayService]
+            providers: [provideZonelessChangeDetection(), OverlayService]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestBasicMenuComponent);
@@ -2139,7 +2138,7 @@ describe('Menu popup positioning', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [TestPositionedContainerMenuComponent],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations()]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestPositionedContainerMenuComponent);
@@ -2195,7 +2194,7 @@ describe('Menu scroll handler zone', () => {
     it('should create the scroll handler with the zone', async () => {
         await TestBed.configureTestingModule({
             imports: [Menu],
-            providers: [provideZonelessChangeDetection(), provideNoopAnimations(), provideOptimus()]
+            providers: [provideZonelessChangeDetection(), provideOptimus()]
         }).compileComponents();
 
         const fixture = TestBed.createComponent(Menu);
@@ -2230,7 +2229,7 @@ describe('Menu item content repaints items mutated in place (OnPush + ngDoCheck)
     const labels = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.p-menu-item-label')).map((el) => el.textContent?.trim());
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection(), provideNoopAnimations(), OverlayService] });
+        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection(), OverlayService] });
         fixture = TestBed.createComponent(MutationHostComponent);
         await fixture.whenStable();
         menu = fixture.debugElement.query(By.directive(Menu)).componentInstance;

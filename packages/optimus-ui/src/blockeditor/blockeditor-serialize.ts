@@ -1,6 +1,6 @@
 import { Mark, Node as EditorNode } from '@openng/optimus-ui/editorengine';
 import type { Schema } from '@openng/optimus-ui/editorengine';
-import { isSafeImageSrc, isSafeLinkHref, parseHtml, serializeHtml } from '@openng/optimus-ui/texteditor';
+import { isSafeImageSrc, isSafeLinkHref, parseHtml, serializeHtml } from '@openng/optimus-ui/editor';
 import type { BlockContent } from '@openng/optimus-ui/types/blockeditor';
 
 /** What the editor holds when the value is empty. */

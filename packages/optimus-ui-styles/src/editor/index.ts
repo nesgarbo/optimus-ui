@@ -1,981 +1,596 @@
 export const style = /*css*/ `
-    /*!
-* Quill Editor v1.3.3
-* https://quilljs.com/
-* Copyright (c) 2014, Jason Chen
-* Copyright (c) 2013, salesforce.com
-*/
-    .ql-container {
-        box-sizing: border-box;
-        font-family: Helvetica, Arial, sans-serif;
-        font-size: 13px;
-        height: 100%;
-        margin: 0;
+    .p-editor {
+        display: flex;
+        flex-direction: column;
         position: relative;
+        min-width: 0;
+        background: dt('editor.background');
+        color: dt('editor.color');
+        border: 1px solid dt('editor.border.color');
+        border-radius: dt('editor.border.radius');
+        overflow: hidden;
     }
-    .ql-container.ql-disabled .ql-tooltip {
-        visibility: hidden;
-    }
-    .ql-container.ql-disabled .ql-editor ul[data-checked] > li::before {
+
+    .p-editor-disabled {
+        opacity: dt('editor.disabled.opacity');
         pointer-events: none;
     }
-    .ql-clipboard {
-        inset-inline-start: -100000px;
-        height: 1px;
-        overflow-y: hidden;
-        position: absolute;
-        top: 50%;
+
+    /* The picker is the transport behind commands.uploadImages(); it never shows, and it must not
+       take part in layout, or an editor with no upload UI would grow by a file input. */
+    .p-editor-file-input {
+        display: none;
     }
-    .ql-clipboard p {
-        margin: 0;
-        padding: 0;
+
+    .p-editor-mount {
+        display: contents;
     }
-    .ql-editor {
-        box-sizing: border-box;
-        line-height: 1.42;
-        height: 100%;
-        outline: none;
-        overflow-y: auto;
-        padding: 12px 15px;
-        tab-size: 4;
-        -moz-tab-size: 4;
-        text-align: left;
+
+    /******************** Toolbar ********************/
+
+    .p-editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        flex: 0 0 auto;
+        background: dt('editor.toolbar.background');
+        border-bottom: 1px solid dt('editor.border.color');
+    }
+
+    .p-editor-toolbar button,
+    .p-editor-context-toolbar button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 0 none;
+        border-radius: dt('editor.border.radius');
+        color: dt('editor.muted.color');
+        cursor: pointer;
+        transition: background dt('editor.transition.duration'), color dt('editor.transition.duration');
+    }
+
+    .p-editor-toolbar button:hover,
+    .p-editor-context-toolbar button:hover {
+        background: dt('editor.emphasis.background');
+        color: dt('editor.emphasis.color');
+    }
+
+    .p-editor-toolbar button[aria-pressed='true'],
+    .p-editor-context-toolbar button[aria-pressed='true'] {
+        background: dt('editor.emphasis.background');
+        color: dt('editor.accent.color');
+    }
+
+    .p-editor-toolbar button:disabled,
+    .p-editor-context-toolbar button:disabled {
+        opacity: dt('editor.disabled.opacity');
+        cursor: default;
+    }
+
+    .p-editor :is(button, [tabindex]):focus-visible {
+        outline: dt('editor.focus.ring.width') dt('editor.focus.ring.style') dt('editor.focus.ring.color');
+        outline-offset: dt('editor.focus.ring.offset');
+    }
+
+    /******************** Body and content ********************/
+
+    .p-editor-body {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .p-editor-content {
+        padding: dt('editor.content.padding');
+        outline: 0 none;
+        min-height: 100%;
         white-space: pre-wrap;
         word-wrap: break-word;
-    }
-    .ql-editor > * {
-        cursor: text;
-    }
-    .ql-editor p,
-    .ql-editor ol,
-    .ql-editor ul,
-    .ql-editor pre,
-    .ql-editor blockquote,
-    .ql-editor h1,
-    .ql-editor h2,
-    .ql-editor h3,
-    .ql-editor h4,
-    .ql-editor h5,
-    .ql-editor h6 {
-        margin: 0;
-        padding: 0;
-        counter-reset: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol,
-    .ql-editor ul {
-        padding-inline-start: 1.5rem;
-    }
-    .ql-editor ol > li,
-    .ql-editor ul > li {
-        list-style-type: none;
-    }
-    .ql-editor ul > li::before {
-        content: '\\2022';
-    }
-    .ql-editor ul[data-checked='true'],
-    .ql-editor ul[data-checked='false'] {
-        pointer-events: none;
-    }
-    .ql-editor ul[data-checked='true'] > li *,
-    .ql-editor ul[data-checked='false'] > li * {
-        pointer-events: all;
-    }
-    .ql-editor ul[data-checked='true'] > li::before,
-    .ql-editor ul[data-checked='false'] > li::before {
-        color: #777;
-        cursor: pointer;
-        pointer-events: all;
-    }
-    .ql-editor ul[data-checked='true'] > li::before {
-        content: '\\2611';
-    }
-    .ql-editor ul[data-checked='false'] > li::before {
-        content: '\\2610';
-    }
-    .ql-editor li::before {
-        display: inline-block;
-        white-space: nowrap;
-        width: 1.2rem;
-    }
-    .ql-editor li:not(.ql-direction-rtl)::before {
-        margin-inline-start: -1.5rem;
-        margin-inline-end: 0.3rem;
-        text-align: right;
-    }
-    .ql-editor li.ql-direction-rtl::before {
-        margin-inline-start: 0.3rem;
-        margin-inline-end: -1.5rem;
-    }
-    .ql-editor ol li:not(.ql-direction-rtl),
-    .ql-editor ul li:not(.ql-direction-rtl) {
-        padding-inline-start: 1.5rem;
-    }
-    .ql-editor ol li.ql-direction-rtl,
-    .ql-editor ul li.ql-direction-rtl {
-        padding-inline-end: 1.5rem;
-    }
-    .ql-editor ol li {
-        counter-reset: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9;
-        counter-increment: list-0;
-    }
-    .ql-editor ol li:before {
-        content: counter(list-0, decimal) '. ';
-    }
-    .ql-editor ol li.ql-indent-1 {
-        counter-increment: list-1;
-    }
-    .ql-editor ol li.ql-indent-1:before {
-        content: counter(list-1, lower-alpha) '. ';
-    }
-    .ql-editor ol li.ql-indent-1 {
-        counter-reset: list-2 list-3 list-4 list-5 list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-2 {
-        counter-increment: list-2;
-    }
-    .ql-editor ol li.ql-indent-2:before {
-        content: counter(list-2, lower-roman) '. ';
-    }
-    .ql-editor ol li.ql-indent-2 {
-        counter-reset: list-3 list-4 list-5 list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-3 {
-        counter-increment: list-3;
-    }
-    .ql-editor ol li.ql-indent-3:before {
-        content: counter(list-3, decimal) '. ';
-    }
-    .ql-editor ol li.ql-indent-3 {
-        counter-reset: list-4 list-5 list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-4 {
-        counter-increment: list-4;
-    }
-    .ql-editor ol li.ql-indent-4:before {
-        content: counter(list-4, lower-alpha) '. ';
-    }
-    .ql-editor ol li.ql-indent-4 {
-        counter-reset: list-5 list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-5 {
-        counter-increment: list-5;
-    }
-    .ql-editor ol li.ql-indent-5:before {
-        content: counter(list-5, lower-roman) '. ';
-    }
-    .ql-editor ol li.ql-indent-5 {
-        counter-reset: list-6 list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-6 {
-        counter-increment: list-6;
-    }
-    .ql-editor ol li.ql-indent-6:before {
-        content: counter(list-6, decimal) '. ';
-    }
-    .ql-editor ol li.ql-indent-6 {
-        counter-reset: list-7 list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-7 {
-        counter-increment: list-7;
-    }
-    .ql-editor ol li.ql-indent-7:before {
-        content: counter(list-7, lower-alpha) '. ';
-    }
-    .ql-editor ol li.ql-indent-7 {
-        counter-reset: list-8 list-9;
-    }
-    .ql-editor ol li.ql-indent-8 {
-        counter-increment: list-8;
-    }
-    .ql-editor ol li.ql-indent-8:before {
-        content: counter(list-8, lower-roman) '. ';
-    }
-    .ql-editor ol li.ql-indent-8 {
-        counter-reset: list-9;
-    }
-    .ql-editor ol li.ql-indent-9 {
-        counter-increment: list-9;
-    }
-    .ql-editor ol li.ql-indent-9:before {
-        content: counter(list-9, decimal) '. ';
-    }
-    .ql-editor .ql-video {
-        display: block;
-        max-width: 100%;
-    }
-    .ql-editor .ql-video.ql-align-center {
-        margin: 0 auto;
-    }
-    .ql-editor .ql-video.ql-align-right {
-        margin: 0 0 0 auto;
-    }
-    .ql-editor .ql-bg-black {
-        background: #000;
-    }
-    .ql-editor .ql-bg-red {
-        background: #e60000;
-    }
-    .ql-editor .ql-bg-orange {
-        background: #f90;
-    }
-    .ql-editor .ql-bg-yellow {
-        background: #ff0;
-    }
-    .ql-editor .ql-bg-green {
-        background: #008a00;
-    }
-    .ql-editor .ql-bg-blue {
-        background: #06c;
-    }
-    .ql-editor .ql-bg-purple {
-        background: #93f;
-    }
-    .ql-editor .ql-color-white {
-        color: #fff;
-    }
-    .ql-editor .ql-color-red {
-        color: #e60000;
-    }
-    .ql-editor .ql-color-orange {
-        color: #f90;
-    }
-    .ql-editor .ql-color-yellow {
-        color: #ff0;
-    }
-    .ql-editor .ql-color-green {
-        color: #008a00;
-    }
-    .ql-editor .ql-color-blue {
-        color: #06c;
-    }
-    .ql-editor .ql-color-purple {
-        color: #93f;
-    }
-    .ql-editor .ql-font-serif {
-        font-family:
-            Georgia,
-            Times New Roman,
-            serif;
-    }
-    .ql-editor .ql-font-monospace {
-        font-family:
-            Monaco,
-            Courier New,
-            monospace;
-    }
-    .ql-editor .ql-size-small {
-        font-size: 0.75rem;
-    }
-    .ql-editor .ql-size-large {
-        font-size: 1.5rem;
-    }
-    .ql-editor .ql-size-huge {
-        font-size: 2.5rem;
-    }
-    .ql-editor .ql-direction-rtl {
-        direction: rtl;
-        text-align: inherit;
-    }
-    .ql-editor .ql-align-center {
-        text-align: center;
-    }
-    .ql-editor .ql-align-justify {
-        text-align: justify;
-    }
-    .ql-editor .ql-align-right {
-        text-align: right;
-    }
-    .ql-editor.ql-blank::before {
-        color: dt('form.field.placeholder.color');
-        content: attr(data-placeholder);
-        font-style: italic;
-        inset-inline-start: 15px;
-        pointer-events: none;
-        position: absolute;
-        inset-inline-end: 15px;
-    }
-    .ql-snow.ql-toolbar:after,
-    .ql-snow .ql-toolbar:after {
-        clear: both;
-        content: '';
-        display: table;
-    }
-    .ql-snow.ql-toolbar button,
-    .ql-snow .ql-toolbar button {
-        background: none;
-        border: none;
-        cursor: pointer;
-        display: inline-block;
-        float: left;
-        height: 24px;
-        padding-block: 3px;
-        padding-inline: 5px;
-        width: 28px;
-    }
-    .ql-snow.ql-toolbar button svg,
-    .ql-snow .ql-toolbar button svg {
-        float: left;
-        height: 100%;
-    }
-    .ql-snow.ql-toolbar button:active:hover,
-    .ql-snow .ql-toolbar button:active:hover {
-        outline: none;
-    }
-    .ql-snow.ql-toolbar input.ql-image[type='file'],
-    .ql-snow .ql-toolbar input.ql-image[type='file'] {
-        display: none;
-    }
-    .ql-snow.ql-toolbar button:hover,
-    .ql-snow .ql-toolbar button:hover,
-    .ql-snow.ql-toolbar button:focus,
-    .ql-snow .ql-toolbar button:focus,
-    .ql-snow.ql-toolbar button.ql-active,
-    .ql-snow .ql-toolbar button.ql-active,
-    .ql-snow.ql-toolbar .ql-picker-label:hover,
-    .ql-snow .ql-toolbar .ql-picker-label:hover,
-    .ql-snow.ql-toolbar .ql-picker-label.ql-active,
-    .ql-snow .ql-toolbar .ql-picker-label.ql-active,
-    .ql-snow.ql-toolbar .ql-picker-item:hover,
-    .ql-snow .ql-toolbar .ql-picker-item:hover,
-    .ql-snow.ql-toolbar .ql-picker-item.ql-selected,
-    .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
-        color: #06c;
-    }
-    .ql-snow.ql-toolbar button:hover .ql-fill,
-    .ql-snow .ql-toolbar button:hover .ql-fill,
-    .ql-snow.ql-toolbar button:focus .ql-fill,
-    .ql-snow .ql-toolbar button:focus .ql-fill,
-    .ql-snow.ql-toolbar button.ql-active .ql-fill,
-    .ql-snow .ql-toolbar button.ql-active .ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-item:hover .ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-item:hover .ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-fill,
-    .ql-snow.ql-toolbar button:hover .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar button:hover .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar button:focus .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar button:focus .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar button.ql-active .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar button.ql-active .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
-    .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill,
-    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill {
-        fill: #06c;
-    }
-    .ql-snow.ql-toolbar button:hover .ql-stroke,
-    .ql-snow .ql-toolbar button:hover .ql-stroke,
-    .ql-snow.ql-toolbar button:focus .ql-stroke,
-    .ql-snow .ql-toolbar button:focus .ql-stroke,
-    .ql-snow.ql-toolbar button.ql-active .ql-stroke,
-    .ql-snow .ql-toolbar button.ql-active .ql-stroke,
-    .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
-    .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
-    .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
-    .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke,
-    .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke,
-    .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke,
-    .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
-    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
-    .ql-snow.ql-toolbar button:hover .ql-stroke-miter,
-    .ql-snow .ql-toolbar button:hover .ql-stroke-miter,
-    .ql-snow.ql-toolbar button:focus .ql-stroke-miter,
-    .ql-snow .ql-toolbar button:focus .ql-stroke-miter,
-    .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter,
-    .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter,
-    .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
-    .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
-    .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
-    .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
-    .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
-    .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
-    .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter,
-    .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
-        stroke: #06c;
-    }
-    @media (pointer: coarse) {
-        .ql-snow.ql-toolbar button:hover:not(.ql-active),
-        .ql-snow .ql-toolbar button:hover:not(.ql-active) {
-            color: #444;
-        }
-        .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-fill,
-        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-fill,
-        .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill,
-        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill {
-            fill: #444;
-        }
-        .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke,
-        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke,
-        .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter,
-        .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter {
-            stroke: #444;
-        }
-    }
-    .ql-snow {
-        box-sizing: border-box;
-    }
-    .ql-snow * {
-        box-sizing: border-box;
-    }
-    .ql-snow .ql-hidden {
-        display: none;
-    }
-    .ql-snow .ql-out-bottom,
-    .ql-snow .ql-out-top {
-        visibility: hidden;
-    }
-    .ql-snow .ql-tooltip {
-        position: absolute;
-        transform: translateY(10px);
-    }
-    .ql-snow .ql-tooltip a {
-        cursor: pointer;
-        text-decoration: none;
-    }
-    .ql-snow .ql-tooltip.ql-flip {
-        transform: translateY(-10px);
-    }
-    .ql-snow .ql-formats {
-        display: inline-block;
-        vertical-align: middle;
-    }
-    .ql-snow .ql-formats:after {
-        clear: both;
-        content: '';
-        display: table;
-    }
-    .ql-snow .ql-stroke {
-        fill: none;
-        stroke: #444;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-width: 2;
-    }
-    .ql-snow .ql-stroke-miter {
-        fill: none;
-        stroke: #444;
-        stroke-miterlimit: 10;
-        stroke-width: 2;
-    }
-    .ql-snow .ql-fill,
-    .ql-snow .ql-stroke.ql-fill {
-        fill: #444;
-    }
-    .ql-snow .ql-empty {
-        fill: none;
-    }
-    .ql-snow .ql-even {
-        fill-rule: evenodd;
-    }
-    .ql-snow .ql-thin,
-    .ql-snow .ql-stroke.ql-thin {
-        stroke-width: 1;
-    }
-    .ql-snow .ql-transparent {
-        opacity: 0.4;
-    }
-    .ql-snow .ql-direction svg:last-child {
-        display: none;
-    }
-    .ql-snow .ql-direction.ql-active svg:last-child {
-        display: inline;
-    }
-    .ql-snow .ql-direction.ql-active svg:first-child {
-        display: none;
-    }
-    .ql-snow .ql-editor h1 {
+        caret-color: dt('editor.color');
+    }
+
+    .p-editor-content:focus-visible {
+        outline: 0 none;
+    }
+
+    .p-editor-content ::selection {
+        background: dt('editor.selection.background');
+        color: dt('editor.selection.color');
+    }
+
+    /* The selection stays visible while focus is on a toolbar input: without it, picking a colour
+       for a selection you can no longer see is guesswork. */
+    .p-editor-selection-preserved ::selection,
+    .p-editor-selection {
+        background: dt('editor.selection.background');
+        color: dt('editor.selection.color');
+    }
+
+    /******************** Content formatting ********************/
+
+    .p-editor-content > * {
+        margin: 1rem 0;
+    }
+
+    .p-editor-content > *:first-child {
+        margin-top: 0;
+    }
+
+    .p-editor-content > *:last-child {
+        margin-bottom: 0;
+    }
+
+    .p-editor-content :is(h1, h2, h3, h4, h5, h6) {
+        font-weight: 600;
+        line-height: 1.5;
+        color: dt('editor.heading.color');
+    }
+
+    .p-editor-content h1 {
         font-size: 2rem;
     }
-    .ql-snow .ql-editor h2 {
+
+    .p-editor-content h2 {
         font-size: 1.5rem;
     }
-    .ql-snow .ql-editor h3 {
-        font-size: 1.17rem;
+
+    .p-editor-content h3 {
+        font-size: 1.25rem;
     }
-    .ql-snow .ql-editor h4 {
+
+    .p-editor-content h4 {
+        font-size: 1.125rem;
+    }
+
+    .p-editor-content h5 {
         font-size: 1rem;
     }
-    .ql-snow .ql-editor h5 {
-        font-size: 0.83rem;
+
+    .p-editor-content h6 {
+        font-size: 0.875rem;
     }
-    .ql-snow .ql-editor h6 {
-        font-size: 0.67rem;
+
+    .p-editor-content ul {
+        list-style: disc;
+        padding-inline-start: 1.5rem;
     }
-    .ql-snow .ql-editor a {
+
+    .p-editor-content ol {
+        list-style: decimal;
+        padding-inline-start: 1.5rem;
+    }
+
+    .p-editor-content li {
+        margin: 0.25rem 0;
+    }
+
+    .p-editor-content li > p {
+        margin: 0;
+    }
+
+    .p-editor-content code {
+        font-family: dt('editor.code.font.family');
+        font-size: 0.875em;
+        padding: 2px 6px;
+        border-radius: dt('editor.border.radius');
+        background: dt('editor.emphasis.background');
+    }
+
+    .p-editor-content pre {
+        font-family: dt('editor.code.font.family');
+        background: dt('editor.emphasis.background');
+        border-radius: dt('editor.border.radius');
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+    }
+
+    .p-editor-content pre code {
+        background: transparent;
+        padding: 0;
+        font-size: inherit;
+    }
+
+    .p-editor-content blockquote {
+        border-inline-start: 3px solid dt('editor.accent.color');
+        background: dt('editor.emphasis.background');
+        padding: 0.5rem 1rem;
+        border-radius: 0 dt('editor.border.radius') dt('editor.border.radius') 0;
+    }
+
+    .p-editor-content blockquote > * {
+        margin: 0.5rem 0;
+    }
+
+    .p-editor-content a {
+        color: dt('editor.accent.color');
         text-decoration: underline;
     }
-    .ql-snow .ql-editor blockquote {
-        border-inline-start: 4px solid #ccc;
-        margin-block-end: 5px;
-        margin-block-start: 5px;
-        padding-inline-start: 16px;
+
+    .p-editor-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: dt('editor.border.radius');
     }
-    .ql-snow .ql-editor code,
-    .ql-snow .ql-editor pre {
-        background: #f0f0f0;
-        border-radius: 3px;
+
+    .p-editor-content hr {
+        border: 0 none;
+        border-top: 1px solid dt('editor.border.color');
     }
-    .ql-snow .ql-editor pre {
-        white-space: pre-wrap;
-        margin-block-end: 5px;
-        margin-block-start: 5px;
-        padding: 5px 10px;
+
+    /******************** Checklists ********************/
+
+    .p-editor-content ul[data-p-checked-list] {
+        list-style: none;
+        padding-inline-start: 0;
     }
-    .ql-snow .ql-editor code {
-        font-size: 85%;
-        padding: 2px 4px;
+
+    .p-editor-content li[data-p-checked] {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
     }
-    .ql-snow .ql-editor pre.ql-syntax {
-        background: #23241f;
-        color: #f8f8f2;
+
+    .p-editor-content li[data-p-checked] > div {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    /* The label is not editable on purpose: a checkbox that Backspace can delete leaves an item that
+       can never be ticked again. */
+    .p-editor-content li[data-p-checked] > label {
+        display: inline-flex;
+        align-items: center;
+        height: 1.5rem;
+        user-select: none;
+    }
+
+    .p-editor-content li[data-p-checked] input[type='checkbox'] {
+        appearance: none;
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        border: 1px solid dt('editor.border.color');
+        border-radius: 4px;
+        background: dt('editor.background');
+        cursor: pointer;
+        position: relative;
+        transition: background dt('editor.transition.duration'), border-color dt('editor.transition.duration');
+    }
+
+    .p-editor-content li[data-p-checked] input[type='checkbox']:checked {
+        background: dt('editor.accent.color');
+        border-color: dt('editor.accent.color');
+    }
+
+    .p-editor-content li[data-p-checked] input[type='checkbox']:checked::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 4px;
+        top: 1px;
+        width: 4px;
+        height: 8px;
+        border: solid dt('editor.accent.contrast.color');
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .p-editor-content li[data-p-checked='true'] > div {
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+
+    /******************** Placeholders ********************/
+
+    .p-editor-placeholder::before {
+        content: attr(data-placeholder);
+        color: dt('editor.muted.color');
+        pointer-events: none;
+        height: 0;
+        float: inline-start;
+    }
+
+    .p-editor-block-placeholder::before {
+        font: inherit;
+    }
+
+    /******************** Inline decorations ********************/
+
+    .p-editor-mention {
+        background: dt('editor.highlight.background');
+        color: dt('editor.highlight.color');
+        border-radius: dt('editor.border.radius');
+        padding: 1px 4px;
+        white-space: nowrap;
+    }
+
+    .p-editor-mention-typing,
+    .p-editor-slash-typing {
+        color: dt('editor.accent.color');
+    }
+
+    .p-editor-image-upload-placeholder,
+    .p-editor-document-upload-placeholder {
+        height: 6rem;
+        border: 1px dashed dt('editor.border.color');
+        border-radius: dt('editor.border.radius');
+        background: dt('editor.emphasis.background');
+    }
+
+    /******************** Tables ********************/
+
+    .p-editor-content table {
+        border-collapse: collapse;
+        table-layout: fixed;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .p-editor-content :is(th, td) {
+        border: 1px solid dt('editor.border.color');
+        padding: 0.5rem 0.75rem;
+        vertical-align: top;
+        position: relative;
+    }
+
+    .p-editor-content th {
+        background: dt('editor.emphasis.background');
+        font-weight: 600;
+        text-align: start;
+    }
+
+    .p-editor-content .selectedCell::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: dt('editor.selection.background');
+        pointer-events: none;
+    }
+
+    .p-editor-content .column-resize-handle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: -2px;
+        width: 4px;
+        background: dt('editor.accent.color');
+        pointer-events: none;
+    }
+
+    .p-editor-table-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .p-editor-table-selection-outline {
+        position: absolute;
+        border: 1px solid dt('editor.accent.color');
+        border-radius: 2px;
+        pointer-events: none;
+    }
+
+    .p-editor-table-trigger {
+        position: absolute;
+        width: 1rem;
+        height: 1rem;
+        padding: 0;
+        border: 0 none;
+        border-radius: 999px;
+        background: dt('editor.accent.color');
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    /* The column and row triggers are the same dot in different places; both classes exist because
+       a theme has to be able to reach one without the other. */
+    .p-editor-table-trigger-col {
+        transform: translateX(0);
+    }
+
+    .p-editor-table-trigger-row {
+        transform: translateY(0);
+    }
+
+    .p-editor-table-trigger-cell {
+        width: 0.625rem;
+        height: 0.625rem;
+    }
+
+    .p-editor-table-add {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed dt('editor.border.color');
+        border-radius: dt('editor.border.radius');
+        background: dt('editor.background');
+        color: dt('editor.muted.color');
+        cursor: pointer;
+        pointer-events: auto;
+        opacity: 0;
+        transition: opacity dt('editor.transition.duration');
+    }
+
+    .p-editor-table-add-col {
+        width: 1rem;
+    }
+
+    .p-editor-table-add-row {
+        height: 1rem;
+    }
+
+    .p-editor-body:hover .p-editor-table-add {
+        opacity: 1;
+    }
+
+    /******************** Block mode ********************/
+
+    /* A gutter wide enough for the hover bar: the handles sit beside the block, and without room
+       for them inside the editor they would be clipped by the root's overflow. */
+    .p-editor-block-mode .p-editor-content {
+        padding-inline-start: 3rem;
+    }
+
+    .p-editor-block {
+        position: relative;
+    }
+
+    .p-editor-block[data-dragging] {
+        opacity: 0.4;
+    }
+
+    .p-editor-block-content {
+        outline: 0 none;
+    }
+
+    .p-editor-block-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+        transform: translateX(-100%);
+        padding-inline-end: 0.25rem;
+        color: dt('editor.muted.color');
+        z-index: 1100;
+    }
+
+    .p-editor-block-controls[data-block-type^='heading'] {
+        align-items: flex-start;
+        padding-block-start: 0.25rem;
+    }
+
+    /* A real 2px box with negative margins: it is visible to the user and measurable in a test,
+       and the margins keep it from pushing the blocks apart as it moves between them. */
+    .p-editor-block-drop-indicator {
+        height: 2px;
+        margin: -1px 0;
+        border-radius: 2px;
+        background: dt('editor.accent.color');
+    }
+
+    .p-editor-drop-cursor {
+        border-color: dt('editor.accent.color');
+    }
+
+    /******************** Navigator ********************/
+
+    .p-editor-navigator {
+        position: absolute;
+        inset-block-start: 0.75rem;
+        inset-inline-end: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        align-items: flex-end;
+    }
+
+    .p-editor-navigator-bar {
+        height: 2px;
+        border-radius: 2px;
+        background: dt('editor.muted.color');
+        opacity: 0.5;
+        transition: opacity dt('editor.transition.duration'), background dt('editor.transition.duration');
+    }
+
+    .p-editor-navigator-bar[data-level='1'] {
+        width: 1.25rem;
+    }
+
+    .p-editor-navigator-bar[data-level='2'] {
+        width: 1rem;
+    }
+
+    .p-editor-navigator-bar[data-level='3'] {
+        width: 0.75rem;
+    }
+
+    .p-editor-navigator-bar[data-level='4'],
+    .p-editor-navigator-bar[data-level='5'],
+    .p-editor-navigator-bar[data-level='6'] {
+        width: 0.5rem;
+    }
+
+    .p-editor-navigator-bar[data-active] {
+        background: dt('editor.accent.color');
+        opacity: 1;
+    }
+
+    /******************** Overlays ********************/
+
+    .p-editor-popover-menu,
+    .p-editor-popover-submenu,
+    .p-editor-navigator-popover,
+    .p-editor-context-toolbar,
+    .p-editor-context-toolbar-more {
+        position: fixed;
+        z-index: 1100;
+        background: dt('editor.overlay.background');
+        border: 1px solid dt('editor.border.color');
+        border-radius: dt('editor.border.radius');
+        box-shadow: dt('editor.overlay.shadow');
+        max-height: 20rem;
+        overflow: auto;
+        outline: 0 none;
+    }
+
+    .p-editor-context-toolbar {
+        display: flex;
+        align-items: center;
+        max-height: none;
         overflow: visible;
     }
-    .ql-snow .ql-editor img {
-        max-width: 100%;
+
+    /* A part that sets its own display beats the user agent rule for the hidden attribute, so a
+       closed toolbar stayed on screen with the attribute set. */
+    .p-editor-context-toolbar[hidden],
+    .p-editor-context-toolbar-more[hidden],
+    .p-editor-popover-menu[hidden],
+    .p-editor-popover-submenu[hidden],
+    .p-editor-navigator-popover[hidden],
+    .p-editor-block-controls[hidden] {
+        display: none;
     }
-    .ql-snow .ql-picker {
-        color: #444;
-        display: inline-block;
-        float: left;
-        inset-inline-start: 0;
-        font-size: 14px;
-        font-weight: 500;
-        height: 24px;
-        position: relative;
-        vertical-align: middle;
-    }
-    .ql-snow .ql-picker-label {
+
+    .p-editor-popover-menu [role='option'],
+    .p-editor-popover-menu [role='menuitem'],
+    .p-editor-popover-submenu [role='menuitem'],
+    .p-editor-navigator-popover [role='menuitem'] {
         cursor: pointer;
-        display: inline-block;
-        height: 100%;
-        padding-inline-start: 8px;
-        padding-inline-end: 2px;
-        position: relative;
-        width: 100%;
-    }
-    .ql-snow .ql-picker-label::before {
-        display: inline-block;
-        line-height: 22px;
-    }
-    .ql-snow .ql-picker-options {
-        background: #fff;
-        display: none;
-        min-width: 100%;
-        padding: 4px 8px;
-        position: absolute;
-        white-space: nowrap;
-    }
-    .ql-snow .ql-picker-options .ql-picker-item {
-        cursor: pointer;
-        display: block;
-        padding-block-end: 5px;
-        padding-block-start: 5px;
-    }
-    .ql-snow .ql-picker.ql-expanded .ql-picker-label {
-        color: #ccc;
-        z-index: 2;
-    }
-    .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
-        fill: #ccc;
-    }
-    .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
-        stroke: #ccc;
-    }
-    .ql-snow .ql-picker.ql-expanded .ql-picker-options {
-        display: block;
-        margin-block-start: -1px;
-        top: 100%;
-        z-index: 1;
-    }
-    .ql-snow .ql-color-picker,
-    .ql-snow .ql-icon-picker {
-        width: 28px;
-    }
-    .ql-snow .ql-color-picker .ql-picker-label,
-    .ql-snow .ql-icon-picker .ql-picker-label {
-        padding: 2px 4px;
-    }
-    .ql-snow .ql-color-picker .ql-picker-label svg,
-    .ql-snow .ql-icon-picker .ql-picker-label svg {
-        inset-inline-end: 4px;
-    }
-    .ql-snow .ql-icon-picker .ql-picker-options {
-        padding: 4px 0;
-    }
-    .ql-snow .ql-icon-picker .ql-picker-item {
-        height: 24px;
-        width: 24px;
-        padding: 2px 4px;
-    }
-    .ql-snow .ql-color-picker .ql-picker-options {
-        padding: 3px 5px;
-        width: 152px;
-    }
-    .ql-snow .ql-color-picker .ql-picker-item {
-        border: 1px solid transparent;
-        float: left;
-        height: 16px;
-        margin: 2px;
-        padding: 0;
-        width: 16px;
-    }
-    .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
-        position: absolute;
-        margin-block-start: -9px;
-        inset-inline-end: 0;
-        top: 50%;
-        width: 18px;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-label]:not([data-label=''])::before,
-    .ql-snow .ql-picker.ql-font .ql-picker-label[data-label]:not([data-label=''])::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-label[data-label]:not([data-label=''])::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-label]:not([data-label=''])::before,
-    .ql-snow .ql-picker.ql-font .ql-picker-item[data-label]:not([data-label=''])::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-label]:not([data-label=''])::before {
-        content: attr(data-label);
-    }
-    .ql-snow .ql-picker.ql-header {
-        width: 98px;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item::before {
-        content: 'Normal';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='1']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='1']::before {
-        content: 'Heading 1';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='2']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='2']::before {
-        content: 'Heading 2';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='3']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='3']::before {
-        content: 'Heading 3';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='4']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='4']::before {
-        content: 'Heading 4';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='5']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='5']::before {
-        content: 'Heading 5';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='6']::before,
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='6']::before {
-        content: 'Heading 6';
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='1']::before {
-        font-size: 2rem;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='2']::before {
-        font-size: 1.5rem;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='3']::before {
-        font-size: 1.17rem;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='4']::before {
-        font-size: 1rem;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='5']::before {
-        font-size: 0.83rem;
-    }
-    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='6']::before {
-        font-size: 0.67rem;
-    }
-    .ql-snow .ql-picker.ql-font {
-        width: 108px;
-    }
-    .ql-snow .ql-picker.ql-font .ql-picker-label::before,
-    .ql-snow .ql-picker.ql-font .ql-picker-item::before {
-        content: 'Sans Serif';
-    }
-    .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='serif']::before,
-    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='serif']::before {
-        content: 'Serif';
-    }
-    .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='monospace']::before,
-    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='monospace']::before {
-        content: 'Monospace';
-    }
-    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='serif']::before {
-        font-family:
-            Georgia,
-            Times New Roman,
-            serif;
-    }
-    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='monospace']::before {
-        font-family:
-            Monaco,
-            Courier New,
-            monospace;
-    }
-    .ql-snow .ql-picker.ql-size {
-        width: 98px;
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-label::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-item::before {
-        content: 'Normal';
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='small']::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='small']::before {
-        content: 'Small';
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='large']::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='large']::before {
-        content: 'Large';
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='huge']::before,
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='huge']::before {
-        content: 'Huge';
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='small']::before {
-        font-size: 10px;
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='large']::before {
-        font-size: 18px;
-    }
-    .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='huge']::before {
-        font-size: 32px;
-    }
-    .ql-snow .ql-color-picker.ql-background .ql-picker-item {
-        background: #fff;
-    }
-    .ql-snow .ql-color-picker.ql-color .ql-picker-item {
-        background: #000;
-    }
-    .ql-toolbar.ql-snow {
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-        font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
-        padding: 8px;
-    }
-    .ql-toolbar.ql-snow .ql-formats {
-        margin-inline-end: 15px;
-    }
-    .ql-toolbar.ql-snow .ql-picker-label {
-        border: 1px solid transparent;
-    }
-    .ql-toolbar.ql-snow .ql-picker-options {
-        border: 1px solid transparent;
-        box-shadow: rgba(0, 0, 0, 0.2) 0 2px 8px;
-    }
-    .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
-        border-color: #ccc;
-    }
-    .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
-        border-color: #ccc;
-    }
-    .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item.ql-selected,
-    .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item:hover {
-        border-color: #000;
-    }
-    .ql-toolbar.ql-snow + .ql-container.ql-snow {
-        border-block-start: 0;
-    }
-    .ql-snow .ql-tooltip {
-        background: #fff;
-        border: 1px solid #ccc;
-        box-shadow: 0 0 5px #ddd;
-        color: #444;
-        padding: 5px 12px;
-        white-space: nowrap;
-    }
-    .ql-snow .ql-tooltip::before {
-        content: 'Visit URL:';
-        line-height: 26px;
-        margin-inline-end: 8px;
-    }
-    .ql-snow .ql-tooltip input[type='text'] {
-        display: none;
-        border: 1px solid #ccc;
-        font-size: 13px;
-        height: 26px;
-        margin: 0;
-        padding: 3px 5px;
-        width: 170px;
-    }
-    .ql-snow .ql-tooltip a.ql-preview {
-        display: inline-block;
-        max-width: 200px;
-        overflow-x: hidden;
-        text-overflow: ellipsis;
-        vertical-align: top;
-    }
-    .ql-snow .ql-tooltip a.ql-action::after {
-        border-inline-end: 1px solid #ccc;
-        content: 'Edit';
-        margin-inline-start: 16px;
-        padding-inline-end: 8px;
-    }
-    .ql-snow .ql-tooltip a.ql-remove::before {
-        content: 'Remove';
-        margin-inline-start: 8px;
-    }
-    .ql-snow .ql-tooltip a {
-        line-height: 26px;
-    }
-    .ql-snow .ql-tooltip.ql-editing a.ql-preview,
-    .ql-snow .ql-tooltip.ql-editing a.ql-remove {
-        display: none;
-    }
-    .ql-snow .ql-tooltip.ql-editing input[type='text'] {
-        display: inline-block;
-    }
-    .ql-snow .ql-tooltip.ql-editing a.ql-action::after {
-        border-inline-end: 0;
-        content: 'Save';
-        padding-inline-end: 0;
-    }
-    .ql-snow .ql-tooltip[data-mode='link']::before {
-        content: 'Enter link:';
-    }
-    .ql-snow .ql-tooltip[data-mode='formula']::before {
-        content: 'Enter formula:';
-    }
-    .ql-snow .ql-tooltip[data-mode='video']::before {
-        content: 'Enter video:';
-    }
-    .ql-snow a {
-        color: #06c;
-    }
-    .ql-container.ql-snow {
-        border: 1px solid #ccc;
     }
 
-    .p-editor {
-        display: block;
+    .p-editor-popover-menu [data-p-focus],
+    .p-editor-popover-submenu [data-p-focus],
+    .p-editor-navigator-popover [data-p-focus] {
+        background: dt('editor.emphasis.background');
+        color: dt('editor.emphasis.color');
     }
 
-    .p-editor .p-editor-toolbar {
-        background: dt('editor.toolbar.background');
-        border-start-end-radius: dt('editor.toolbar.border.radius');
-        border-start-start-radius: dt('editor.toolbar.border.radius');
+    .p-editor-anchored-overlay-enter-active {
+        animation: p-editor-overlay-in 120ms ease-out;
     }
 
-    .p-editor .p-editor-toolbar.ql-snow {
-        border: 1px solid dt('editor.toolbar.border.color');
+    .p-editor-anchored-overlay-leave-active {
+        animation: p-editor-overlay-in 120ms ease-in reverse;
     }
 
-    .p-editor .p-editor-toolbar.ql-snow .ql-stroke {
-        stroke: dt('editor.toolbar.item.color');
+    @keyframes p-editor-overlay-in {
+        from {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
     }
 
-    .p-editor .p-editor-toolbar.ql-snow .ql-fill {
-        fill: dt('editor.toolbar.item.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker .ql-picker-label {
-        border: 0 none;
-        color: dt('editor.toolbar.item.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker .ql-picker-label:hover {
-        color: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker .ql-picker-label:hover .ql-stroke {
-        stroke: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker .ql-picker-label:hover .ql-fill {
-        fill: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
-        color: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
-        stroke: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
-        fill: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
-        background: dt('editor.overlay.background');
-        border: 1px solid dt('editor.overlay.border.color');
-        box-shadow: dt('editor.overlay.shadow');
-        border-radius: dt('editor.overlay.border.radius');
-        padding: dt('editor.overlay.padding');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options .ql-picker-item {
-        color: dt('editor.overlay.option.color');
-        border-radius: dt('editor.overlay.option.border.radius');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options .ql-picker-item:hover {
-        background: dt('editor.overlay.option.focus.background');
-        color: dt('editor.overlay.option.focus.color');
-    }
-
-    .p-editor .p-editor-toolbar.ql-snow .ql-picker.ql-expanded:not(.ql-color-picker, .ql-icon-picker) .ql-picker-item {
-        padding: dt('editor.overlay.option.padding');
-    }
-
-    .p-editor .p-editor-content {
-        border-end-end-radius: dt('editor.content.border.radius');
-        border-end-start-radius: dt('editor.content.border.radius');
-    }
-
-    .p-editor .p-editor-content.ql-snow {
-        border: 1px solid dt('editor.content.border.color');
-    }
-
-    .p-editor .p-editor-content .ql-editor {
-        background: dt('editor.content.background');
-        color: dt('editor.content.color');
-        border-end-end-radius: dt('editor.content.border.radius');
-        border-end-start-radius: dt('editor.content.border.radius');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button:hover,
-    .p-editor .ql-snow.ql-toolbar button:focus {
-        color: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button:hover .ql-stroke,
-    .p-editor .ql-snow.ql-toolbar button:focus .ql-stroke {
-        stroke: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button:hover .ql-fill,
-    .p-editor .ql-snow.ql-toolbar button:focus .ql-fill {
-        fill: dt('editor.toolbar.item.hover.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button.ql-active,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-item.ql-selected {
-        color: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button.ql-active .ql-stroke,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke {
-        stroke: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button.ql-active .ql-fill,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill {
-        fill: dt('editor.toolbar.item.active.color');
-    }
-
-    .p-editor .ql-snow.ql-toolbar button.ql-active .ql-picker-label,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-picker-label,
-    .p-editor .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-picker-label {
-        color: dt('editor.toolbar.item.active.color');
+    @media (prefers-reduced-motion: reduce) {
+        .p-editor *,
+        .p-editor-popover-menu,
+        .p-editor-popover-submenu,
+        .p-editor-context-toolbar {
+            animation: none !important;
+            transition: none !important;
+        }
     }
 `;

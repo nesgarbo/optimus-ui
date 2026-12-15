@@ -17,8 +17,6 @@
         "enableI18nLegacyMessageIdFormat": false,
         "strictInjectionParameters": true,
         "strictInputAccessModifiers": true,
-        "flatModuleOutFile": "optimus-ui.js",
-        "flatModuleId": "@openng/optimus-ui",
         "compilationMode": "partial"
     }
 }

@@ -33,7 +33,6 @@ import dialog from '@openng/optimus-ui-themes/nora/dialog';
 import divider from '@openng/optimus-ui-themes/nora/divider';
 import dock from '@openng/optimus-ui-themes/nora/dock';
 import drawer from '@openng/optimus-ui-themes/nora/drawer';
-import editor from '@openng/optimus-ui-themes/nora/editor';
 import fieldset from '@openng/optimus-ui-themes/nora/fieldset';
 import fileupload from '@openng/optimus-ui-themes/nora/fileupload';
 import floatlabel from '@openng/optimus-ui-themes/nora/floatlabel';
@@ -96,7 +95,7 @@ import tag from '@openng/optimus-ui-themes/nora/tag';
 import taskboard from '@openng/optimus-ui-themes/nora/taskboard';
 import terminal from '@openng/optimus-ui-themes/nora/terminal';
 import textarea from '@openng/optimus-ui-themes/nora/textarea';
-import texteditor from '@openng/optimus-ui-themes/nora/texteditor';
+import editor from '@openng/optimus-ui-themes/nora/editor';
 import tieredmenu from '@openng/optimus-ui-themes/nora/tieredmenu';
 import scheduler from '@openng/optimus-ui-themes/nora/scheduler';
 import timeline from '@openng/optimus-ui-themes/nora/timeline';
@@ -144,7 +143,6 @@ export default {
         divider,
         dock,
         drawer,
-        editor,
         fieldset,
         fileupload,
         gantt,
@@ -204,7 +202,7 @@ export default {
         tabs,
         tabview,
         textarea,
-        texteditor,
+        editor,
         tieredmenu,
         tag,
         taskboard,

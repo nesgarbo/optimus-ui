@@ -7,7 +7,7 @@ import type { EditorView, NodeView } from './view';
 
 type DOMNode = globalThis.Node;
 
-export const TRAILING_BREAK_CLASS = 'p-text-editor-trailing-break';
+export const TRAILING_BREAK_CLASS = 'p-editor-trailing-break';
 export const IGNORE_ATTR = 'data-p-ignore';
 
 /* ---- items: what the next render has to look like ------------------------------------------- */

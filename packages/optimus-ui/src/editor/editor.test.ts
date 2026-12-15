@@ -1,1321 +1,318 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { EditorRoot } from './editor';
+import { EditorModule } from './editor.module';
 
-import { PrimeTemplate, SharedModule } from '@openng/optimus-ui/api';
-import { provideOptimus } from '@openng/optimus-ui/config';
-import type { EditorBlurEvent, EditorChangeEvent, EditorFocusEvent, EditorInitEvent, EditorSelectionChangeEvent, EditorTextChangeEvent } from '@openng/optimus-ui/types/editor';
-import { Editor } from './editor';
-// Test Components for different scenarios
+// The compound tree is mounted exactly as an application writes it: a root, a toolbar filled from
+// the slot template, the content region and - where the test needs them - the menu parts. What this
+// protects is the contract the docs promise: the parts compose, the value round-trips, the slot
+// hands over unwrapped commands and state, and the accessibility attributes are on the region.
+
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-        <p-editor
-            [(ngModel)]="text"
-            [style]="style"
-            [styleClass]="styleClass"
-            [placeholder]="placeholder"
-            [readonly]="readonly"
-            [formats]="formats"
-            [modules]="modules"
-            [bounds]="bounds"
-            [scrollingContainer]="scrollingContainer"
-            [debug]="debug"
-            (onInit)="onInit($event)"
-            (onTextChange)="onTextChange($event)"
-            (onSelectionChange)="onSelectionChange($event)"
-            (onEditorChange)="onEditorChange($event)"
-            (onFocus)="onFocus($event)"
-            (onBlur)="onBlur($event)"
-        >
-        </p-editor>
+        <p-editor-root #editor [(value)]="value" [mode]="mode()" [disabled]="disabled()" [readonly]="readonly()" [ariaLabel]="ariaLabel()" [name]="name()" [placeholder]="placeholder()" [uploadHandler]="uploadHandler">
+            <p-editor-toolbar>
+                <ng-template pEditorToolbarDef let-commands="commands" let-state="state">
+                    <button type="button" class="bold" [attr.aria-pressed]="state.bold" (click)="commands.bold()">B</button>
+                    <button type="button" class="h2" [attr.aria-pressed]="state.heading === 2" (click)="commands.heading(2)">H2</button>
+                </ng-template>
+            </p-editor-toolbar>
+            <p-editor-content height="12rem" />
+        </p-editor-root>
     `
 })
-class TestBasicEditorComponent {
-    text: string = '<div>Initial content</div>';
-    style: { [key: string]: any } | null = null as any;
-    styleClass: string = '';
-    placeholder: string = 'Enter text here...';
-    readonly: boolean = false;
-    formats: string[] | undefined = undefined as any;
-    modules: object | undefined = undefined as any;
-    bounds: HTMLElement | string | undefined = undefined as any;
-    scrollingContainer: HTMLElement | string | undefined = undefined as any;
-    debug: string | undefined = undefined as any;
+class TestHost {
+    readonly editor = viewChild.required<EditorRoot>('editor');
 
-    // Event handlers
-    initEvent: EditorInitEvent | undefined;
-    textChangeEvent: EditorTextChangeEvent | undefined;
-    selectionChangeEvent: EditorSelectionChangeEvent | undefined;
-    editorChangeEvent: EditorChangeEvent | undefined;
-    focusEvent: EditorFocusEvent | undefined;
-    blurEvent: EditorBlurEvent | undefined;
+    readonly value = signal<string | string[] | undefined>('<p>Hello world</p>');
 
-    onInit(event: EditorInitEvent) {
-        this.initEvent = event;
-    }
+    readonly mode = signal<'classic' | 'block'>('classic');
 
-    onTextChange(event: EditorTextChangeEvent) {
-        this.textChangeEvent = event;
-    }
+    readonly disabled = signal(false);
 
-    onSelectionChange(event: EditorSelectionChangeEvent) {
-        this.selectionChangeEvent = event;
-    }
+    readonly readonly = signal(false);
 
-    onEditorChange(event: EditorChangeEvent) {
-        this.editorChangeEvent = event;
-    }
+    readonly ariaLabel = signal<string | undefined>('Comment');
 
-    onFocus(event: EditorFocusEvent) {
-        this.focusEvent = event;
-    }
+    readonly name = signal<string | undefined>(undefined);
 
-    onBlur(event: EditorBlurEvent) {
-        this.blurEvent = event;
-    }
+    readonly placeholder = signal<string | null>(null);
+
+    /** Resolved by the test, so the placeholder can be observed while the upload is in flight. */
+    finishUpload: (url: string) => void = () => undefined;
+
+    readonly uploadHandler = (): Promise<string> => new Promise<string>((resolve) => (this.finishUpload = resolve));
 }
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-        <p-editor [(ngModel)]="text">
-            <ng-template #header>
-                <span class="ql-formats custom-toolbar">
-                    <button type="button" class="ql-bold custom-bold" aria-label="Bold"></button>
-                    <button type="button" class="ql-italic custom-italic" aria-label="Italic"></button>
-                </span>
-            </ng-template>
-        </p-editor>
+        <p-editor-root [formControl]="body">
+            <p-editor-content />
+        </p-editor-root>
     `
 })
-class TestCustomToolbarComponent {
-    text: string = '<div>Custom toolbar test</div>';
-}
-
-@Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false,
-    template: `
-        <p-editor [(ngModel)]="text">
-            <ng-template pTemplate="header">
-                <div class="ptemplate-toolbar">
-                    <span class="ql-formats">
-                        <button type="button" class="ql-underline" aria-label="Underline"></button>
-                    </span>
-                </div>
-            </ng-template>
-        </p-editor>
-    `
-})
-class TestPTemplateComponent {
-    text: string = '<div>PTemplate test</div>';
-}
-
-@Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false,
-    template: ` <p-editor [(ngModel)]="text" [readonly]="true"> </p-editor> `
-})
-class TestReadonlyComponent {
-    text: string = '<div>Readonly editor content</div>';
-}
-
-@Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false,
-    template: ` <p-editor [(ngModel)]="text" [modules]="customModules" [formats]="customFormats"> </p-editor> `
-})
-class TestCustomConfigurationComponent {
-    text: string = '<div>Custom config</div>';
-    customModules = {
-        toolbar: [['bold', 'italic'], ['clean']]
-    };
-    customFormats = ['bold', 'italic', 'underline'];
+class FormHost {
+    readonly body = new FormControl('<p>From the form</p>');
 }
 
 describe('Editor', () => {
+    let fixture: ComponentFixture<TestHost>;
+    let host: TestHost;
+
+    const content = () => fixture.nativeElement.querySelector('[data-part="content"]') as HTMLElement;
+    const root = () => fixture.nativeElement.querySelector('[data-part="root"]') as HTMLElement;
+
     beforeEach(async () => {
-        // Mock Quill module
-        (window as any).Quill = class MockQuill {
-            static version = '1.3.7';
-
-            constructor(
-                public element: any,
-                public options: any
-            ) {
-                this.root = element;
-                this.clipboard = {
-                    convert: (content: any) => content
-                };
-            }
-
-            root: any;
-            clipboard: any;
-
-            on(event: string, handler: Function) {
-                // Store event handlers for testing
-            }
-
-            getText() {
-                return 'Test text content';
-            }
-
-            getContents() {
-                return { ops: [] };
-            }
-
-            setContents(delta: any) {
-                // Mock implementation
-            }
-
-            setText(text: string) {
-                // Mock implementation
-            }
-
-            enable() {
-                // Mock implementation
-            }
-
-            disable() {
-                // Mock implementation
-            }
-        };
-
         await TestBed.configureTestingModule({
-            imports: [CommonModule, Editor, SharedModule, PrimeTemplate, FormsModule],
-            declarations: [TestBasicEditorComponent, TestCustomToolbarComponent, TestPTemplateComponent, TestReadonlyComponent, TestCustomConfigurationComponent],
+            imports: [EditorModule, ReactiveFormsModule],
+            declarations: [TestHost, FormHost],
             providers: [provideZonelessChangeDetection()]
         }).compileComponents();
+
+        fixture = TestBed.createComponent(TestHost);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+        await fixture.whenStable();
     });
 
-    describe('Component Initialization', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
-
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
-
-        it('should create the component', () => {
-            expect(component).toBeTruthy();
-            expect(editorInstance).toBeTruthy();
-        });
-
-        it('should have default values', () => {
-            expect(editorInstance.readonly()).toBe(false);
-            expect(editorInstance.style()).toBe(null);
-            expect(editorInstance.styleClass()).toBe('' as any);
-            expect(editorInstance.placeholder()).toBe('Enter text here...');
-            expect(editorInstance.formats()).toBeUndefined();
-            expect(editorInstance.modules()).toBeUndefined();
-        });
-
-        it('should accept input values', async () => {
-            component.placeholder = 'Custom placeholder';
-            component.readonly = true;
-            component.styleClass = 'custom-editor';
-            component.formats = ['bold', 'italic'];
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            expect(editorInstance.placeholder()).toBe('Custom placeholder');
-            expect(editorInstance.readonly()).toBe(true);
-            expect(editorInstance.styleClass()).toBe('custom-editor');
-            expect(editorInstance.formats()).toEqual(['bold', 'italic']);
-        });
-
-        it('should initialize with ngModel value', () => {
-            // Value might be null initially, component sets it asynchronously
-            expect(editorInstance.value).toBeDefined();
-        });
+    it('mounts the editable region and renders the bound value', () => {
+        expect(root()).toBeTruthy();
+        expect(content()).toBeTruthy();
+        expect(content().innerHTML).toContain('Hello world');
     });
 
-    describe('Public Methods', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
-
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
-
-        it('should write control value', () => {
-            const newValue = '<div>New content</div>';
-            editorInstance.writeControlValue(newValue);
-
-            expect(editorInstance.value).toBe(newValue);
-        });
-
-        it('should get quill instance', () => {
-            const quillInstance = editorInstance.getQuill();
-            // In test environment, quill might not be fully initialized
-            expect(editorInstance.getQuill).toBeDefined();
-        });
-
-        it('should handle readonly mode toggle', async () => {
-            if (editorInstance.quill) {
-                vi.spyOn(editorInstance.quill, 'disable').mockImplementation(() => {});
-                vi.spyOn(editorInstance.quill, 'enable').mockImplementation(() => {});
-
-                component.readonly = true;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                expect(editorInstance.quill.disable).toHaveBeenCalled();
-
-                component.readonly = false;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                expect(editorInstance.quill.enable).toHaveBeenCalled();
-            } else {
-                // If quill is not initialized, just test the property
-                component.readonly = true;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                expect(editorInstance.readonly()).toBe(true);
-
-                component.readonly = false;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                expect(editorInstance.readonly()).toBe(false);
-            }
-        });
+    it('exposes the data attributes the styling and testing contract promises', () => {
+        expect(root().getAttribute('data-scope')).toBe('editor');
+        expect(root().getAttribute('data-id')).toMatch(/^p-editor-/);
+        expect(root().getAttribute('data-mode')).toBe('classic');
+        expect(content().getAttribute('data-scope')).toBe('editor');
+        expect(fixture.nativeElement.querySelector('[data-part="toolbar"]')).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-part="body"]')).toBeTruthy();
     });
 
-    describe('Event Handling', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
-
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
-
-        it('should emit onInit event', () => {
-            vi.spyOn(component, 'onInit').mockImplementation(() => {});
-
-            editorInstance.onEditorInit.emit({
-                editor: editorInstance.quill
-            });
-
-            expect(component.onInit).toHaveBeenCalled();
-        });
-
-        it('should emit onTextChange event with correct parameters', () => {
-            vi.spyOn(component, 'onTextChange').mockImplementation(() => {});
-
-            const testEvent: EditorTextChangeEvent = {
-                htmlValue: '<div>New text</div>',
-                textValue: 'New text',
-                delta: { ops: [] },
-                source: 'user'
-            };
-
-            editorInstance.onTextChange.emit(testEvent);
-
-            expect(component.onTextChange).toHaveBeenCalledWith(testEvent);
-        });
-
-        it('should emit onSelectionChange event with correct parameters', () => {
-            vi.spyOn(component, 'onSelectionChange').mockImplementation(() => {});
-
-            const testEvent: EditorSelectionChangeEvent = {
-                range: { index: 0, length: 5 },
-                oldRange: null,
-                source: 'user'
-            };
-
-            editorInstance.onSelectionChange.emit(testEvent);
-
-            expect(component.onSelectionChange).toHaveBeenCalledWith(testEvent);
-        });
-
-        it('should emit onEditorChange event with correct parameters', () => {
-            vi.spyOn(component, 'onEditorChange').mockImplementation(() => {});
-
-            const testEvent: EditorChangeEvent = {
-                eventName: 'text-change',
-                args: [{}, {}, 'user']
-            };
-
-            editorInstance.onEditorChange.emit(testEvent);
-
-            expect(component.onEditorChange).toHaveBeenCalledWith(testEvent);
-        });
-
-        it('should emit onFocus event', () => {
-            vi.spyOn(component, 'onFocus').mockImplementation(() => {});
-
-            const testEvent: EditorFocusEvent = {
-                source: 'user'
-            };
-
-            editorInstance.onFocus.emit(testEvent);
-
-            expect(component.onFocus).toHaveBeenCalledWith(testEvent);
-        });
-
-        it('should emit onBlur event', () => {
-            vi.spyOn(component, 'onBlur').mockImplementation(() => {});
-
-            const testEvent: EditorBlurEvent = {
-                source: 'user'
-            };
-
-            editorInstance.onBlur.emit(testEvent);
-
-            expect(component.onBlur).toHaveBeenCalledWith(testEvent);
-        });
+    it('names the editing region and exposes it as a textbox', () => {
+        expect(content().getAttribute('role')).toBe('textbox');
+        expect(content().getAttribute('aria-multiline')).toBe('true');
+        expect(content().getAttribute('aria-label')).toBe('Comment');
     });
 
-    describe('Template Content Projection - #header approach', () => {
-        let fixture: ComponentFixture<TestCustomToolbarComponent>;
-        let component: TestCustomToolbarComponent;
+    it('hands the toolbar slot unwrapped commands and state', async () => {
+        const bold = fixture.debugElement.query(By.css('button.bold')).nativeElement as HTMLButtonElement;
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestCustomToolbarComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
+        expect(bold.getAttribute('aria-pressed')).toBe('false');
 
-        it('should render custom header template', () => {
-            const customToolbar = fixture.debugElement.query(By.css('.custom-toolbar'));
-            expect(customToolbar).toBeTruthy();
+        host.editor().getCommands().heading(2);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-            const boldButton = fixture.debugElement.query(By.css('.custom-bold'));
-            expect(boldButton).toBeTruthy();
-            expect(boldButton.nativeElement.getAttribute('aria-label')).toBe('Bold');
-        });
+        const heading = fixture.debugElement.query(By.css('button.h2')).nativeElement as HTMLButtonElement;
 
-        it('should render custom toolbar buttons', () => {
-            const italicButton = fixture.debugElement.query(By.css('.custom-italic'));
-            expect(italicButton).toBeTruthy();
-            expect(italicButton.nativeElement.getAttribute('aria-label')).toBe('Italic');
-        });
+        expect(heading.getAttribute('aria-pressed')).toBe('true');
     });
 
-    describe('Template Content Projection - pTemplate approach', () => {
-        let fixture: ComponentFixture<TestPTemplateComponent>;
-        let component: TestPTemplateComponent;
+    it('writes the edited document back through the two-way binding', async () => {
+        host.editor().getCommands().heading(3);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestPTemplateComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
-
-        it('should process pTemplate header correctly', async () => {
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            editorInstance.ngAfterContentInit();
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            // pTemplate processing might not work in test environment, just verify method exists
-            expect(editorInstance.ngAfterContentInit).toBeDefined();
-        });
-
-        it('should render pTemplate toolbar content', () => {
-            const ptemplateToolbar = fixture.debugElement.query(By.css('.ptemplate-toolbar'));
-            expect(ptemplateToolbar).toBeTruthy();
-
-            const underlineButton = fixture.debugElement.query(By.css('.ql-underline'));
-            expect(underlineButton).toBeTruthy();
-        });
+        expect(host.value()).toContain('<h3>Hello world</h3>');
     });
 
-    describe('CSS Classes and Styling', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
+    it('edits through the real keyboard: typing, Enter, a shortcut, Backspace and undo', async () => {
+        host.value.set('<p></p>');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
+        const editor = host.editor();
+        const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Meta' : 'Control';
 
-        it('should apply custom style classes', async () => {
-            component.styleClass = 'custom-editor-class';
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
+        content().focus();
+        await userEvent.keyboard('Hello');
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard(`{${mod}>}b{/${mod}}bold{${mod}>}b{/${mod}} text`);
 
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
+        expect(editor.getHTML()).toBe('<p>Hello</p><p><strong>bold</strong> text</p>');
 
-            expect(editorInstance.styleClass()).toBe('custom-editor-class');
-        });
+        await userEvent.keyboard('{Backspace}');
+        expect(editor.getHTML()).toBe('<p>Hello</p><p><strong>bold</strong> tex</p>');
 
-        it('should apply custom styles', async () => {
-            component.style = { border: '2px solid red', padding: '10px' };
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
+        await userEvent.keyboard(`{${mod}>}z{/${mod}}`);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            expect(editorInstance.style()).toEqual({ border: '2px solid red', padding: '10px' });
-
-            // Simulate ngStyle behavior in test environment
-            const contentElement = fixture.debugElement.query(By.css('.p-editor-content'));
-            const style = editorInstance.style();
-            if (contentElement && style) {
-                const element = contentElement.nativeElement;
-                Object.keys(style).forEach((key) => {
-                    element.style[key] = editorInstance.style()![key];
-                });
-
-                expect(element.style.border).toBe('2px solid red');
-                expect(element.style.padding).toBe('10px');
-            }
-        });
+        expect(editor.getHTML()).not.toBe('<p>Hello</p><p><strong>bold</strong> tex</p>');
     });
 
-    describe('Readonly Mode', () => {
-        let fixture: ComponentFixture<TestReadonlyComponent>;
-        let component: TestReadonlyComponent;
+    it('applies a value set from the outside without losing the editor', async () => {
+        host.value.set('<p>Replaced</p>');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestReadonlyComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
-
-        it('should initialize in readonly mode', () => {
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            expect(editorInstance.readonly()).toBe(true);
-        });
-
-        it('should disable editor when readonly is true', () => {
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            if (editorInstance.quill) {
-                expect(editorInstance.quill.isEnabled()).toBe(false);
-            } else {
-                // Test readonly property if quill is not available
-                expect(editorInstance.readonly()).toBe(true);
-            }
-        });
+        expect(content().innerHTML).toContain('Replaced');
+        expect(host.editor().getText()).toContain('Replaced');
     });
 
-    describe('Custom Configuration', () => {
-        let fixture: ComponentFixture<TestCustomConfigurationComponent>;
-        let component: TestCustomConfigurationComponent;
+    it('serializes on demand in every format', () => {
+        const editor = host.editor();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestCustomConfigurationComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
-
-        it('should accept custom modules configuration', () => {
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            expect(editorInstance.modules()).toEqual({
-                toolbar: [['bold', 'italic'], ['clean']]
-            });
-        });
-
-        it('should accept custom formats configuration', () => {
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            const editorInstance = editorEl.componentInstance as Editor;
-
-            expect(editorInstance.formats()).toEqual(['bold', 'italic', 'underline']);
-        });
+        expect(editor.getHTML()).toContain('<p>Hello world</p>');
+        expect(editor.getText()).toBe('Hello world');
+        expect(editor.getMarkdown()).toBe('Hello world');
+        expect(editor.getBlocks()).toEqual(['<p>Hello world</p>']);
+        expect((editor.getJSON() as { type: string }).type).toBe('doc');
     });
 
-    describe('Form Integration', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
+    it('blocks editing when disabled or read-only, and says so on the root', async () => {
+        host.readonly.set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
+        expect(root().hasAttribute('data-readonly')).toBe(true);
+        expect(host.editor().getView()?.editable).toBe(false);
 
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
+        host.readonly.set(false);
+        host.disabled.set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        it('should implement ControlValueAccessor interface', () => {
-            expect(editorInstance.writeValue).toBeDefined();
-            expect(editorInstance.registerOnChange).toBeDefined();
-            expect(editorInstance.registerOnTouched).toBeDefined();
-        });
-
-        it('should update model when content changes', () => {
-            const initialValue = component.text;
-            const newValue = '<div>Updated content</div>';
-
-            editorInstance.writeControlValue(newValue);
-
-            expect(editorInstance.value).toBe(newValue);
-        });
-
-        it('should handle null and undefined values', () => {
-            editorInstance.writeControlValue(null);
-            expect(editorInstance.value).toBe(null);
-
-            editorInstance.writeControlValue(undefined);
-            expect(editorInstance.value).toBeUndefined();
-        });
+        expect(root().hasAttribute('data-disabled')).toBe(true);
+        expect(host.editor().getView()?.editable).toBe(false);
     });
 
-    describe('Accessibility', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
+    it('renders a hidden input for a native form submit when a name is set', async () => {
+        host.name.set('body');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-        });
+        const hidden = fixture.nativeElement.querySelector('input[type="hidden"]') as HTMLInputElement;
 
-        it('should have proper ARIA attributes', () => {
-            const editorContent = fixture.debugElement.query(By.css('.p-editor-content'));
-
-            if (editorContent && editorContent.nativeElement.getAttribute('role')) {
-                expect(editorContent.nativeElement.getAttribute('role')).toBeTruthy();
-            } else {
-                // Editor content might not be rendered yet in test environment
-                const editorRoot = fixture.debugElement.query(By.css('p-editor'));
-                expect(editorRoot).toBeTruthy();
-            }
-        });
-
-        it('should support keyboard navigation', async () => {
-            // Quill is loaded on demand: its editable area appears once it has.
-            await vi.waitFor(() => expect(fixture.nativeElement.querySelector('.ql-editor')).toBeTruthy());
-
-            // Quill's editable area is a contenteditable, which the keyboard reaches.
-            expect(fixture.nativeElement.querySelector('.ql-editor').getAttribute('contenteditable')).toBe('true');
-        });
-
-        it('should have accessible toolbar buttons', () => {
-            const toolbarButtons = fixture.debugElement.queryAll(By.css('[aria-label]'));
-
-            toolbarButtons.forEach((button) => {
-                expect(button.nativeElement.getAttribute('aria-label')).toBeTruthy();
-            });
-        });
+        expect(hidden).toBeTruthy();
+        expect(hidden.getAttribute('name')).toBe('body');
+        expect(hidden.value).toContain('Hello world');
     });
 
-    describe('Memory Management and Cleanup', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
+    it('switches the value to an array of blocks in block mode', async () => {
+        host.value.set(['<h2>One</h2>', '<p>Two</p>']);
+        host.mode.set('block');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
-
-        it('should cleanup event listeners on destroy', async () => {
-            await vi.waitFor(() => expect(editorInstance.quill?.root).toBeTruthy());
-
-            if (editorInstance.quill && editorInstance.quill.root) {
-                const mockElement = {
-                    removeEventListener: vi.fn()
-                };
-
-                // Mock the quill root element
-                editorInstance.quill.root = mockElement;
-
-                // Test that ngOnDestroy doesn't throw errors
-                expect(() => {
-                    editorInstance.ngOnDestroy();
-                }).not.toThrow();
-
-                // Verify destroy was called properly
-                expect(mockElement.removeEventListener).toHaveBeenCalled();
-            }
-        });
-
-        it('should handle destroy when quill is not initialized', () => {
-            editorInstance.quill = null as any;
-
-            expect(() => {
-                editorInstance.ngOnDestroy();
-            }).not.toThrow();
-        });
+        expect(root().getAttribute('data-mode')).toBe('block');
+        expect(host.editor().getBlocks()).toEqual(['<h2>One</h2>', '<p>Two</p>']);
+        expect(host.editor().getBlockType(0)).toBe('heading:2');
+        expect(host.editor().getBlockType(1)).toBe('text');
     });
 
-    describe('Edge Cases', () => {
-        let fixture: ComponentFixture<TestBasicEditorComponent>;
-        let component: TestBasicEditorComponent;
-        let editorInstance: Editor;
+    it('reorders and adds blocks in block mode', async () => {
+        host.value.set(['<p>One</p>', '<p>Two</p>']);
+        host.mode.set('block');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        beforeEach(async () => {
-            fixture = TestBed.createComponent(TestBasicEditorComponent);
-            component = fixture.componentInstance;
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
+        host.editor().moveBlock(0, 2);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-            const editorEl = fixture.debugElement.query(By.css('p-editor'));
-            editorInstance = editorEl.componentInstance as Editor;
-        });
+        expect(host.editor().getBlocks()).toEqual(['<p>Two</p>', '<p>One</p>']);
 
-        it('should handle empty content', () => {
-            editorInstance.writeControlValue('');
-            expect(editorInstance.value).toBe('' as any);
-        });
+        host.editor().addBlockAfter(1);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        it('should handle HTML content with special characters', () => {
-            const htmlContent = '<div>Test &amp; content with "quotes" and \'apostrophes\'</div>';
-            editorInstance.writeControlValue(htmlContent);
-            expect(editorInstance.value).toBe(htmlContent);
-        });
-
-        it('should handle rapid property changes', async () => {
-            component.placeholder = 'First placeholder';
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            component.placeholder = 'Second placeholder';
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            component.placeholder = 'Third placeholder';
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            expect(editorInstance.placeholder()).toBe('Third placeholder');
-        });
-
-        it('should handle invalid configuration gracefully', async () => {
-            component.formats = [];
-            component.modules = {};
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            expect(async () => {
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-            }).not.toThrow();
-        });
-
-        it('should handle bounds and scrollingContainer settings', async () => {
-            component.bounds = 'body';
-            component.scrollingContainer = '#container';
-            fixture.changeDetectorRef.markForCheck();
-            await fixture.whenStable();
-
-            expect(editorInstance.bounds()).toBe('body');
-            expect(editorInstance.scrollingContainer()).toBe('#container');
-        });
+        expect(host.editor().getBlocks()).toHaveLength(3);
     });
 
-    describe('PassThrough (PT) Tests', () => {
-        describe('Case 1: Simple string classes', () => {
-            @Component({
-                changeDetection: ChangeDetectionStrategy.Eager,
-                standalone: true,
-                imports: [Editor, FormsModule],
-                template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-            })
-            class TestPTCase1Component {
-                text: string = '<div>Test</div>';
-                pt = {
-                    root: 'ROOT_CLASS',
-                    toolbar: 'TOOLBAR_CLASS',
-                    formats: 'FORMATS_CLASS',
-                    bold: 'BOLD_CLASS',
-                    content: 'CONTENT_CLASS'
-                };
-            }
+    it('reorders a block through the drag events the hover bar raises', async () => {
+        host.value.set(['<p>One</p>', '<p>Two</p>', '<p>Three</p>']);
+        host.mode.set('block');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-            it('should apply simple string classes to PT sections', async () => {
-                TestBed.configureTestingModule({
-                    imports: [TestPTCase1Component],
-                    providers: [provideZonelessChangeDetection()]
-                });
+        const editor = host.editor();
+        const dataTransfer = new DataTransfer();
+        const target = content().querySelector('[data-block-index="0"]') as HTMLElement;
+        const rect = target.getBoundingClientRect();
 
-                const fixture = TestBed.createComponent(TestPTCase1Component);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
+        editor.onBlockDragStart(1, new DragEvent('dragstart', { dataTransfer }));
+        target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: rect.left + 4, clientY: rect.top + 2 }));
+        target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer, clientX: rect.left + 4, clientY: rect.top + 2 }));
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                const toolbar = fixture.debugElement.query(By.css('.p-editor-toolbar'));
-                const formats = fixture.debugElement.query(By.css('.ql-formats'));
-                const boldButton = fixture.debugElement.query(By.css('.ql-bold'));
-                const content = fixture.debugElement.query(By.css('.p-editor-content'));
+        expect(editor.getBlocks()).toEqual(['<p>Two</p>', '<p>One</p>', '<p>Three</p>']);
+    });
 
-                expect(editorRoot.classList.contains('ROOT_CLASS')).toBe(true);
-                if (toolbar) expect(toolbar.nativeElement.classList.contains('TOOLBAR_CLASS')).toBe(true);
-                if (formats) expect(formats.nativeElement.classList.contains('FORMATS_CLASS')).toBe(true);
-                if (boldButton) expect(boldButton.nativeElement.classList.contains('BOLD_CLASS')).toBe(true);
-                if (content) expect(content.nativeElement.classList.contains('CONTENT_CLASS')).toBe(true);
-            });
-        });
+    it('leaves the blocks alone when the drag is cancelled instead of dropped', async () => {
+        host.value.set(['<p>One</p>', '<p>Two</p>', '<p>Three</p>']);
+        host.mode.set('block');
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        describe('Case 2: Objects with class, style, and attributes', () => {
-            @Component({
-                changeDetection: ChangeDetectionStrategy.Eager,
-                standalone: true,
-                imports: [Editor, FormsModule],
-                template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-            })
-            class TestPTCase2Component {
-                text: string = '<div>Test</div>';
-                pt = {
-                    root: {
-                        class: 'ROOT_OBJECT_CLASS',
-                        style: { 'background-color': 'red' },
-                        'data-p-test': true,
-                        'aria-label': 'TEST_ARIA_LABEL'
-                    },
-                    toolbar: {
-                        class: 'TOOLBAR_OBJECT_CLASS',
-                        style: { padding: '10px' }
-                    },
-                    bold: {
-                        class: 'BOLD_OBJECT_CLASS',
-                        'aria-label': 'BOLD_ARIA_LABEL'
-                    },
-                    content: {
-                        class: 'CONTENT_OBJECT_CLASS',
-                        style: { border: '1px solid blue' }
-                    }
-                };
-            }
+        const editor = host.editor();
+        const dataTransfer = new DataTransfer();
+        const target = content().querySelector('[data-block-index="0"]') as HTMLElement;
+        const rect = target.getBoundingClientRect();
 
-            it('should apply object-based PT with class, style, and attributes', async () => {
-                TestBed.configureTestingModule({
-                    imports: [TestPTCase2Component],
-                    providers: [provideZonelessChangeDetection()]
-                });
+        editor.onBlockDragStart(1, new DragEvent('dragstart', { dataTransfer }));
+        target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: rect.left + 4, clientY: rect.top + 2 }));
+        // Escape, or a release outside the window: `dragend` arrives without a `drop`.
+        editor.onBlockDragEnd();
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-                const fixture = TestBed.createComponent(TestPTCase2Component);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
+        expect(editor.getBlocks()).toEqual(['<p>One</p>', '<p>Two</p>', '<p>Three</p>']);
+    });
 
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                const toolbar = fixture.debugElement.query(By.css('.p-editor-toolbar'));
-                const boldButton = fixture.debugElement.query(By.css('.ql-bold'));
-                const content = fixture.debugElement.query(By.css('.p-editor-content'));
+    it('turns an upload placeholder into the uploaded content', async () => {
+        const editor = host.editor();
 
-                expect(editorRoot.classList.contains('ROOT_OBJECT_CLASS')).toBe(true);
-                expect(editorRoot.style.backgroundColor).toBe('red');
-                expect(editorRoot.getAttribute('data-p-test')).toBe('true');
-                expect(editorRoot.getAttribute('aria-label')).toBe('TEST_ARIA_LABEL');
+        editor.startDocumentUploads([new File(['%PDF'], 'report.pdf', { type: 'application/pdf' })]);
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-                if (toolbar) {
-                    expect(toolbar.nativeElement.classList.contains('TOOLBAR_OBJECT_CLASS')).toBe(true);
-                    expect(toolbar.nativeElement.style.padding).toBe('10px');
-                }
+        // The placeholder holds the spot while the transport runs.
+        expect(editor.getHTML()).toContain('data-p-document-upload-placeholder');
 
-                if (boldButton) {
-                    expect(boldButton.nativeElement.classList.contains('BOLD_OBJECT_CLASS')).toBe(true);
-                    expect(boldButton.nativeElement.getAttribute('aria-label')).toBe('BOLD_ARIA_LABEL');
-                }
+        host.finishUpload('https://example.com/report.pdf');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-                if (content) {
-                    expect(content.nativeElement.classList.contains('CONTENT_OBJECT_CLASS')).toBe(true);
-                    expect(content.nativeElement.style.border).toBe('1px solid blue');
-                }
-            });
-        });
+        const html = editor.getHTML();
 
-        describe('Case 3: Mixed object and string values', () => {
-            @Component({
-                changeDetection: ChangeDetectionStrategy.Eager,
-                standalone: true,
-                imports: [Editor, FormsModule],
-                template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-            })
-            class TestPTCase3Component {
-                text: string = '<div>Test</div>';
-                pt = {
-                    root: {
-                        class: 'ROOT_MIXED_CLASS'
-                    },
-                    toolbar: 'TOOLBAR_STRING_CLASS',
-                    bold: {
-                        class: 'BOLD_MIXED_CLASS',
-                        style: { color: 'green' }
-                    },
-                    italic: 'ITALIC_STRING_CLASS',
-                    content: 'CONTENT_STRING_CLASS'
-                };
-            }
+        expect(html).not.toContain('placeholder');
+        expect(html).toContain('<a href="https://example.com/report.pdf"');
+        expect(html).toContain('report.pdf</a>');
+    });
 
-            it('should apply mixed object and string PT values', async () => {
-                TestBed.configureTestingModule({
-                    imports: [TestPTCase3Component],
-                    providers: [provideZonelessChangeDetection()]
-                });
+    it('drives the document from a form control, and disables with it', async () => {
+        const formFixture = TestBed.createComponent(FormHost);
 
-                const fixture = TestBed.createComponent(TestPTCase3Component);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
+        formFixture.detectChanges();
+        await formFixture.whenStable();
 
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                const toolbar = fixture.debugElement.query(By.css('.p-editor-toolbar'));
-                const boldButton = fixture.debugElement.query(By.css('.ql-bold'));
-                const italicButton = fixture.debugElement.query(By.css('.ql-italic'));
-                const content = fixture.debugElement.query(By.css('.p-editor-content'));
+        const editor = formFixture.debugElement.query(By.directive(EditorRoot)).componentInstance as EditorRoot;
 
-                expect(editorRoot.classList.contains('ROOT_MIXED_CLASS')).toBe(true);
+        expect(editor.getText()).toBe('From the form');
 
-                if (toolbar) expect(toolbar.nativeElement.classList.contains('TOOLBAR_STRING_CLASS')).toBe(true);
+        formFixture.componentInstance.body.setValue('<p>Reset</p>');
+        formFixture.detectChanges();
+        await formFixture.whenStable();
 
-                if (boldButton) {
-                    expect(boldButton.nativeElement.classList.contains('BOLD_MIXED_CLASS')).toBe(true);
-                    expect(boldButton.nativeElement.style.color).toBe('green');
-                }
+        expect(editor.getText()).toBe('Reset');
 
-                if (italicButton) expect(italicButton.nativeElement.classList.contains('ITALIC_STRING_CLASS')).toBe(true);
-                if (content) expect(content.nativeElement.classList.contains('CONTENT_STRING_CLASS')).toBe(true);
-            });
-        });
+        formFixture.componentInstance.body.disable();
+        formFixture.detectChanges();
+        await formFixture.whenStable();
 
-        describe('Case 4: Use variables from instance', () => {
-            @Component({
-                changeDetection: ChangeDetectionStrategy.Eager,
-                standalone: true,
-                imports: [Editor, FormsModule],
-                template: `<p-editor [(ngModel)]="text" [readonly]="isReadonly" [placeholder]="placeholder" [pt]="pt"></p-editor>`
-            })
-            class TestPTCase4Component {
-                text: string = '<div>Test</div>';
-                isReadonly = true;
-                placeholder = 'Test placeholder';
-                pt = {
-                    root: ({ instance }: any) => {
-                        return {
-                            class: instance?.readonly() ? 'READONLY_CLASS' : 'NOT_READONLY_CLASS'
-                        };
-                    },
-                    toolbar: ({ instance }: any) => {
-                        return {
-                            style: {
-                                'background-color': instance?.readonly() ? 'yellow' : 'red'
-                            } as any
-                        };
-                    },
-                    content: ({ instance }: any) => {
-                        return {
-                            'data-placeholder': instance?.placeholder()
-                        };
-                    }
-                };
-            }
-
-            it('should use instance variables in PT functions', async () => {
-                TestBed.configureTestingModule({
-                    imports: [TestPTCase4Component],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestPTCase4Component);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                const toolbar = fixture.debugElement.query(By.css('.p-editor-toolbar'));
-                const content = fixture.debugElement.query(By.css('.p-editor-content'));
-
-                // Check if class is applied based on readonly state
-                expect(editorRoot.classList.contains('READONLY_CLASS') || editorRoot.classList.contains('NOT_READONLY_CLASS')).toBe(true);
-
-                if (toolbar) {
-                    expect(toolbar.nativeElement.style.backgroundColor).toBeTruthy();
-                }
-
-                if (content) {
-                    expect(content.nativeElement.getAttribute('data-placeholder')).toBe('Test placeholder');
-                }
-
-                // Change readonly state
-                fixture.componentInstance.isReadonly = false;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                // Verify class changed
-                const editorRootAfter = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                expect(editorRootAfter.classList.contains('READONLY_CLASS') || editorRootAfter.classList.contains('NOT_READONLY_CLASS')).toBe(true);
-            });
-        });
-
-        describe('Case 5: Event binding', () => {
-            @Component({
-                changeDetection: ChangeDetectionStrategy.Eager,
-                standalone: true,
-                imports: [Editor, FormsModule],
-                template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-            })
-            class TestPTCase5Component {
-                text: string = '<div>Test</div>';
-                clickedElement: string = '';
-                pt = {
-                    bold: ({ instance }: any) => {
-                        return {
-                            onclick: (event: Event) => {
-                                this.clickedElement = 'bold';
-                            }
-                        };
-                    },
-                    italic: ({ instance }: any) => {
-                        return {
-                            onclick: (event: Event) => {
-                                this.clickedElement = 'italic';
-                            }
-                        };
-                    }
-                };
-            }
-
-            it('should bind click events via PT', async () => {
-                TestBed.configureTestingModule({
-                    imports: [TestPTCase5Component],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestPTCase5Component);
-                const component = fixture.componentInstance;
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const boldButton = fixture.debugElement.query(By.css('.ql-bold'));
-                const italicButton = fixture.debugElement.query(By.css('.ql-italic'));
-
-                if (boldButton) {
-                    boldButton.nativeElement.click();
-                    fixture.changeDetectorRef.markForCheck();
-                    await fixture.whenStable();
-                    expect(component.clickedElement).toBe('bold');
-                }
-
-                if (italicButton) {
-                    italicButton.nativeElement.click();
-                    fixture.changeDetectorRef.markForCheck();
-                    await fixture.whenStable();
-                    expect(component.clickedElement).toBe('italic');
-                }
-            });
-        });
-
-        describe('Case 6: Inline PT test', () => {
-            it('should apply inline string PT', async () => {
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text" [pt]="{ root: 'INLINE_ROOT_CLASS' }"></p-editor>`
-                })
-                class TestInlineComponent {
-                    text: string = '<div>Test</div>';
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestInlineComponent],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestInlineComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                expect(editorRoot.classList.contains('INLINE_ROOT_CLASS')).toBe(true);
-            });
-
-            it('should apply inline object PT', async () => {
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text" [pt]="{ root: { class: 'INLINE_OBJECT_CLASS', style: { border: '2px solid red' } } }"></p-editor>`
-                })
-                class TestInlineObjectComponent {
-                    text: string = '<div>Test</div>';
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestInlineObjectComponent],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestInlineObjectComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                expect(editorRoot.classList.contains('INLINE_OBJECT_CLASS')).toBe(true);
-                expect(editorRoot.style.border).toBe('2px solid red');
-            });
-        });
-
-        describe('Case 7: Global PT from OptimusConfig', () => {
-            it('should apply global PT configuration', async () => {
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text1"></p-editor><p-editor [(ngModel)]="text2"></p-editor>`
-                })
-                class TestGlobalPTComponent {
-                    text1: string = '<div>Test 1</div>';
-                    text2: string = '<div>Test 2</div>';
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestGlobalPTComponent],
-                    providers: [
-                        provideZonelessChangeDetection(),
-                        provideOptimus({
-                            pt: {
-                                editor: {
-                                    root: { 'aria-label': 'TEST_GLOBAL_ARIA_LABEL' },
-                                    toolbar: 'GLOBAL_TOOLBAR_CLASS',
-                                    content: {
-                                        class: 'GLOBAL_CONTENT_CLASS',
-                                        style: { minHeight: '200px' } as any
-                                    }
-                                }
-                            }
-                        })
-                    ]
-                });
-
-                const fixture = TestBed.createComponent(TestGlobalPTComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const editors = fixture.debugElement.queryAll(By.css('p-editor'));
-                expect(editors.length).toBe(2);
-
-                editors.forEach((editor) => {
-                    const editorRoot = editor.nativeElement;
-                    const toolbar = editor.query(By.css('.p-editor-toolbar'));
-                    const content = editor.query(By.css('.p-editor-content'));
-
-                    expect(editorRoot.getAttribute('aria-label')).toBe('TEST_GLOBAL_ARIA_LABEL');
-
-                    if (toolbar) {
-                        expect(toolbar.nativeElement.classList.contains('GLOBAL_TOOLBAR_CLASS')).toBe(true);
-                    }
-
-                    if (content) {
-                        expect(content.nativeElement.classList.contains('GLOBAL_CONTENT_CLASS')).toBe(true);
-                        expect(content.nativeElement.style.minHeight).toBe('200px');
-                    }
-                });
-            });
-
-            it('should apply global CSS from OptimusConfig', async () => {
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text"></p-editor>`
-                })
-                class TestGlobalCSSComponent {
-                    text: string = '<div>Test</div>';
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestGlobalCSSComponent],
-                    providers: [
-                        provideZonelessChangeDetection(),
-                        provideOptimus({
-                            pt: {
-                                editor: {
-                                    root: 'GLOBAL_CSS_CLASS'
-                                },
-                                global: {
-                                    css: `
-                                        .p-editor-toolbar {
-                                            border: 1px solid red !important;
-                                        }
-                                    `
-                                }
-                            }
-                        })
-                    ]
-                });
-
-                const fixture = TestBed.createComponent(TestGlobalCSSComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                expect(editorRoot.classList.contains('GLOBAL_CSS_CLASS')).toBe(true);
-
-                // Check if global CSS style tag was injected
-                const styleTag = document.head.querySelector('style[data-optimus-global-css]');
-                if (styleTag) {
-                    expect(styleTag.textContent).toContain('.p-editor-toolbar');
-                    expect(styleTag.textContent).toContain('border: 1px solid red !important');
-                }
-            });
-        });
-
-        describe('Case 8: PT Hooks', () => {
-            it('should call PT hooks during lifecycle', async () => {
-                const hookCalls: string[] = [];
-
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-                })
-                class TestHooksComponent {
-                    text: string = '<div>Test</div>';
-                    pt = {
-                        root: 'MY-EDITOR',
-                        hooks: {
-                            onAfterViewInit: () => {
-                                hookCalls.push('onAfterViewInit');
-                            },
-                            onDestroy: () => {
-                                hookCalls.push('onDestroy');
-                            }
-                        }
-                    };
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestHooksComponent],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestHooksComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                // AfterViewInit should be called
-                expect(hookCalls).toContain('onAfterViewInit');
-
-                const editorRoot = fixture.debugElement.query(By.css('p-editor')).nativeElement;
-                expect(editorRoot.classList.contains('MY-EDITOR')).toBe(true);
-
-                // Destroy the component
-                fixture.destroy();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-
-                // OnDestroy hook should be called
-                expect(hookCalls).toContain('onDestroy');
-            });
-
-            it('should handle multiple hooks on different PT sections', async () => {
-                const hookEvents: { section: string; hook: string }[] = [];
-
-                @Component({
-                    changeDetection: ChangeDetectionStrategy.Eager,
-                    standalone: true,
-                    imports: [Editor, FormsModule],
-                    template: `<p-editor [(ngModel)]="text" [pt]="pt"></p-editor>`
-                })
-                class TestMultipleHooksComponent {
-                    text: string = '<div>Test</div>';
-                    pt = {
-                        root: {
-                            class: 'ROOT_WITH_HOOKS'
-                        },
-                        toolbar: {
-                            class: 'TOOLBAR_WITH_HOOKS'
-                        },
-                        hooks: {
-                            onAfterViewInit: () => {
-                                hookEvents.push({ section: 'root', hook: 'onAfterViewInit' });
-                            },
-                            onAfterContentInit: () => {
-                                hookEvents.push({ section: 'root', hook: 'onAfterContentInit' });
-                            }
-                        }
-                    };
-                }
-
-                TestBed.configureTestingModule({
-                    imports: [TestMultipleHooksComponent],
-                    providers: [provideZonelessChangeDetection()]
-                });
-
-                const fixture = TestBed.createComponent(TestMultipleHooksComponent);
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-                await new Promise((resolve) => setTimeout(resolve, 100));
-                fixture.changeDetectorRef.markForCheck();
-                await fixture.whenStable();
-
-                expect(hookEvents.length).toBeGreaterThan(0);
-                expect(hookEvents.some((e) => e.hook === 'onAfterViewInit')).toBe(true);
-            });
-        });
+        expect(editor.getView()?.editable).toBe(false);
     });
 });

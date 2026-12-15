@@ -1,4 +1,3 @@
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ChangeDetectionStrategy, Component, ElementRef, NgZone, provideZonelessChangeDetection, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -353,6 +352,110 @@ describe('TieredMenu', () => {
             await fixture.whenStable();
 
             expect(mouseEnterSpy).toHaveBeenCalled();
+        });
+
+        describe('Pointer type', () => {
+            const rootItems = () => fixture.nativeElement.querySelectorAll('li[role="menuitem"] > .p-tieredmenu-item-content') as NodeListOf<HTMLElement>;
+
+            const enter = (element: HTMLElement, pointerType: string) => {
+                element.dispatchEvent(new PointerEvent('pointerenter', { pointerType }));
+                element.dispatchEvent(new MouseEvent('mouseenter'));
+            };
+
+            // A tap fires the compatibility mouse events right before the click.
+            const tap = async (element: HTMLElement) => {
+                enter(element, 'touch');
+                element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                await fixture.whenStable();
+            };
+
+            const activeLabels = () => tieredMenu.activeItemPath().map((p: any) => p.item.label);
+
+            const setTouchDevice = (touch: boolean) => Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => (touch ? 1 : 0) });
+
+            beforeEach(() => {
+                // Hover is ignored below the breakpoint, where the submenus open inline.
+                tieredMenu.queryMatches.set(false);
+                setTouchDevice(true);
+            });
+
+            afterEach(() => {
+                delete (navigator as any).maxTouchPoints;
+            });
+
+            it('should open a submenu on the first tap', async () => {
+                await tap(rootItems()[1]);
+
+                expect(activeLabels()).toEqual(['Edit']);
+            });
+
+            it('should close an open submenu on the next tap', async () => {
+                await tap(rootItems()[1]);
+                await tap(rootItems()[1]);
+
+                expect(activeLabels()).toEqual([]);
+            });
+
+            it('should open another submenu on the first tap while one is open', async () => {
+                await tap(rootItems()[1]);
+                await tap(rootItems()[0]);
+
+                expect(activeLabels()).toEqual(['File']);
+            });
+
+            it('should not open a submenu when the mouse enters an untouched menu', async () => {
+                setTouchDevice(false);
+                enter(rootItems()[1], 'mouse');
+                await fixture.whenStable();
+
+                expect(activeLabels()).toEqual([]);
+            });
+
+            it('should open a submenu on mouse hover once the menu has been activated', async () => {
+                setTouchDevice(false);
+                rootItems()[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                await fixture.whenStable();
+
+                enter(rootItems()[0], 'mouse');
+                await fixture.whenStable();
+
+                expect(activeLabels()).toEqual(['File']);
+            });
+
+            it('should open a submenu on pen hover once the menu has been activated', async () => {
+                await tap(rootItems()[1]);
+
+                enter(rootItems()[0], 'pen');
+                await fixture.whenStable();
+
+                expect(activeLabels()).toEqual(['File']);
+            });
+
+            it('should use the pointer type of a nested item, not the one last seen by its parent list', async () => {
+                component.model = [{ label: 'File', items: [{ label: 'New', items: [{ label: 'Bookmark' }, { label: 'Video' }] }, { label: 'Open' }] }, { label: 'Edit' }];
+                fixture.changeDetectorRef.markForCheck();
+                await fixture.whenStable();
+
+                await tap(rootItems()[0]);
+                fixture.detectChanges();
+                await fixture.whenStable();
+
+                const nestedItem = fixture.nativeElement.querySelector('.p-tieredmenu-submenu li[role="menuitem"] > .p-tieredmenu-item-content') as HTMLElement;
+
+                enter(nestedItem, 'mouse');
+                await fixture.whenStable();
+
+                expect(activeLabels()).toEqual(['File', 'New']);
+            });
+
+            it('should keep hover working for a mouse on a device that also supports touch', async () => {
+                await tap(rootItems()[1]);
+
+                enter(rootItems()[0], 'mouse');
+                await fixture.whenStable();
+
+                expect(activeLabels()).toEqual(['File']);
+            });
         });
     });
 
@@ -1542,7 +1645,7 @@ describe('TieredMenu submenus repaint items mutated in place (OnPush + ngDoCheck
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection(), provideNoopAnimations()] });
+        TestBed.configureTestingModule({ imports: [MutationHostComponent], providers: [provideZonelessChangeDetection()] });
         fixture = TestBed.createComponent(MutationHostComponent);
         await fixture.whenStable();
         top = fixture.debugElement.query(By.directive(TieredMenu)).componentInstance;
