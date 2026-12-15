@@ -1,0 +1,97 @@
+<dialog #dialog class="p-imageviewer-dialog" data-part="dialog" [attr.aria-label]="ariaLabel()" [pBind]="ptm('dialog')" (cancel)="onCancel($event)" (keydown)="onKeydown($event)">
+    @if (visible()) {
+    <div class="p-imageviewer-toolbar" role="toolbar" data-part="toolbar" [attr.aria-label]="text().toolbar" [pBind]="ptm('toolbar')">
+        <span class="p-imageviewer-counter">@if (count() > 1) { {{ counter() }} }</span>
+        <div class="p-imageviewer-tools">
+            @for (tool of tools(); track tool.id) {
+            <button type="button" class="p-imageviewer-button" [attr.data-action]="tool.id" [disabled]="tool.disabled" [title]="text()[tool.id]" [attr.aria-label]="text()[tool.id]" (click)="tool.run()">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons[tool.id]" /></svg>
+            </button>
+            } @if (current(); as item) {
+            <a class="p-imageviewer-button" data-action="download" rel="noopener" target="_blank" [attr.href]="item.src" [attr.download]="item.fileName ?? ''" [title]="text().download" [attr.aria-label]="text().download">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.download" /></svg>
+            </a>
+            }
+            <button type="button" class="p-imageviewer-button" data-action="close" [title]="text().close" [attr.aria-label]="text().close" (click)="close()">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.close" /></svg>
+            </button>
+        </div>
+    </div>
+    <div
+        #stage
+        class="p-imageviewer-stage"
+        data-part="stage"
+        [class.is-dragging]="dragging()"
+        [pBind]="ptm('stage')"
+        (wheel)="onWheel($event)"
+        (dblclick)="onDoubleClick($event)"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+    >
+        @if (current(); as item) {
+        <img
+            #image
+            class="p-imageviewer-image"
+            data-part="image"
+            draggable="false"
+            [class.is-loaded]="loaded()"
+            [attr.src]="item.src"
+            [attr.alt]="item.alt ?? item.caption ?? ''"
+            [style.transform]="transform()"
+            [pBind]="ptm('image')"
+            (load)="onLoad()"
+            (error)="onError()"
+        />
+        } @if (!loaded() && !failed()) {
+        <div class="p-imageviewer-state" aria-hidden="true"><span class="p-imageviewer-spinner"></span></div>
+        } @if (failed()) {
+        <div class="p-imageviewer-state" role="alert">{{ text().loadError }}</div>
+        } @if (count() > 1) {
+        <button
+            type="button"
+            class="p-imageviewer-button p-imageviewer-nav p-imageviewer-nav-previous"
+            data-action="previous"
+            [disabled]="!canPrevious()"
+            [title]="text().previous"
+            [attr.aria-label]="text().previous"
+            (click)="previous()"
+            (pointerdown)="$event.stopPropagation()"
+        >
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.previous" /></svg>
+        </button>
+        <button
+            type="button"
+            class="p-imageviewer-button p-imageviewer-nav p-imageviewer-nav-next"
+            data-action="next"
+            [disabled]="!canNext()"
+            [title]="text().next"
+            [attr.aria-label]="text().next"
+            (click)="next()"
+            (pointerdown)="$event.stopPropagation()"
+        >
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.next" /></svg>
+        </button>
+        }
+    </div>
+    @if (current()?.caption || (showThumbnails() && count() > 1)) {
+    <div class="p-imageviewer-footer">
+        @if (current()?.caption; as caption) {
+        <p class="p-imageviewer-caption" data-part="caption" [pBind]="ptm('caption')">{{ caption }}</p>
+        } @if (showThumbnails() && count() > 1) {
+        <ul class="p-imageviewer-thumbnails" data-part="thumbnails" [attr.aria-label]="text().thumbnails" [pBind]="ptm('thumbnails')">
+            @for (item of images(); track $index) {
+            <li>
+                <button type="button" class="p-imageviewer-thumbnail" [attr.aria-current]="$index === position() ? 'true' : null" [attr.aria-label]="item.alt ?? item.caption ?? ($index + 1)" (click)="go($index)">
+                    <img [attr.src]="item.thumbnail ?? item.src" alt="" loading="lazy" draggable="false" />
+                </button>
+            </li>
+            }
+        </ul>
+        }
+    </div>
+    }
+    <div class="p-imageviewer-sr" aria-live="polite">{{ counter() }}</div>
+    }
+</dialog>

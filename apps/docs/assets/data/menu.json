@@ -1190,6 +1190,11 @@
                             "routerLink": "/imagecompare"
                         },
                         {
+                            "name": "ImageViewer",
+                            "routerLink": "/imageviewer",
+                            "badge": "New"
+                        },
+                        {
                             "name": "Map",
                             "routerLink": "/map",
                             "badge": "New"
