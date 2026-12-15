@@ -17,7 +17,7 @@ import { AppDocCopyMarkdown } from './app.doccopymarkdown';
                     <p class="col-span-2">{{ description }}</p>
                 </div>
             </div>
-            <app-docsection [docs]="docs" />
+            <app-docsection [docs]="docs" [lazy]="lazy" />
         </div>
         <app-docsection-nav [docs]="docs" />`,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,4 +36,6 @@ export class AppDocFeaturesSection {
     @Input() componentName: string = '';
 
     @Input() docType: 'component' | 'page' = 'component';
+
+    @Input() lazy = false;
 }

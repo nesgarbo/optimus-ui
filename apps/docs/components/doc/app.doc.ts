@@ -54,6 +54,7 @@ import { AppDocIssuesSection } from './app.docissuessection';
                     [docs]="docs()"
                     [componentName]="isComponentDoc() ? _componentName() : ''"
                     [docType]="docType()"
+                    [lazy]="lazySections()"
                     [ngStyle]="{ display: docService.activeTab() === 0 ? 'flex' : 'none' }"
                 />
             }
@@ -99,6 +100,8 @@ export class AppDoc implements OnInit, OnChanges {
     componentName = input<string>('');
 
     docType = input<'component' | 'page'>('component');
+
+    lazySections = input<boolean>(false);
 
     _componentName = computed(() => {
         return this.componentName() || this.themeDocs() || this.header();
