@@ -216,6 +216,11 @@
                             "routerLink": "/editor"
                         },
                         {
+                            "name": "JsonEditor",
+                            "routerLink": "/jsoneditor",
+                            "badge": "New"
+                        },
+                        {
                             "name": "PdfEditor",
                             "routerLink": "/pdfeditor",
                             "badge": "New"

@@ -1,0 +1,108 @@
+<div class="p-jsoneditor-frame" pFocusTrap [pFocusTrapDisabled]="!fullscreen()">
+    @if (options().mainMenuBar !== false) {
+    <div class="p-jsoneditor-toolbar" data-part="toolbar" [pBind]="ptm('toolbar')">
+        <div class="p-jsoneditor-modes" role="group" [attr.aria-label]="ariaLabel()">
+            @for (item of available(); track item) {
+            <button type="button" pButton text size="small" severity="secondary" [disabled]="$disabled() || (!draft().root && item!=='code' && item!=='text')" [attr.aria-pressed]="activeMode()===item" (click)="setMode(item)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons[item]" /></svg>
+                {{ labels()[item] }}
+            </button>
+            }
+        </div>
+        <div class="p-jsoneditor-actions">
+            @for (item of actions(); track item.id) {
+            <button type="button" pButton text severity="secondary" size="small" [attr.data-action]="item.id" [disabled]="$disabled() || item.disabled" [title]="labels()[item.id]" [attr.aria-label]="labels()[item.id]" (click)="item.run()">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons[item.id]" /></svg>
+            </button>
+            }
+        </div>
+        <input #file hidden type="file" accept=".json,application/json" (change)="load(file)" />
+    </div>
+    }
+    <div class="p-jsoneditor-body" data-part="editor" [pBind]="ptm('editor')">
+        <div #mount class="p-jsoneditor-source" [hidden]="structured()">
+            @if (!ready()) {
+            <pre>{{getText()}}</pre>
+            }
+        </div>
+        @if(structured()){
+        <div class="p-jsoneditor-tree" data-part="tree" tabindex="0" role="region" [attr.aria-label]="ariaLabel()">
+            @if(options().search!==false){
+            <div class="p-jsoneditor-filter">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.find" /></svg>
+                <input #treeSearch pInputText pSize="small" type="search" [disabled]="$disabled()" [value]="query()" (input)="query.set(treeSearch.value)" [placeholder]="labels().search" [attr.aria-label]="labels().search" />
+            </div>
+            } @for (row of rows(); track row.path){
+            <div class="p-jsoneditor-row" [style.--depth]="row.depth" [attr.data-type]="row.node.type">
+                @if(row.branch){
+                <button type="button" pButton text size="small" severity="secondary" [disabled]="$disabled() || !!query()" [attr.aria-expanded]="row.open" [attr.aria-label]="row.key || labels().root" (click)="toggle(row)">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="row.open ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'" /></svg>
+                </button>
+                } @else {<span class="p-jsoneditor-dot"></span>} @if(!locked() && activeMode()==='tree' && row.node.parent?.type==='property'){
+                <input
+                    #key
+                    pInputText
+                    pSize="small"
+                    class="p-jsoneditor-key"
+                    [attr.aria-label]="labels().key + ' ' + row.key"
+                    [value]="row.key"
+                    (change)="edit(row,key,true)"
+                    (keydown.enter)="$event.preventDefault();key.blur()"
+                    (keydown.escape)="key.value=row.key;key.blur();$event.stopPropagation()"
+                />
+                } @else {
+                <span class="p-jsoneditor-key">{{row.depth ? row.key : labels().root}}</span>
+                } @if(row.branch){
+                <span class="p-jsoneditor-summary">{{row.node.type==='array' ? '[' : '{'}} {{row.node.children?.length || 0}} {{row.node.type==='array' ? ']' : '}'}}</span>
+                } @else if(locked()){
+                <code class="p-jsoneditor-value">{{row.raw}}</code>
+                } @else if(activeMode()==='form' && row.node.type==='boolean'){
+                <input type="checkbox" [checked]="row.node.value" [attr.aria-label]="row.key || labels().root" (change)="toggleBoolean(row)" />
+                } @else { @let display = activeMode()==='form' && row.node.type==='string' ? row.node.value : row.raw;
+                <input
+                    #field
+                    pInputText
+                    pSize="small"
+                    class="p-jsoneditor-value"
+                    [attr.aria-label]="labels().value + ' ' + (row.key || labels().root)"
+                    [value]="display"
+                    (change)="edit(row,field)"
+                    (keydown.enter)="$event.preventDefault();field.blur()"
+                    (keydown.escape)="field.value=display;field.blur();$event.stopPropagation()"
+                />
+                } @if(!locked() && activeMode()==='tree'){
+                <span class="p-jsoneditor-rowactions">
+                    @if(row.branch){
+                    <button type="button" pButton text size="small" severity="secondary" [title]="labels().add" [attr.aria-label]="labels().add + ' ' + row.key" (click)="add(row)">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.add" /></svg>
+                    </button>
+                    } @if(row.depth){
+                    <button type="button" pButton text size="small" severity="danger" [title]="labels().remove" [attr.aria-label]="labels().remove + ' ' + row.key" (click)="remove(row)">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="icons.remove" /></svg>
+                    </button>
+                    }
+                </span>
+                }
+            </div>
+            } @empty {
+            <div class="p-jsoneditor-empty">{{issue()?.message || labels().noMatches}}</div>
+            }
+        </div>
+        }
+    </div>
+    @if(options().statusBar!==false || notice() || issue()){
+    <div class="p-jsoneditor-status" data-part="status" [pBind]="ptm('status')">
+        <span role="status" class="p-jsoneditor-state">
+            @if(notice()){ {{notice()}} } @else if(issue(); as error){
+            <button type="button" [disabled]="$disabled()" (click)="goToIssue()" [title]="labels().invalid">{{labels().line}} {{error.line}}, {{labels().column}} {{error.column}} · {{error.message}}</button>
+            } @else {
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7" /></svg>
+            {{labels().valid}} }
+        </span>
+        @if(!structured()){
+        <code class="p-jsoneditor-path" [title]="path()">{{path()}}</code>
+        <span>{{labels().line}} {{cursor().line}} · {{labels().column}} {{cursor().column}}</span>
+        } @if(locked()){<span>{{labels().readOnly}}</span>}
+    </div>
+    }
+</div>

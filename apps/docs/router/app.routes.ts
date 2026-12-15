@@ -109,6 +109,7 @@ export const routes: Routes = [
                 loadChildren: () => import('@/pages/iftalabel/routes')
             },
             { path: 'editor', loadChildren: () => import('@/pages/editor/routes') },
+            { path: 'jsoneditor', loadChildren: () => import('@/pages/jsoneditor/routes') },
             {
                 path: 'floatlabel',
                 loadChildren: () => import('@/pages/floatlabel/routes')
